@@ -28,7 +28,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
   const analysis = showNegotiation ? await analyzeOffer(lastCounterpart!.id) : null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0">
         <Link href="/inbox" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" /> Inbox</Link>
         <Card className="overflow-hidden">

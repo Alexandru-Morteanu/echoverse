@@ -38,7 +38,7 @@ export function VoiceForm({ artistName, initial }: { artistName: string; initial
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
       <Card>
         <CardBody className="space-y-6">
           <div>

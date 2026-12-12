@@ -29,7 +29,7 @@ export function EarningsEstimator({ tier, defaults, listeners }: { tier: Tier; d
   const chartData = est.rows.map((r) => ({ name: SHORT_LABEL[r.eventType], min: r.min, max: r.max }));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
       <Card className="lg:col-span-2">
         <CardHeader
           title="Evenimente pe an"

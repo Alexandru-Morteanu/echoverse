@@ -43,7 +43,7 @@ export default async function ArtistLabelsPage() {
                       <p className="mt-2 text-sm text-fg/90">{m.ai_summary} <AiMarker className="ml-1 align-middle" /></p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {m.reasons.map((r) => <Badge key={r} tone="accent">{r}</Badge>)}
+                      {m.reasons.map((r) => <Badge key={r} tone="accent" className="whitespace-normal rounded-lg">{r}</Badge>)}
                     </div>
                     {open.length > 0 && (
                       <div className="mt-4 space-y-2">

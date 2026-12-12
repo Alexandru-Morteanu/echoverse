@@ -31,7 +31,7 @@ export default async function LabelDashboard() {
         <StatCard label="Aplicații primite" value={apps.length} icon={<ClipboardList className="size-4" />} hint={`${apps.filter((a) => a.status === 'pending').length} în așteptare`} />
         <StatCard label="Artiști potriviți" value={matches.ok ? matches.data?.length ?? 0 : 0} icon={<Search className="size-4" />} hint="Scor de potrivire ≥ 40" />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Top artiști sugerați" action={<Link href="/label/discover" className="text-sm text-accent-soft hover:underline">Toți</Link>} />
           <CardBody className="space-y-2">

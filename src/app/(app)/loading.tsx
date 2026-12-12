@@ -8,7 +8,7 @@ export default function AppLoading() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Skeleton className="h-72" />
         <Skeleton className="h-72 lg:col-span-2" />
       </div>

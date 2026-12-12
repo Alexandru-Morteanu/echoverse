@@ -53,7 +53,7 @@ export default async function OrganizerEventPage({ params }: { params: Promise<{
     <>
       <Link href="/organizer/events" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" /> Evenimentele mele</Link>
       <PageHeader eyebrow={EVENT_TYPE_LABEL[event.event_type]} title={event.title} subtitle={event.description} />
-      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="h-fit">
           <CardHeader title="Detalii" />
           <CardBody className="space-y-3 text-sm">

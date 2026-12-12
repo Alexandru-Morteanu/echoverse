@@ -30,7 +30,7 @@ export default async function OrganizerDashboard() {
         <StatCard label="Buget total" value={formatEur(budget)} icon={<Wallet className="size-4" />} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Evenimentele tale" subtitle="Deschide un eveniment pentru Booking Match" />
           <CardBody className="space-y-2">

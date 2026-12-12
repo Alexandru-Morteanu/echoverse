@@ -26,10 +26,10 @@ async function Report({ artistId }: { artistId: string }) {
     { title: 'De îmbunătățit', items: report.weaknesses, icon: TrendingDown, tone: 'text-warn' },
     { title: 'Oportunități', items: report.opportunities, icon: Rocket, tone: 'text-info' },
     { title: 'Recomandări', items: report.recommendations, icon: Lightbulb, tone: 'text-accent-soft' },
-  ];
+  ].filter((s) => s.items.length > 0);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card>
         <CardHeader title="Scor" subtitle="Cum e calculat Growth Score" />
         <CardBody>
@@ -100,7 +100,7 @@ export default async function ReportPage() {
       <PageHeader eyebrow="Agentul tău AI" title="Raport de carieră" subtitle="Analiza evoluției tale și ce poți face mai departe" />
       <Suspense
         fallback={
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Skeleton className="h-[520px]" />
             <div className="space-y-4 lg:col-span-2"><Skeleton className="h-32" /><div className="grid gap-4 sm:grid-cols-2"><Skeleton className="h-44" /><Skeleton className="h-44" /><Skeleton className="h-44" /><Skeleton className="h-44" /></div></div>
           </div>

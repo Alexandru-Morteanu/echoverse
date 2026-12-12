@@ -45,7 +45,7 @@ export default async function ArtistDashboard() {
         <EmptyState title="Statistici indisponibile pentru acest profil" text="Când conectezi conturile de streaming, aici apar ascultătorii, urmăritorii și Growth Score." />
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader title="Growth Score" subtitle="Calculat din ultimele 6 luni" />
           <CardBody className="flex flex-col items-center">
@@ -88,7 +88,7 @@ export default async function ArtistDashboard() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Top piese" />
           <CardBody className="space-y-1">

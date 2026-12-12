@@ -21,6 +21,14 @@ function fallbackReport(artist: Artist, growth: GrowthResult, stats: ArtistStat[
   else weaknesses.push(`Engagement modest pe social media (${String(last.engagement_rate).replace('.', ',')}%).`);
   if (c.releases < 50) weaknesses.push('Puține lansări în ultimele 12 luni.');
   else strengths.push('Ritm bun de lansări în ultimele 12 luni.');
+  if (c.social < 50) weaknesses.push('Numărul de urmăritori pe Instagram, TikTok și YouTube crește mai încet decât ascultătorii.');
+  else strengths.push('Comunitatea de pe social media crește constant.');
+  if (!weaknesses.length) {
+    // Everything is above threshold: still name the weakest area, so the section is never empty.
+    const names: Record<keyof typeof c, string> = { listeners: 'ascultători', social: 'social media', engagement: 'engagement', consistency: 'consecvență', releases: 'lansări' };
+    const weakest = (Object.keys(c) as (keyof typeof c)[]).sort((a, b) => c[a] - c[b])[0]!;
+    weaknesses.push(`Cel mai mic scor parțial este la ${names[weakest]} (${c[weakest]}/100): acolo ai cel mai mult loc de creștere.`);
+  }
   const top = [...songs].sort((a, b) => b.streams - a.streams)[0];
   return {
     summary: `${artist.stage_name} are un Growth Score de ${growth.score}/100 și o traiectorie „${TRAJECTORY_LABEL[growth.trajectory]}”. ${top ? `Piesa cu cele mai multe stream-uri este „${top.title}” (${formatNumber(top.streams)}).` : ''}`.trim(),
