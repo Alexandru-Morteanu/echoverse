@@ -10,12 +10,12 @@
   --color-fg: #ededf3;
   --color-muted: #9090a6;
   --color-subtle: #5f5f75;
-  --color-accent: #7c3aed;
-  --color-accent-hover: #8b5cf6;
-  --color-accent-soft: #a78bfa;
+  --color-accent: #a11d2b;
+  --color-accent-hover: #c0283a;
+  --color-accent-soft: #f19aa3;
   --color-good: #34d399;
   --color-warn: #fbbf24;
-  --color-bad: #f87171;
+  --color-bad: #fb923c;
   --color-info: #60a5fa;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -81,8 +81,8 @@ body {
 
 .glow {
   background:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(124 58 237 / 0.22), transparent 60%),
-    radial-gradient(40rem 25rem at 100% 10%, rgb(59 130 246 / 0.12), transparent 60%);
+    radial-gradient(60rem 30rem at 15% -10%, rgb(161 29 43 / 0.28), transparent 60%),
+    radial-gradient(40rem 25rem at 100% 10%, rgb(120 20 30 / 0.18), transparent 60%);
 }
 
 @keyframes shimmer {

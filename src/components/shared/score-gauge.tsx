@@ -23,8 +23,8 @@ export function ScoreGauge({ score, size = 180, label = 'Growth Score' }: { scor
       <svg viewBox="0 0 200 120" className="h-full w-full">
         <defs>
           <linearGradient id="gauge" x1="0" x2="1">
-            <stop offset="0%" stopColor="#6d28d9" />
-            <stop offset="100%" stopColor="#c084fc" />
+            <stop offset="0%" stopColor="#7f1520" />
+            <stop offset="100%" stopColor="#f19aa3" />
           </linearGradient>
         </defs>
         <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / 0.07)" strokeWidth="14" strokeLinecap="round" />

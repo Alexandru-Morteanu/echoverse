@@ -20,7 +20,7 @@ const COMPONENTS = [
 async function Report({ artistId }: { artistId: string }) {
   const r = await generateArtistReport(artistId);
   if (!r.ok || !r.data) return <EmptyState title={r.ok ? 'Raport indisponibil' : r.error} text="Raportul AI are nevoie de cel puțin 3 luni de statistici." />;
-  const { growth, report } = r.data;
+  const { growth, report, ai } = r.data;
   const sections = [
     { title: 'Puncte forte', items: report.strengths, icon: CheckCircle2, tone: 'text-good' },
     { title: 'De îmbunătățit', items: report.weaknesses, icon: TrendingDown, tone: 'text-warn' },
@@ -57,7 +57,7 @@ async function Report({ artistId }: { artistId: string }) {
           <CardBody>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-semibold">Rezumat</h3>
-              <AiMarker />
+              {ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Raport automat (AI indisponibil)</span>}
             </div>
             <p className="leading-relaxed text-fg/90">{report.summary}</p>
           </CardBody>

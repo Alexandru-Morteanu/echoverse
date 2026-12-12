@@ -12,8 +12,8 @@ export function ListenersChart({ data }: { data: ChartPoint[] }) {
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <defs>
             <linearGradient id="lis" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+              <stop offset="0%" stopColor="#c0283a" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#c0283a" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="soc" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.25} />
@@ -29,7 +29,7 @@ export function ListenersChart({ data }: { data: ChartPoint[] }) {
             formatter={(v, name) => [formatNumber(Number(v)), name === 'listeners' ? 'Ascultători lunari' : 'Urmăritori social']}
           />
           <Area type="monotone" dataKey="social" stroke="#60a5fa" strokeWidth={1.5} fill="url(#soc)" />
-          <Area type="monotone" dataKey="listeners" stroke="#a78bfa" strokeWidth={2.5} fill="url(#lis)" />
+          <Area type="monotone" dataKey="listeners" stroke="#f19aa3" strokeWidth={2.5} fill="url(#lis)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>

@@ -196,7 +196,7 @@ const EVENTS: EventSpec[] = [
 ];
 
 /* ---------------- Labels & campaigns ---------------- */
-const LABELS: (Label & { profile?: string })[] = [
+const LABELS: Label[] = [
   { id: 'label-nord-records', profile_id: 'profile-label', slug: 'nord-records', name: 'Nord Records', description: 'Casă de discuri independentă din Cluj-Napoca, axată pe pop și indie în limba română.', genres: ['pop', 'indie', 'folk'], target_tiers: [1, 2], city: 'Cluj-Napoca', website: null, is_real: false },
   { id: 'label-pulse-music', profile_id: null, slug: 'pulse-music', name: 'Pulse Music', description: 'Label urban din București: trap, hip-hop și electronic.', genres: ['trap', 'hip-hop', 'electronic'], target_tiers: [2, 3], city: 'București', website: null, is_real: false },
   { id: 'label-casa-melodia', profile_id: null, slug: 'casa-melodia', name: 'Casa Melodia', description: 'Label din Iași pentru folk, muzică populară și pop tradițional.', genres: ['folk', 'populară', 'manele-pop'], target_tiers: [1, 2, 3], city: 'Iași', website: null, is_real: false },
@@ -269,7 +269,7 @@ export function buildSeedData(): SeedData {
     };
   });
 
-  const labels: Label[] = LABELS.map(({ profile: _p, ...l }) => l);
+  const labels: Label[] = LABELS;
 
   const threads: Thread[] = [
     { id: 'thread-technova-mara', artist_id: PROTAGONIST_ID, counterpart_profile_id: 'profile-technova', event_id: 'event-technova-summer', campaign_id: null, subject: 'Invitație: TechNova Summer Party 2027', created_at: '2026-12-08T09:12:00.000Z' },

@@ -70,7 +70,7 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
   const send = () => {
     setError(null);
     startSend(async () => {
-      const r = await sendMessage({ threadId, body: draft, offerFeeEur: intent === 'counter' ? Number(counter) : undefined, aiAssisted: true });
+      const r = await sendMessage({ threadId, body: draft, offerFeeEur: intent === 'counter' ? Number(counter) : undefined, aiAssisted: draftAi });
       if (r.ok) {
         setSent(true);
         setDraft('');
@@ -113,15 +113,15 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
 
         <div className="rounded-xl bg-accent/5 p-3 text-sm leading-relaxed text-fg/90">
           {analysis.explanation}
-          {analysis.ai && <div className="mt-1.5"><AiMarker /></div>}
+          <div className="mt-1.5">{analysis.ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Calcul automat din datele platformei</span>}</div>
         </div>
 
         <div>
           <div className="mb-2 text-xs font-medium text-muted">Răspunde cu agentul AI</div>
-          <div className="grid grid-cols-3 gap-2">
-            <Button variant={intent === 'accept' ? 'success' : 'secondary'} size="sm" onClick={() => makeDraft('accept')} disabled={drafting}><Check className="size-3.5" />Acceptă</Button>
-            <Button variant={intent === 'counter' ? 'primary' : 'secondary'} size="sm" onClick={() => makeDraft('counter')} disabled={drafting}><Handshake className="size-3.5" />Contraofertă</Button>
-            <Button variant={intent === 'decline' ? 'danger' : 'secondary'} size="sm" onClick={() => makeDraft('decline')} disabled={drafting}><X className="size-3.5" />Refuză</Button>
+          <div className="grid grid-cols-[1fr_1.3fr_1fr] gap-2">
+            <Button variant={intent === 'accept' ? 'success' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('accept')} disabled={drafting}><Check className="hidden size-3.5 sm:block" />Acceptă</Button>
+            <Button variant={intent === 'counter' ? 'primary' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('counter')} disabled={drafting}><Handshake className="hidden size-3.5 sm:block" />Contraofertă</Button>
+            <Button variant={intent === 'decline' ? 'danger' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('decline')} disabled={drafting}><X className="hidden size-3.5 sm:block" />Refuză</Button>
           </div>
         </div>
 

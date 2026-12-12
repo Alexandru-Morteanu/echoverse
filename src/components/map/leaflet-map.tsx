@@ -54,7 +54,7 @@ export default function LeafletMap({ pins, height = 360 }: { pins: MapPin[]; hei
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitBounds pins={placed} />
         {placed.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={icon(p.color ?? '#8b5cf6')}>
+          <Marker key={p.id} position={[p.lat, p.lng]} icon={icon(p.color ?? '#e0525f')}>
             <Popup>
               <strong>{p.title}</strong>
               {p.lines?.map((l, i) => <div key={i} style={{ color: '#9090a6' }}>{l}</div>)}

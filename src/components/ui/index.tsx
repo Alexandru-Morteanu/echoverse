@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'success';
 type Size = 'sm' | 'md' | 'lg';
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-hover shadow-[0_0_0_1px_rgb(167_139_250/0.3),0_8px_24px_-8px_rgb(124_58_237/0.6)]',
+  primary: 'bg-accent text-white hover:bg-accent-hover shadow-[0_0_0_1px_rgb(241_154_163/0.25),0_8px_24px_-8px_rgb(161_29_43/0.6)]',
   secondary: 'bg-card-hover text-fg hover:bg-line border border-line',
   outline: 'border border-line-strong text-fg hover:bg-card-hover',
   ghost: 'text-muted hover:text-fg hover:bg-card-hover',

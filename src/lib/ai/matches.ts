@@ -9,9 +9,11 @@ import { allCandidates, candidateFor } from './data';
 import { SummariesSchema } from './schemas';
 import { SUMMARY_INSTRUCTIONS } from './prompts';
 
-/** Optional one-line AI summary per match (PLAN.md §12.4). Fallback: join the first two reasons. */
+/**
+ * Optional one-line AI summary per match (PLAN.md §12.4). When AI is unavailable, ai_summary stays
+ * undefined so the UI never labels deterministic text as AI (the reasons are shown anyway).
+ */
 async function withSummaries(kind: string, matches: MatchResult[]): Promise<MatchResult[]> {
-  const fallback = (m: MatchResult) => m.reasons.slice(0, 2).join(' · ');
   if (matches.length === 0) return matches;
   const res = await aiJson({
     kind,
@@ -19,7 +21,8 @@ async function withSummaries(kind: string, matches: MatchResult[]): Promise<Matc
     instructions: SUMMARY_INSTRUCTIONS,
     schema: SummariesSchema,
   });
-  return matches.map((m) => ({ ...m, ai_summary: res?.data.summaries.find((s) => s.id === m.target_id)?.summary ?? fallback(m) }));
+  if (!res) return matches;
+  return matches.map((m) => ({ ...m, ai_summary: res.data.summaries.find((s) => s.id === m.target_id)?.summary }));
 }
 
 export async function getBookingMatches(eventId: string): Promise<Result<MatchResult[]>> {
