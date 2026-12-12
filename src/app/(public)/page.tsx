@@ -69,11 +69,11 @@ export default function HomePage() {
 
       {/* ---------- Statement ---------- */}
       <section className="mx-auto max-w-7xl px-4 pt-24 pb-10 sm:px-6 sm:pt-36">
-        <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · Ideea</p>
+        <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · The idea</p>
         <h2 className="font-hero text-[clamp(2.6rem,8vw,7rem)] leading-[0.92] font-black uppercase">
-          <span data-reveal="left" className="block">Un singur loc.</span>
-          <span data-reveal="right" className="block text-muted" style={delay(120)}>Trei roluri.</span>
-          <span data-reveal="left" className="block text-accent" style={delay(240)}>O industrie.</span>
+          <span data-reveal="left" className="block">One place.</span>
+          <span data-reveal="right" className="block text-muted" style={delay(120)}>Three roles.</span>
+          <span data-reveal="left" className="block text-accent" style={delay(240)}>One industry.</span>
         </h2>
       </section>
 
