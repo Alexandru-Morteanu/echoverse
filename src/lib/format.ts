@@ -25,11 +25,14 @@ export function formatPct(value: number, digits = 1): string {
   return `${sign}${value.toFixed(digits).replace('.', ',')}%`;
 }
 
+/** All dates are shown in Romanian time, whatever the server's timezone (Vercel runs in UTC). */
+const TZ = 'Europe/Bucharest';
+
 /** "2027-08-14" → "14 august 2027" */
 export function formatDate(iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
   if (!iso) return '—';
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  return d.toLocaleDateString('ro-RO', opts ?? { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString('ro-RO', { timeZone: TZ, ...(opts ?? { day: 'numeric', month: 'long', year: 'numeric' }) });
 }
 
 export function formatDateShort(iso: string): string {
@@ -42,7 +45,7 @@ export function formatMonth(iso: string): string {
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('ro-RO', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function initials(name: string): string {
