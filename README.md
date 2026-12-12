@@ -1,6 +1,8 @@
 # EchoVerse — HACKSTAGE 2026
 
-A web platform that connects **artists**, **record labels** and **event organizers** in Romania, with an AI agent inside the artist account that analyses offers and writes replies in the artist's own voice.
+A web platform that connects **artists**, **record labels** and **event organizers** in Romania, with an AI agent inside the artist account that analyses offers and drafts replies the artist can edit before sending.
+
+Live: https://hackstage-flax.vercel.app
 
 **The full build plan is in [`PLAN.md`](PLAN.md) — it is the single source of truth.**
 
@@ -10,7 +12,7 @@ npm install
 cp .env.example .env.local   # optional: add OPENAI_API_KEY for live AI
 npm run dev                  # http://localhost:3000
 ```
-On the landing or login page, use the **demo buttons** (artist / casă de discuri / organizator). Demo password: `DEMO_PASSWORD` (default `soundbridge-demo`).
+On the landing or login page, use the **demo buttons** (Sign in as artist / label / organizer). Demo password: `DEMO_PASSWORD` (default `soundbridge-demo`).
 
 | Command | What it does |
 |---|---|
@@ -23,7 +25,7 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
 ## Current state
 - **Data:** Supabase when `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set; otherwise an in-memory store with the demo data (resets on restart). All code goes through `src/lib/db` (`getDb()` to read, `insertRow`/`updateRows`/`upsertRow` to write), so both modes behave the same.
 - **Radar:** real artists go in `data/radar/verified/artists.json` (and `global_records_roster.json`); they are loaded automatically at startup.
-- **AI:** works without a key (deterministic fallbacks). With `OPENAI_API_KEY`, the report, match summaries, offer request, offer explanation and voice reply come from OpenAI and are cached.
+- **AI:** works without a key (deterministic fallbacks). With `OPENAI_API_KEY`, the report, match summaries, offer request, offer explanation and reply drafts come from OpenAI and are cached.
 
 ## Supabase setup
 1. Create a Supabase project. In **SQL Editor**, run `supabase/migrations/0001_schema.sql`, then `0002_rls.sql`.

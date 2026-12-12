@@ -14,7 +14,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { ScoreGauge, TrajectoryBadge } from '@/components/shared/score-gauge';
 import { EarningsChart } from '@/components/shared/earnings-chart';
 import { Avatar } from '@/components/shared/avatar';
-import { AiMarker, ScorePill, SourceBadge } from '@/components/shared/badges';
+import { AiMarker, DemoBadge, ScorePill, SourceBadge } from '@/components/shared/badges';
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui';
 
 export const metadata = { title: 'Artist dashboard' };
@@ -181,6 +181,7 @@ async function LabelMatches({ artistId }: { artistId: string }) {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{label.name}</div>
                 <div className="truncate text-xs text-muted">{label.city}</div>
+                {!label.is_real && <DemoBadge className="mt-1" />}
               </div>
               <ScorePill score={m.score} />
             </Link>

@@ -63,7 +63,7 @@ export async function signUp(input: {
   if (claimArtistId) {
     if (role !== 'artist') return { ok: false, error: 'Only artists can claim a profile' };
     const target = db.artists.find((a) => a.id === claimArtistId);
-    if (!target || target.claim_status !== 'unclaimed') return { ok: false, error: 'This profile can no longer be claimed' };
+    if (!target || target.source !== 'radar' || target.claim_status !== 'unclaimed') return { ok: false, error: 'This profile can no longer be claimed' };
   }
 
   const identity = await createIdentity(email.toLowerCase(), password);

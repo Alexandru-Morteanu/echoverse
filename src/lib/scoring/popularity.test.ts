@@ -7,7 +7,7 @@ describe('primaryGenre (port of radar/genre.py)', () => {
     expect(familiesOf('pop rock')[0]).toBe('rock');
     expect(familiesOf('indie pop')[0]).toBe('pop');
     expect(familiesOf('rhythm and blues')[0]).toBe('r&b');
-    expect(familiesOf('indie')[0]).toBe('indie / alternativ');
+    expect(familiesOf('indie')[0]).toBe('indie / alternative');
   });
   it('The Motans genres vote pop first, like the radar profile', () => {
     const g = primaryGenre(['pop', 'pop-rock', 'R&B', 'indie pop']);

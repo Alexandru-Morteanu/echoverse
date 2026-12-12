@@ -624,12 +624,12 @@ Sections: (1) AI tools used to build (Claude Code, by role); (2) AI features in 
 ## 13. Definition of done (verify on the deployed URL, desktop **and** phone)
 
 - [ ] Register works for each role; demo buttons log into the three demo accounts; role guards redirect correctly.
-- [ ] Artist dashboard shows charts and a Growth Score for Mara Ilie; radar profiles show *„Statistici indisponibile”* instead of a score.
-- [ ] AI report renders with all sections and the „Generat cu AI” marker.
+- [ ] Artist dashboard shows charts and a Growth Score for Mara Ilie; radar profiles show “No stats for this profile” instead of a score; earnings come from Mara's contracts.
+- [ ] The AI report card on the artist dashboard renders with the “AI-generated” marker.
 - [ ] Events list ↔ map works; filters work; applying to an event and to a campaign works and shows up for the receiver.
 - [ ] Booking Match for the demo event returns 5 artists with scores, reasons and fee ranges labelled “estimate”.
-- [ ] „Cere ofertă” → AI draft → edit → send → the thread appears in Mara's inbox with the offer.
-- [ ] Negotiation panel shows verdict, range bar, comparables and explanation; Contraofertă is prefilled; the voice reply uses Mara's tone and signature; nothing is sent without clicking „Trimite”.
+- [ ] „Request offer” → AI draft → edit → send → the thread appears in Mara's inbox with the offer.
+- [ ] Negotiation panel shows verdict, range bar, comparables and explanation; the counter-offer is prefilled; the reply draft states the exact counter fee; nothing is sent without clicking „Send”; accepting an offer adds a contract to the dashboard.
 - [ ] Label discover lists Mara with a match score; Global Records' profile shows only neutral info and roster names.
 - [ ] A radar profile shows real appearances with working source links on the map; the claim flow works for a new artist account.
 - [ ] Everything works with `AI_CACHE_MODE=cache_only` (simulated no-internet AI).

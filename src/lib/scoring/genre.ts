@@ -12,11 +12,11 @@ const FAMILIES: Record<string, string[]> = {
   rock: ['rock', 'grunge', 'britpop'],
   'hip-hop': ['hip hop', 'hiphop', 'rap', 'trap', 'drill', 'grime'],
   'r&b': ['r b', 'rnb', 'rhythm and blues', 'soul', 'funk', 'neo soul'],
-  electronică: ['electronic', 'electronica', 'house', 'techno', 'trance', 'edm', 'drum and bass', 'dubstep', 'minimal', 'deep house', 'electro'],
+  electronic: ['electronic', 'electronica', 'house', 'techno', 'trance', 'edm', 'drum and bass', 'dubstep', 'minimal', 'deep house', 'electro'],
   dance: ['dance', 'eurodance', 'disco'],
   metal: ['metal', 'metalcore', 'deathcore'],
   punk: ['punk', 'hardcore'],
-  'indie / alternativ': ['indie', 'alternative', 'alternativ', 'shoegaze', 'post rock'],
+  'indie / alternative': ['indie', 'alternative', 'alternativ', 'shoegaze', 'post rock'],
   folk: ['folk', 'acoustic', 'singer songwriter', 'cantautor', 'cantautoare'],
   'muzică populară': ['populara', 'folclor', 'folklore', 'muzica populara', 'romanian folk'],
   manele: ['manele', 'manea'],
@@ -24,13 +24,13 @@ const FAMILIES: Record<string, string[]> = {
   jazz: ['jazz', 'swing', 'blues'],
   latin: ['latin', 'reggaeton', 'salsa', 'bachata'],
   reggae: ['reggae', 'ska', 'dub'],
-  clasică: ['classical', 'clasica', 'opera', 'orchestral'],
-  'etno / world': ['world', 'etno', 'ethno', 'balkan'],
+  classical: ['classical', 'clasica', 'opera', 'orchestral'],
+  'ethno / world': ['world', 'etno', 'ethno', 'balkan'],
   country: ['country'],
 };
 
 /** "indie pop": indie is a qualifier, not the main family, when another family follows. */
-const QUALIFIERS = new Set(['indie / alternativ', 'dance', 'folk']);
+const QUALIFIERS = new Set(['indie / alternative', 'dance', 'folk']);
 
 /** Ring colour per family (readable on both the dark and the light theme). */
 export const GENRE_COLORS: Record<string, string> = {
@@ -38,11 +38,11 @@ export const GENRE_COLORS: Record<string, string> = {
   rock: '#ef4444',
   'hip-hop': '#f59e0b',
   'r&b': '#a855f7',
-  electronică: '#06b6d4',
+  electronic: '#06b6d4',
   dance: '#3b82f6',
   metal: '#64748b',
   punk: '#84cc16',
-  'indie / alternativ': '#14b8a6',
+  'indie / alternative': '#14b8a6',
   folk: '#65a30d',
   'muzică populară': '#ca8a04',
   manele: '#d946ef',
@@ -50,8 +50,8 @@ export const GENRE_COLORS: Record<string, string> = {
   jazz: '#6366f1',
   latin: '#f97316',
   reggae: '#22c55e',
-  clasică: '#a8a29e',
-  'etno / world': '#0d9488',
+  classical: '#a8a29e',
+  'ethno / world': '#0d9488',
   country: '#a16207',
 };
 export const DEFAULT_GENRE_COLOR = '#9090a6';

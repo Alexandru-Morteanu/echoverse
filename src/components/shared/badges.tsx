@@ -31,7 +31,7 @@ export function SourceBadge({ artist, className }: { artist: Pick<Artist, 'sourc
   const map: Record<ArtistSource, React.ReactNode> = {
     demo: <DemoBadge className={className} />,
     radar: artist.claim_status === 'claimed' ? <ClaimedBadge className={className} /> : <RadarBadge className={className} />,
-    self: <ClaimedBadge className={className} />,
+    self: null, // registered on the platform: nothing to verify, so no badge
   };
   return <>{map[artist.source]}</>;
 }

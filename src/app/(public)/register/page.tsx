@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Create account' };
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ claim?: string }> }) {
   const { claim } = await searchParams;
-  const claimTarget = claim ? await getArtistBySlug(claim) : null;
+  const claimTarget = claim ? await getArtistBySlug(decodeURIComponent(claim)) : null;
   const claimable = claimTarget && claimTarget.artist.source === 'radar' && claimTarget.artist.claim_status === 'unclaimed' ? claimTarget.artist : null;
   const places = await listPlaces();
 

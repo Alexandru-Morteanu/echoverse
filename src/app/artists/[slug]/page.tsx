@@ -19,13 +19,13 @@ import { ClaimButton } from './claim-button';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodeURIComponent((await params).slug);
   const d = await getArtistBySlug(slug);
   return { title: d?.artist.stage_name ?? 'Artist' };
 }
 
 export default async function ArtistPublicPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const slug = decodeURIComponent((await params).slug);
   const data = await getArtistBySlug(slug);
   if (!data) notFound();
   const { artist, songs, stats, appearances } = data;
