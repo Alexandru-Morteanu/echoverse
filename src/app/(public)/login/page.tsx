@@ -11,7 +11,7 @@ export default function LoginPage() {
     <div className="glow px-4 py-12 sm:py-20">
       <div className="mx-auto max-w-md">
         <h1 className="text-center font-display text-3xl font-bold">Welcome back</h1>
-        <p className="mt-2 text-center text-sm text-muted">Sign in to your SoundBridge account</p>
+        <p className="mt-2 text-center text-sm text-muted">Sign in to your EchoVerse account</p>
         <Card className="mt-8 p-6">
           <LoginForm />
           <div className="my-6 flex items-center gap-3 text-xs text-subtle">

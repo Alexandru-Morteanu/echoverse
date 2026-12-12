@@ -1,4 +1,4 @@
-# SoundBridge — script de demo pentru juriu (~5 min)
+# EchoVerse — script de demo pentru juriu (~5 min)
 
 Bazat pe PLAN.md §2.5 (storyline) și §13 (definition of done). Toate rutele de mai jos există în `src/app`.
 
@@ -32,7 +32,7 @@ Sfat: deschide 3 ferestre incognito/profiluri diferite, câte una logată pe fie
 
 ### 0. Intro (0:00–0:20)
 - Ecran: landing `/`.
-- Spune: „Organizatorii din orașele mici nu știu pe cine să invite și cât să plătească. Artiștii emergenți nu știu cât valorează. SoundBridge leagă cele două părți cu date reale și AI.”
+- Spune: „Organizatorii din orașele mici nu știu pe cine să invite și cât să plătească. Artiștii emergenți nu știu cât valorează. EchoVerse leagă cele două părți cu date reale și AI.”
 
 ### 1. Organizator — Booking Match (0:20–1:10)
 - Click „Sign in as organizer” → `/organizer` → „My events” (`/organizer/events`) → evenimentul demo (Zilele orașului, august, public de familie) → `/organizer/events/[id]`.
@@ -70,7 +70,7 @@ Sfat: deschide 3 ferestre incognito/profiluri diferite, câte una logată pe fie
 - Spune: „Pornim cu date reale: artiști români cu apariții verificate public. Fiecare își poate revendica profilul.”
 
 ### 7. Închidere (4:50–5:00)
-- Spune: „SoundBridge: potrivire, preț corect și negociere asistată de AI — pentru organizatori, artiști și case de discuri.” (Opțional: calendarul organizatorului `/organizer/calendar`.)
+- Spune: „EchoVerse: potrivire, preț corect și negociere asistată de AI — pentru organizatori, artiști și case de discuri.” (Opțional: calendarul organizatorului `/organizer/calendar`.)
 
 ---
 

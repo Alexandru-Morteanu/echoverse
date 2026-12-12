@@ -79,6 +79,7 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
               <PopularityRing popularity={suggestion.popularity} genre={suggestion.genre.primary} color={suggestion.genre.color} />
               <PopularityBreakdown popularity={suggestion.popularity} color={suggestion.genre.color} />
             </div>
+            <LiveAppearances items={suggestion.appearances} grounded={suggestion.grounded} />
             {suggestion.note && <p className="mt-1 text-muted">{suggestion.note}</p>}
             <p className="mt-1 text-xs text-subtle">
               {suggestion.filled.length
@@ -121,5 +122,50 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
         </form>
       </CardBody>
     </Card>
+  );
+}
+
+const TYPE_LABEL: Record<AutofillSuggestion['appearances'][number]['event_type'], string> = {
+  festival: 'Festival', zilele_orasului: 'Town days', own_concert: 'Concert', club: 'Club', corporate: 'Corporate', privat: 'Private', other: 'Event',
+};
+const ROLE_LABEL: Partial<Record<AutofillSuggestion['appearances'][number]['role'], string>> = {
+  headliner: 'headliner', special_guest: 'special guest', opening: 'opening act', lineup: 'line-up',
+};
+
+function formatFoundDate(d: string) {
+  const [y, m, day] = d.split('-').map(Number);
+  if (!m) return String(y);
+  const date = new Date(Date.UTC(y, m - 1, day || 1));
+  return new Intl.DateTimeFormat('en-GB', day ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+function LiveAppearances({ items, grounded }: { items: AutofillSuggestion['appearances']; grounded: boolean }) {
+  if (!grounded) return null;
+  return (
+    <div className="mb-3 border-t border-line pt-3">
+      <p className="font-medium text-fg">Concerts and festivals found on the web {items.length > 0 && <span className="text-muted">({items.length})</span>}</p>
+      {items.length === 0 ? (
+        <p className="mt-1 text-xs text-subtle">No appearances with a confirmed date and city in the search results.</p>
+      ) : (
+        <ul className="mt-2 max-h-72 space-y-2 overflow-y-auto pr-1">
+          {items.map((a) => (
+            <li key={`${a.source_url}-${a.date}-${a.city}`} className="grid grid-cols-[6.5rem_1fr] gap-3 text-xs">
+              <span className="font-mono tabular-nums text-muted">{formatFoundDate(a.date)}</span>
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-fg">{a.event_name}</span>
+                <span className="text-muted">
+                  {TYPE_LABEL[a.event_type]} · {a.city}{a.county && a.county !== a.city ? `, ${a.county}` : ''}
+                  {ROLE_LABEL[a.role] ? ` · ${ROLE_LABEL[a.role]}` : ''}
+                  {a.date >= new Date().toISOString().slice(0, a.date.length) ? ' · upcoming' : ''}
+                </span>
+                <a href={a.source_url} target="_blank" rel="noopener noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-info hover:underline">
+                  <ExternalLink className="size-3" /> {a.source_name}
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

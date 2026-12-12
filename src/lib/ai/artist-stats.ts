@@ -8,7 +8,7 @@ import { fold } from '@/lib/scoring/genre';
  * Every key is optional; whatever is missing stays null and the score leaves it out.
  */
 
-const UA = 'SoundBridge/1.0 (hackathon demo; artist profile auto-fill)';
+const UA = 'EchoVerse/1.0 (hackathon demo; artist profile auto-fill)';
 const TIMEOUT = 8_000;
 const WD_API = 'https://www.wikidata.org/w/api.php';
 const MUSIC_WORDS = ['cantaret', 'cantareata', 'trupa', 'formatie', 'muzician', 'rapper', 'dj', 'producator', 'compozitor',

@@ -29,7 +29,7 @@ export async function PublicHeader() {
 export function PublicFooter() {
   return (
     <footer className="border-t border-line/60 py-8 text-center text-xs text-subtle">
-      SoundBridge · HACKSTAGE 2026 prototype · Entities marked “Demo data” are fictional · Fees are estimates
+      EchoVerse · HACKSTAGE 2026 prototype · Entities marked “Demo data” are fictional · Fees are estimates
     </footer>
   );
 }

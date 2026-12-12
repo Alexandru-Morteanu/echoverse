@@ -1,4 +1,4 @@
-# SoundBridge — HACKSTAGE 2026
+# EchoVerse — HACKSTAGE 2026
 
 A web platform that connects **artists**, **record labels** and **event organizers** in Romania, with an AI agent inside the artist account that analyses offers and writes replies in the artist's own voice.
 
@@ -27,7 +27,7 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
 
 ## Supabase setup
 1. Create a Supabase project. In **SQL Editor**, run `supabase/migrations/0001_schema.sql`, then `0002_rls.sql`.
-   If it fails with `column "date" does not exist` (or similar), a table with the same name already existed: run `supabase/reset.sql` first (deletes the SoundBridge tables), then the two files again.
+   If it fails with `column "date" does not exist` (or similar), a table with the same name already existed: run `supabase/reset.sql` first (deletes the EchoVerse tables), then the two files again.
 2. In **Project Settings → API**, copy the URL, the `anon` key and the `service_role` key into `.env.local`:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 3. Run `npm run seed`. It creates the 3 demo accounts in Supabase Auth (password = `DEMO_PASSWORD`, default `soundbridge-demo`) and loads all demo data. Safe to run again.

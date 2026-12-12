@@ -1,4 +1,4 @@
--- RESET (only for a fresh SoundBridge project). Deletes the SoundBridge tables and ALL their data.
+-- RESET (only for a fresh EchoVerse project). Deletes the EchoVerse tables and ALL their data.
 -- Use it when 0001_schema.sql fails with errors like: column "date" does not exist
 -- (it means a table with the same name already existed with other columns, so CREATE TABLE IF NOT EXISTS skipped it).
 -- Order: run this file, then 0001_schema.sql, then 0002_rls.sql, then `npm run seed`.

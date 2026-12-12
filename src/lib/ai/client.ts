@@ -8,7 +8,7 @@ import { cacheGet, cacheKey, cacheSet } from './cache';
  * Returns null when AI is unavailable (no key, cache_only miss, timeout, invalid output) → caller uses its fallback.
  */
 const SYSTEM = [
-  'You are the assistant of SoundBridge, a platform for the Romanian music industry.',
+  'You are the assistant of EchoVerse, a platform for the Romanian music industry.',
   'Write ONLY in English. Keep Romanian proper names (people, places, events) as they are.',
   'NEVER invent numbers: use only the numbers given in the input.',
   'Always reply with a single valid JSON object and no text outside it.',

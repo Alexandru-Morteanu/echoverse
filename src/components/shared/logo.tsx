@@ -10,7 +10,7 @@ export function Logo({ href = '/', className }: { href?: string; className?: str
         </svg>
       </span>
       <span>
-        Sound<span className="text-accent-soft">Bridge</span>
+        Echo<span className="text-accent-soft">Verse</span>
       </span>
     </Link>
   );

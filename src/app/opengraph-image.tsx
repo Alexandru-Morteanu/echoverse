@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 // Link preview (WhatsApp, Slack, jury submission form).
-export const alt = 'SoundBridge — Romania’s music industry, connected';
+export const alt = 'EchoVerse — Romania’s music industry, connected';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -18,7 +18,7 @@ export default function Image() {
           <div style={{ width: 64, height: 64, borderRadius: 18, background: '#c0283a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ width: 26, height: 26, borderRadius: 999, border: '6px solid #ededf3' }} />
           </div>
-          <div style={{ fontSize: 44, fontWeight: 700 }}>SoundBridge</div>
+          <div style={{ fontSize: 44, fontWeight: 700 }}>EchoVerse</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, maxWidth: 950 }}>Romania’s music industry, connected</div>

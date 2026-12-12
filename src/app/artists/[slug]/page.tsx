@@ -151,7 +151,7 @@ export default async function ArtistPublicPage({ params }: { params: Promise<{ s
               </CardBody>
             </Card>
           )}
-          <Link href="/" className="block text-center text-xs text-subtle hover:text-muted">← SoundBridge</Link>
+          <Link href="/" className="block text-center text-xs text-subtle hover:text-muted">← EchoVerse</Link>
         </div>
       </div>
     </PublicFrame>

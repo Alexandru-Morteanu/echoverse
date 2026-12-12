@@ -1,4 +1,4 @@
-import type { Appearance, EventType } from '@/lib/types';
+import type { EventType } from '@/lib/types';
 import { fold } from './genre';
 
 /**
@@ -41,12 +41,15 @@ const BIG_CITIES = new Set([
 ].map(fold));
 
 /** Typical audience (big city, small town) when the press gives no number; same values as the radar. */
-const EVENT_AUDIENCE: Record<EventType, [number, number]> = {
+export type LiveEventType = EventType | 'own_concert' | 'other';
+const EVENT_AUDIENCE: Record<LiveEventType, [number, number]> = {
   zilele_orasului: [15_000, 4_000],
   festival: [10_000, 5_000],
+  own_concert: [2_500, 1_000],
   club: [400, 300],
   corporate: [300, 300],
   privat: [300, 300],
+  other: [1_000, 600],
 };
 
 export function logScale(value: number | null | undefined, low: number, high: number): number | null {
@@ -71,7 +74,7 @@ export interface PopularityInputs {
   tiktok_followers?: number | null;
   press_domains?: number | null;
   debut_year?: number | null;
-  appearances: Pick<Appearance, 'date' | 'event_type' | 'city' | 'county'>[];
+  appearances: { date: string; event_type: LiveEventType; city: string; county: string | null }[];
 }
 
 export interface Popularity {

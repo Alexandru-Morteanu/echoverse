@@ -13,8 +13,8 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.e
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  openGraph: { type: 'website', locale: 'en_GB', siteName: 'SoundBridge' },
-  title: { default: 'SoundBridge — Romania’s music industry, connected', template: '%s · SoundBridge' },
+  openGraph: { type: 'website', locale: 'en_GB', siteName: 'EchoVerse' },
+  title: { default: 'EchoVerse — Romania’s music industry, connected', template: '%s · EchoVerse' },
   description: 'A platform connecting artists, labels and event organizers in Romania.',
 };
 

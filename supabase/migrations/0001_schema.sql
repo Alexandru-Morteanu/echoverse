@@ -1,4 +1,4 @@
--- SoundBridge schema (PLAN.md §6.1). Apply in the Supabase SQL Editor or with the Supabase CLI.
+-- EchoVerse schema (PLAN.md §6.1). Apply in the Supabase SQL Editor or with the Supabase CLI.
 
 create table if not exists profiles (
   id uuid primary key references auth.users on delete cascade,

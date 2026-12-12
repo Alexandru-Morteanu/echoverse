@@ -9,6 +9,8 @@ import { fold, primaryGenre } from '@/lib/scoring/genre';
 import { computePopularity, type Popularity } from '@/lib/scoring/popularity';
 import { fetchArtistStats } from './artist-stats';
 import { aiJson } from './client';
+import { findLiveAppearances, scoreDate, type FoundAppearance } from './live-appearances';
+import { hostOf, webSearch, type Snippet } from './web-search';
 
 /**
  * "Fill in with AI" on /artist/profile. Ported from soundbridge-radar (radar/enrich.py, genre.py, popularity.py):
@@ -16,6 +18,7 @@ import { aiJson } from './client';
  *   without it, the model answers from its own knowledge and the result is marked as unconfirmed;
  * - the primary genre family comes from the genres, the popularity score from real numbers only
  *   (YouTube / Spotify APIs via Wikidata, the app's appearances and stats, press domains in the search results).
+ * - concerts and festivals come from targeted searches and a snippet-only extraction (live-appearances.ts).
  * Nothing is saved here: the form is pre-filled and the artist decides.
  */
 
@@ -29,9 +32,8 @@ export interface AutofillSuggestion {
   sources: { title: string; url: string }[];
   genre: { primary: string | null; color: string };
   popularity: Popularity;
+  appearances: FoundAppearance[];
 }
-
-interface Snippet { title: string; snippet: string; url: string }
 
 const QUERIES = ['"{name}" artist muzică', '"{name}" trupă OR cântăreț OR cântăreață concert'];
 
@@ -49,7 +51,7 @@ const AutofillSchema = z.object({
   note: z.string().max(400),
 });
 
-const INSTRUCTIONS = `Completezi profilul unui artist muzical din România sau Republica Moldova pe platforma SoundBridge.
+const INSTRUCTIONS = `Completezi profilul unui artist muzical din România sau Republica Moldova pe platforma EchoVerse.
 Primești numele de scenă și, dacă există, rezultatele unei căutări web (titlu, fragment, adresă).
 Răspunzi cu JSON: {"is_music_artist": "yes"|"no"|"unsure", "bio": string, "genres": string[], "city": string|null, "debut_year": number|null, "note": string}.
 Reguli:
@@ -60,41 +62,9 @@ Reguli:
 5. debut_year: anul debutului sau al înființării trupei, doar dacă apare în rezultatele căutării; altfel null.
 6. note: o propoziție ÎN ENGLEZĂ despre cât de sigur ești și de unde vin informațiile.`;
 
-async function serperSearch(query: string, key: string): Promise<Snippet[]> {
-  const res = await fetch('https://google.serper.dev/search', {
-    method: 'POST',
-    headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ q: query, gl: 'ro', hl: 'ro', num: 10 }),
-    signal: AbortSignal.timeout(8_000),
-  });
-  if (!res.ok) throw new Error(`Serper ${res.status}`);
-  const data = (await res.json()) as { organic?: { title?: string; link?: string; snippet?: string }[] };
-  return (data.organic ?? []).filter((r) => r.link).map((r) => ({ title: r.title ?? '', snippet: r.snippet ?? '', url: r.link! }));
-}
-
 async function webSnippets(name: string): Promise<Snippet[]> {
-  const key = process.env.SERPER_API_KEY;
-  if (!key) return [];
-  const settled = await Promise.allSettled(QUERIES.map((q) => serperSearch(q.replace('{name}', name), key)));
-  const seen = new Set<string>();
-  const out: Snippet[] = [];
-  for (const r of settled) {
-    if (r.status === 'rejected') {
-      console.warn('[ai] artist_autofill: search failed', r.reason instanceof Error ? r.reason.message : r.reason);
-      continue;
-    }
-    for (const s of r.value) if (!seen.has(s.url)) { seen.add(s.url); out.push(s); }
-  }
-  return out;
+  return webSearch(QUERIES.map((q) => q.replace('{name}', name)), 'artist_autofill');
 }
-
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-};
 
 function pressDomains(snippets: Snippet[], name: string): number {
   const n = fold(name);
@@ -114,7 +84,7 @@ export async function autofillArtistProfile(input: { stageName?: string } = {}):
   const name = (input.stageName ?? artist.stage_name).trim();
   if (name.length < 2) return { ok: false, error: 'Fill in your stage name first' };
 
-  const [snippets, stats, db] = await Promise.all([webSnippets(name), fetchArtistStats(name), getDb()]);
+  const [snippets, stats, db, live] = await Promise.all([webSnippets(name), fetchArtistStats(name), getDb(), findLiveAppearances(name)]);
   const grounded = snippets.length > 0;
   const res = await aiJson({
     kind: 'artist_autofill',
@@ -151,7 +121,10 @@ export async function autofillArtistProfile(input: { stageName?: string } = {}):
     tiktok_followers: latest?.tiktok_followers ?? null,
     press_domains: pressDomains(snippets, name),
     debut_year: stats.debut_year ?? known?.debut_year ?? aiDebut,
-    appearances,
+    appearances: [
+      ...appearances,
+      ...live.map((x) => ({ date: scoreDate(x.date), event_type: x.event_type, city: x.city, county: x.county })),
+    ],
   });
   const genre = primaryGenre(genres.length ? genres : known?.genres ?? []);
 
@@ -167,6 +140,7 @@ export async function autofillArtistProfile(input: { stageName?: string } = {}):
       sources: snippets.slice(0, 5).map(({ title, url }) => ({ title, url })),
       genre: { primary: genre.primary, color: genre.color },
       popularity,
+      appearances: live,
     },
   };
 }

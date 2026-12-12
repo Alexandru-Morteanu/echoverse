@@ -20,7 +20,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           {claimable ? `Claim the profile “${claimable.stage_name}”` : 'Create your account'}
         </h1>
         <p className="mt-2 text-center text-sm text-muted">
-          {claimable ? 'Create an artist account and the public profile becomes yours.' : 'Choose how you use SoundBridge.'}
+          {claimable ? 'Create an artist account and the public profile becomes yours.' : 'Choose how you use EchoVerse.'}
         </p>
         {claim && !claimable && (
           <p className="mt-4 rounded-xl border border-warn/30 bg-warn/10 p-3 text-center text-sm text-warn">This profile doesn’t exist or has already been claimed.</p>

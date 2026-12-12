@@ -1,6 +1,6 @@
-# SoundBridge — build plan (HACKSTAGE 2026)
+# EchoVerse — build plan (HACKSTAGE 2026)
 
-> **SoundBridge + Impresar.** A web platform that connects **artists**, **record labels** and **event organizers** in Romania, with an AI agent inside the artist account that analyses offers and writes replies in the artist's own voice.
+> **EchoVerse + Impresar.** A web platform that connects **artists**, **record labels** and **event organizers** in Romania, with an AI agent inside the artist account that analyses offers and writes replies in the artist's own voice.
 >
 > **This file is the single source of truth.** Every teammate pastes it into Claude Code. When something here conflicts with an idea someone has mid-build, this file wins until the team agrees to change it (and then this file is updated first).
 
@@ -41,7 +41,7 @@
 Bible Chat founders (CEO + CTO of a large AI consumer app), Global Records (label), Beach, Please! (festival), WBT, Google (AI advisor), The Motans (artist/investor), others. Mostly non-technical; a few will ask *"how is this different from ChatGPT / Chartmetric / Gigmit?"*.
 
 ### 1.3 Positioning (the differentiator to keep visible in the product)
-- Competitors exist (Gigmit for booking, Viberate/Chartmetric for stats). SoundBridge is **built for the Romanian market**: *zilele orașului* (town days), corporate events, private events (weddings etc.), clubs and festivals.
+- Competitors exist (Gigmit for booking, Viberate/Chartmetric for stats). EchoVerse is **built for the Romanian market**: *zilele orașului* (town days), corporate events, private events (weddings etc.), clubs and festivals.
 - **Real Romanian data from day one:** the Radar builds artist profiles from public festival/event line-ups, so the platform is not empty. Artists **claim** their profile.
 - **An agent, not just a dashboard:** for the artist, AI analyses every offer against market data and drafts the reply; the artist approves. Accepted offers become contracts that feed the artist's earnings.
 
@@ -490,7 +490,7 @@ For each candidate artist (radar + demo):
 ### 9.1 Public
 | Route | Content |
 |---|---|
-| `/` | Hero (*SoundBridge — industria muzicală din România, conectată*), three cards (Artiști / Case de discuri / Organizatori), the Romanian-market angle (zilele orașului, corporate, privat, cluburi, festivaluri), CTA to register and **three demo-login buttons**. |
+| `/` | Hero (*EchoVerse — industria muzicală din România, conectată*), three cards (Artiști / Case de discuri / Organizatori), the Romanian-market angle (zilele orașului, corporate, privat, cluburi, festivaluri), CTA to register and **three demo-login buttons**. |
 | `/login` | Email + password, plus **„Intră ca artist / casă de discuri / organizator (demo)”** buttons calling `signInDemo(role)`. |
 | `/register` | Role picker → form (display name, email, password; organizers also pick `org_type`) → `signUp` → redirect to role dashboard. **If the URL has `?claim=<slug>`:** role is fixed to artist, the page shows *„Revendici profilul «{stage_name}»”*, and `signUp` is called with `claimArtistId` → redirect to `/artist/profile`. |
 

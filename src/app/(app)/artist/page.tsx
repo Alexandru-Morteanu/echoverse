@@ -48,7 +48,7 @@ export default async function ArtistDashboard() {
 
       {/* 1. Money: only contracts the artist actually closed on the platform. */}
       <Card>
-        <CardHeader title="Earnings" subtitle="From your contracts on SoundBridge: offers you accepted and applications that were accepted." />
+        <CardHeader title="Earnings" subtitle="From your contracts on EchoVerse: offers you accepted and applications that were accepted." />
         <CardBody>
           {contracts.length === 0 ? (
             <EmptyState

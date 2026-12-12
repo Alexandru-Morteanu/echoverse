@@ -147,7 +147,7 @@ export function VinylStory() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="theme-dark relative h-[560vh]" aria-label="SoundBridge">
+    <section ref={sectionRef} className="theme-dark relative h-[560vh]" aria-label="EchoVerse">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {/* The record: full screen behind the text on phones, half of the screen on desktop.
             On desktop it sits above the side chapters, so it wipes over them when it changes sides. */}
@@ -169,8 +169,8 @@ export function VinylStory() {
             <div className="lg:-translate-y-0">
               <p className="hero-in mb-5 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">HACKSTAGE 2026 · Entertainment 2.0</p>
               <h1 className="font-hero leading-[0.88] font-black tracking-tight uppercase">
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)]" style={{ animationDelay: '80ms' }}>Sound</span>
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)]" style={{ animationDelay: '80ms' }}>Echo</span>
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Verse</span>
               </h1>
               <p className="hero-in mt-6 font-hero text-2xl leading-tight font-extrabold uppercase sm:text-4xl" style={{ animationDelay: '300ms' }}>
                 The talent. The stage. <span className="text-muted">The deal.</span>
@@ -198,7 +198,7 @@ export function VinylStory() {
             <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
               Every artist <span className="text-accent">has a story.</span>
             </h2>
-            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Listeners, releases, live shows. SoundBridge turns them into one Growth Score.</p>
+            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Listeners, releases, live shows. EchoVerse turns them into one Growth Score.</p>
           </div>
 
           {/* 2 · right */}
