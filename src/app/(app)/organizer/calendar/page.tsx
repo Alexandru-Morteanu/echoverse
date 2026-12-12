@@ -1,7 +1,6 @@
-import { CalendarDays, ClipboardList, Users } from 'lucide-react';
 import { getDb } from '@/lib/db';
 import { getMyOrganizer, listEvents } from '@/lib/db/queries';
-import { PageHeader, StatCard } from '@/components/shared/page-header';
+import { PageHeader, StatLine } from '@/components/shared/page-header';
 import { MonthCalendar, resolveMonth, todayIso, type CalendarItem } from '@/components/shared/month-calendar';
 import { Badge, ButtonLink, EmptyState } from '@/components/ui';
 
@@ -43,14 +42,16 @@ export default async function OrganizerCalendarPage({ searchParams }: { searchPa
         subtitle="Your events and applications, month by month"
         action={<ButtonLink href="/organizer/events?new=1" size="sm">New event</ButtonLink>}
       />
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <StatCard label="Upcoming events" value={upcoming} icon={<CalendarDays className="size-4" />} />
-        <StatCard label="Applications" value={totalApps} icon={<ClipboardList className="size-4" />} />
-        <StatCard label="Artists needed" value={events.filter((e) => e.date.slice(0, 10) >= today).reduce((s, e) => s + e.artists_needed, 0)} icon={<Users className="size-4" />} />
-      </div>
+      <StatLine
+        className="mb-10"
+        items={[
+          { value: upcoming, label: upcoming === 1 ? 'upcoming event' : 'upcoming events' },
+          { value: totalApps, label: totalApps === 1 ? 'application' : 'applications' },
+          { value: events.filter((e) => e.date.slice(0, 10) >= today).reduce((s, e) => s + e.artists_needed, 0), label: 'artists needed' },
+        ]}
+      />
       {items.length === 0 ? (
         <EmptyState
-          icon={<CalendarDays className="size-8" />}
           title="No events"
           text="Create your first event and it will show up here."
           action={<ButtonLink href="/organizer/events?new=1">Create event</ButtonLink>}

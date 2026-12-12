@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { createCampaign } from '@/lib/actions/label';
 import { Button, Field, Input, Textarea } from '@/components/ui';
 import { Dialog } from '@/components/ui/dialog';
@@ -38,7 +38,7 @@ export function NewCampaignButton() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Plus className="size-4" /> New campaign</Button>
+      <Button onClick={() => setOpen(true)}>New campaign</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="New campaign" className="sm:max-w-xl">
         <form action={submit} className="space-y-4">
           <Field label="Title"><Input name="title" required placeholder="e.g. Autumn releases 2027" /></Field>

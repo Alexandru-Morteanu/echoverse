@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { sendMessage } from '@/lib/actions/inbox';
 import { Button, Input, Textarea } from '@/components/ui';
 
@@ -37,7 +37,7 @@ export function Composer({ threadId, canOffer }: { threadId: string; canOffer: b
         <div className="flex items-center gap-2">
           {error && <span className="text-sm text-bad">{error}</span>}
           <Button onClick={send} disabled={pending || !body.trim()}>
-            {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send
+            {pending && <Loader2 className="size-4 animate-spin" />} Send
           </Button>
         </div>
       </div>

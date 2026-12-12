@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ArrowLeft, CalendarDays, MapPin, Music, Users, Wallet } from 'lucide-react';
 import { getEvent, getMyOrganizer } from '@/lib/db/queries';
 import { getBookingMatches } from '@/lib/ai/matches';
 import { candidateFor } from '@/lib/ai/data';
@@ -9,8 +8,9 @@ import { getDb } from '@/lib/db';
 import { feeRange } from '@/lib/scoring/fees';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
 import { formatDate, formatEur } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/shared/page-header';
-import { Badge, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui';
+import { EmptyState, Skeleton, labelClass } from '@/components/ui';
 import { MatchCard, type MatchCardData } from './match-card';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -36,8 +36,17 @@ async function BookingMatch({ eventId }: { eventId: string }) {
     };
   });
   return (
-    <div className="space-y-3">
+    <ul className="divide-y divide-line border-t border-line">
       {cards.map((c, i) => <MatchCard key={c.artist.id} rank={i + 1} data={c} eventId={eventId} perArtist={Math.round(event.budget_total_eur / event.artists_needed)} />)}
+    </ul>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="py-3">
+      <dt className={labelClass}>{label}</dt>
+      <dd className="mt-1 text-sm break-words">{children}</dd>
     </div>
   );
 }
@@ -51,37 +60,31 @@ export default async function OrganizerEventPage({ params }: { params: Promise<{
 
   return (
     <>
-      <Link href="/organizer/events" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" /> My events</Link>
+      <Link href="/organizer/events" className="mb-6 inline-block text-sm text-muted hover:text-fg">← My events</Link>
       <PageHeader eyebrow={EVENT_TYPE_LABEL[event.event_type]} title={event.title} subtitle={event.description} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <Card className="h-fit">
-          <CardHeader title="Details" />
-          <CardBody className="space-y-3 text-sm">
-            <div className="flex items-center gap-3"><CalendarDays className="size-4 text-muted" />{formatDate(event.date)}</div>
-            <div className="flex items-center gap-3"><MapPin className="size-4 text-muted" />{event.city}, {event.county} County</div>
-            <div className="flex items-center gap-3"><Wallet className="size-4 text-muted" />{formatEur(event.budget_total_eur)} · {event.artists_needed} artists</div>
-            <div className="flex items-center gap-3"><Users className="size-4 shrink-0 text-muted" /><span className="min-w-0 break-words">{event.audience ?? '—'}</span></div>
-            <div className="flex items-start gap-3"><Music className="mt-0.5 size-4 text-muted" /><div className="flex flex-wrap gap-1">{event.genres.map((g) => <Badge key={g}>{g}</Badge>)}</div></div>
-            {event.requirements && <p className="rounded-xl bg-surface p-3 text-xs text-muted">{event.requirements}</p>}
-            <div className="border-t border-line pt-3">
-              <div className="text-xs text-muted">Budget per artist</div>
-              <div className="text-xl font-bold">{formatEur(event.budget_total_eur / event.artists_needed)}</div>
-            </div>
-            <Link href="/organizer/applications" className="block rounded-xl border border-line p-3 text-center text-sm hover:bg-card-hover">{apps} applications →</Link>
-          </CardBody>
-        </Card>
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <aside>
+          <dl className="divide-y divide-line border-t border-line">
+            <Detail label="Date">{formatDate(event.date)}</Detail>
+            <Detail label="Place">{event.city}, {event.county} County</Detail>
+            <Detail label="Budget">{formatEur(event.budget_total_eur)} · {event.artists_needed} {event.artists_needed === 1 ? 'artist' : 'artists'}</Detail>
+            <Detail label="Per artist">{formatEur(event.budget_total_eur / event.artists_needed)}</Detail>
+            <Detail label="Audience">{event.audience ?? '—'}</Detail>
+            <Detail label="Genres">{event.genres.join(', ') || '—'}</Detail>
+            {event.requirements && <Detail label="Requirements"><span className="text-muted">{event.requirements}</span></Detail>}
+          </dl>
+          <Link href="/organizer/applications" className="mt-4 inline-block text-sm font-medium hover:text-accent-soft">
+            {apps} {apps === 1 ? 'application' : 'applications'} →
+          </Link>
+        </aside>
 
-        <div>
-          <div className="mb-3 flex items-end justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">Booking Match</h2>
-              <p className="text-sm text-muted">Top 5 artists for this event: genre, budget, experience, region, availability.</p>
-            </div>
-          </div>
-          <Suspense fallback={<div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-36" />)}</div>}>
+        <section>
+          <h2 className={labelClass}>Booking Match</h2>
+          <p className="mt-1.5 mb-5 text-sm text-muted">Top 5 artists for this event: genre, budget, experience, region, availability.</p>
+          <Suspense fallback={<div className={cn('space-y-6 border-t border-line pt-6')}>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24" />)}</div>}>
             <BookingMatch eventId={event.id} />
           </Suspense>
-        </div>
+        </section>
       </div>
     </>
   );

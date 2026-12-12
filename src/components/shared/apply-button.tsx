@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Check, Loader2, Send } from 'lucide-react';
+import { ArrowRight, Loader2, Send } from 'lucide-react';
 import { applyToEvent, applyToCampaign } from '@/lib/actions/artist';
 import { Button, Field, Input, Textarea } from '@/components/ui';
 import { Dialog } from '@/components/ui/dialog';
@@ -19,11 +19,7 @@ export function ApplyButton({ kind, id, title, applied, suggestedFee }: { kind: 
   const [error, setError] = useState<string | null>(null);
 
   if (done) {
-    return (
-      <span className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-good/30 bg-good/10 px-3 text-xs font-medium text-good">
-        <Check className="size-3.5" /> Applied
-      </span>
-    );
+    return <span className="inline-flex h-8 items-center font-mono text-[10px] uppercase tracking-[0.14em] text-good">Applied</span>;
   }
 
   const submit = (fd: FormData) => {
@@ -44,7 +40,13 @@ export function ApplyButton({ kind, id, title, applied, suggestedFee }: { kind: 
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>Apply</Button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="group inline-flex h-8 items-center gap-1.5 text-sm font-medium text-fg underline-offset-4 hover:text-accent-soft hover:underline"
+      >
+        Apply <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+      </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Apply" subtitle={title}>
         <form action={submit} className="space-y-4">
           <Field label="Message to the organizer">

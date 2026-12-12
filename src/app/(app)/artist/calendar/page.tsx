@@ -1,7 +1,6 @@
-import { CalendarDays, ClipboardList, History, MessagesSquare } from 'lucide-react';
 import { getDb } from '@/lib/db';
 import { getMyArtist, listAppearances, listMyApplications, listMyThreads } from '@/lib/db/queries';
-import { PageHeader, StatCard } from '@/components/shared/page-header';
+import { PageHeader, StatLine } from '@/components/shared/page-header';
 import { StatusChip } from '@/components/shared/status';
 import { MonthCalendar, resolveMonth, todayIso, type CalendarItem } from '@/components/shared/month-calendar';
 import { Badge, ButtonLink, EmptyState } from '@/components/ui';
@@ -79,15 +78,17 @@ export default async function ArtistCalendarPage({ searchParams }: { searchParam
         subtitle="Your applications, negotiations and shows, month by month"
         action={<ButtonLink href="/artist/events" variant="secondary" size="sm">Find events</ButtonLink>}
       />
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Upcoming" value={upcoming} icon={<CalendarDays className="size-4" />} />
-        <StatCard label="Accepted" value={confirmed} icon={<ClipboardList className="size-4" />} />
-        <StatCard label="In conversation" value={items.filter((i) => i.id.startsWith('thread-')).length} icon={<MessagesSquare className="size-4" />} />
-        <StatCard label="Past shows" value={pastCount} icon={<History className="size-4" />} />
-      </div>
+      <StatLine
+        className="mb-10"
+        items={[
+          { value: upcoming, label: 'upcoming' },
+          { value: confirmed, label: 'accepted' },
+          { value: items.filter((i) => i.id.startsWith('thread-')).length, label: 'in conversation' },
+          { value: pastCount, label: pastCount === 1 ? 'past show' : 'past shows' },
+        ]}
+      />
       {items.length === 0 ? (
         <EmptyState
-          icon={<CalendarDays className="size-8" />}
           title="Your calendar is empty"
           text="Apply to events and they will show up here, next to your shows."
           action={<ButtonLink href="/artist/events">Browse events</ButtonLink>}

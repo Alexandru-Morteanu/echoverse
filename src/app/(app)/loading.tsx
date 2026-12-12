@@ -3,14 +3,11 @@ import { Skeleton } from '@/components/ui';
 export default function AppLoading() {
   return (
     <div aria-busy="true" aria-label="Loading">
-      <Skeleton className="mb-2 h-4 w-32" />
-      <Skeleton className="mb-6 h-9 w-72 max-w-full" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}
-      </div>
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Skeleton className="h-72" />
-        <Skeleton className="h-72 lg:col-span-2" />
+      <Skeleton className="mb-4 h-3 w-28" />
+      <Skeleton className="mb-12 h-10 w-72 max-w-full" />
+      <Skeleton className="mb-12 h-7 w-96 max-w-full" />
+      <div className="space-y-6 border-t border-line pt-6">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12" />)}
       </div>
     </div>
   );

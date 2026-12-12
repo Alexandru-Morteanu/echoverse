@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import { Banknote, Inbox as InboxIcon } from 'lucide-react';
 import { getCurrentProfile, listMyThreads } from '@/lib/db/queries';
 import { formatDateTime, formatEur } from '@/lib/format';
 import { PageHeader } from '@/components/shared/page-header';
-import { Avatar } from '@/components/shared/avatar';
-import { Badge, EmptyState } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
+import { cn } from '@/lib/utils';
 
 export const metadata = { title: 'Inbox' };
 
@@ -15,35 +14,32 @@ export default async function InboxPage() {
     <>
       <PageHeader title="Inbox" subtitle={isArtist ? 'Offers and messages from organizers and labels' : 'Your conversations with artists'} />
       {threads.length === 0 ? (
-        <EmptyState icon={<InboxIcon className="size-8" />} title="No conversations yet" text={isArtist ? 'When an organizer sends you an offer, you will see it here.' : 'Send an offer request or a message to an artist.'} />
+        <EmptyState title="No conversations yet" text={isArtist ? 'When an organizer sends you an offer, you will see it here.' : 'Send an offer request or a message to an artist.'} />
       ) : (
-        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+        <ul className="divide-y divide-line border-t border-line">
           {threads.map((t) => {
             const other = isArtist ? t.counterpart_name : t.artist_name;
             const unread = t.last_message && t.last_message.sender_profile_id !== profile?.id;
             return (
-              <Link key={t.id} href={`/inbox/${t.id}`} className="flex items-start gap-3 p-4 transition hover:bg-card-hover">
-                <Avatar name={other} size={40} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`truncate text-sm ${unread ? 'font-semibold' : 'font-medium'}`}>{other}</span>
-                    <span className="shrink-0 text-[11px] text-subtle">{formatDateTime(t.last_message?.created_at ?? t.created_at)}</span>
+              <li key={t.id}>
+                <Link href={`/inbox/${t.id}`} className="group flex items-start justify-between gap-6 py-5">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className={cn('truncate group-hover:text-accent-soft', unread ? 'font-semibold' : 'font-medium')}>{other}</span>
+                      {unread && <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+                    </div>
+                    <div className="mt-0.5 truncate text-sm text-fg/80">{t.subject}</div>
+                    <div className="mt-0.5 truncate text-sm text-muted">{t.last_message?.body.split('\n')[0]}</div>
                   </div>
-                  <div className="truncate text-sm text-fg/80">{t.subject}</div>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <span className="truncate text-xs text-muted">{t.last_message?.body.split('\n')[0]}</span>
+                  <div className="shrink-0 text-right">
+                    <div className="font-mono text-[11px] text-subtle">{formatDateTime(t.last_message?.created_at ?? t.created_at)}</div>
+                    {t.last_message?.offer_fee_eur && <div className="mt-1.5 text-sm tabular-nums">{formatEur(t.last_message.offer_fee_eur)}</div>}
                   </div>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  {t.last_message?.offer_fee_eur && (
-                    <Badge tone="accent"><Banknote className="size-3" />{formatEur(t.last_message.offer_fee_eur)}</Badge>
-                  )}
-                  {unread && <span className="size-2 rounded-full bg-accent" />}
-                </div>
-              </Link>
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </>
   );

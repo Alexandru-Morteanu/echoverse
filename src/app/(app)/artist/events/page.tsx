@@ -39,19 +39,16 @@ export default async function ArtistEventsPage({ searchParams }: { searchParams:
         title="Events"
         subtitle={showApps ? 'Events and campaigns you applied to, and where each one stands.' : 'Open events you can apply to. The fee shown is the estimated range for your level.'}
       />
-      <nav className="mb-5 flex gap-1 border-b border-line" aria-label="Events">
+      <nav className="mb-6 flex gap-6" aria-label="Events">
         {tabs.map((t) => (
           <Link
             key={t.href}
             href={t.href}
             aria-current={t.active ? 'page' : undefined}
-            className={cn(
-              '-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition',
-              t.active ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg',
-            )}
+            className={cn('flex items-baseline gap-1.5 text-sm transition-colors', t.active ? 'text-fg' : 'text-subtle hover:text-fg')}
           >
             {t.label}
-            <span className="rounded-full bg-fg/8 px-1.5 text-[11px] tabular-nums text-muted">{t.count}</span>
+            <span className="font-mono text-[11px] tabular-nums text-subtle">{t.count}</span>
           </Link>
         ))}
       </nav>

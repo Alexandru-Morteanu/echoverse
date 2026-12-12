@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { getDb } from '@/lib/db';
 import { getMyLabel } from '@/lib/db/queries';
 import { candidateFor } from '@/lib/ai/data';
@@ -8,9 +7,8 @@ import { artistMatchForLabel } from '@/lib/scoring/match';
 import { latestStat, TIER_LABEL } from '@/lib/scoring/fees';
 import { formatNumber, formatPct } from '@/lib/format';
 import { PageHeader } from '@/components/shared/page-header';
-import { Avatar } from '@/components/shared/avatar';
-import { ScorePill, SourceBadge } from '@/components/shared/badges';
-import { Badge, ButtonLink, Card, CardBody, CardHeader, EmptyState } from '@/components/ui';
+import { SourceBadge } from '@/components/shared/badges';
+import { ButtonLink, Card, CardBody, CardHeader, EmptyState } from '@/components/ui';
 import { CompareChart, type CompareRow, type CompareSeries } from './compare-chart';
 
 export const metadata = { title: 'Compare artists' };
@@ -18,7 +16,7 @@ export const metadata = { title: 'Compare artists' };
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string | string[] }> }) {
   const { ids: raw } = await searchParams;
   const ids = [...new Set((Array.isArray(raw) ? raw.join(',') : raw ?? '').split(',').map((s) => s.trim()).filter(Boolean))].slice(0, 3);
-  const back = <ButtonLink href="/label/discover" variant="ghost"><ArrowLeft className="size-4" /> Back to discover</ButtonLink>;
+  const back = <ButtonLink href="/label/discover" variant="ghost">← Back to discover</ButtonLink>;
 
   const [db, label] = await Promise.all([getDb(), getMyLabel()]);
   if (!label) return <EmptyState title="Labels only" />;
@@ -54,39 +52,36 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader eyebrow="Talent" title="Compare artists" subtitle="Level, Growth Score, audience and fit with your label, side by side." action={back} />
-      <div className={`grid gap-3 ${items.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+      <div className={`grid gap-x-10 gap-y-8 ${items.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {items.map((i) => (
-          <Card key={i.artist.id} className="flex flex-col p-4">
-            <div className="flex items-center gap-3">
-              <Avatar name={i.artist.stage_name} size={40} />
-              <div className="min-w-0 flex-1">
-                <Link href={`/artists/${i.artist.slug}`} className="block truncate font-semibold hover:text-accent-soft">{i.artist.stage_name}</Link>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5"><SourceBadge artist={i.artist} />{i.artist.city && <span className="text-xs text-muted">{i.artist.city}</span>}</div>
-              </div>
+          <div key={i.artist.id} className="border-t border-line pt-6">
+            <Link href={`/artists/${i.artist.slug}`} className="block truncate font-medium hover:text-accent-soft">{i.artist.stage_name}</Link>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <SourceBadge artist={i.artist} />
+              {[i.artist.city, i.artist.genres.join(', ')].filter(Boolean).join(' · ')}
             </div>
-            <div className="mt-3 flex flex-wrap gap-1">{i.artist.genres.map((g) => <Badge key={g}>{g}</Badge>)}</div>
-            <dl className="mt-4 space-y-2.5 border-t border-line pt-3 text-sm">
+            <dl className="mt-5 divide-y divide-line text-sm">
               <Row label="Level">{TIER_LABEL[i.tier]}</Row>
               <Row label="Fit with your label">
-                {i.match ? <ScorePill score={i.match.score} /> : <span className="text-muted">below 40</span>}
+                {i.match ? <span className="font-medium tabular-nums">{i.match.score}</span> : <span className="text-muted">below 40</span>}
               </Row>
               {i.hasStats ? (
                 <>
                   <Row label="Growth Score">
-                    {i.growth ? <span className="flex items-center gap-2"><span className="font-semibold">{i.growth.score}</span><span className="text-xs text-muted">{TRAJECTORY_LABEL[i.growth.trajectory]}</span></span> : <span className="text-muted">Date insuficiente</span>}
+                    {i.growth ? <span className="flex items-baseline gap-2"><span className="font-medium tabular-nums">{i.growth.score}</span><span className="text-xs text-muted">{TRAJECTORY_LABEL[i.growth.trajectory]}</span></span> : <span className="text-muted">Not enough data</span>}
                   </Row>
                   <Row label="Monthly listeners">{formatNumber(i.last?.monthly_listeners)}</Row>
                   <Row label="Engagement">{i.last ? `${i.last.engagement_rate.toFixed(1)}%` : '—'}</Row>
                   {i.growth && <Row label="Growth last month"><span className={i.growth.listeners_growth_pct >= 0 ? 'text-good' : 'text-bad'}>{formatPct(i.growth.listeners_growth_pct)}</span></Row>}
                 </>
               ) : (
-                <p className="rounded-xl border border-line bg-surface p-3 text-center text-xs text-muted">No stats</p>
+                <p className="py-2.5 text-muted">No stats</p>
               )}
             </dl>
-          </Card>
+          </div>
         ))}
       </div>
-      <Card className="mt-4">
+      <Card className="mt-12">
         <CardHeader title="Monthly listeners" subtitle="Side-by-side trend (only artists with stats)" />
         <CardBody>
           {series.length === 0 ? <p className="text-sm text-muted">No stats for the selected artists.</p> : <CompareChart data={data} series={series} />}
@@ -98,7 +93,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 py-2.5">
       <dt className="text-muted">{label}</dt>
       <dd className="text-right">{children}</dd>
     </div>

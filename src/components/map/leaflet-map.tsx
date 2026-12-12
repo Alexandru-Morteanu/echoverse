@@ -49,7 +49,7 @@ export default function LeafletMap({ pins, height = 360 }: { pins: MapPin[]; hei
     return n === 0 ? p : { ...p, lat: p.lat + 0.03 * Math.sin(n * 2.1), lng: p.lng + 0.04 * Math.cos(n * 2.1) };
   });
   return (
-    <div className="overflow-hidden rounded-2xl border border-line" style={{ height }}>
+    <div className="overflow-hidden rounded-lg" style={{ height }}>
       <MapContainer center={[45.9432, 24.9668]} zoom={6} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitBounds pins={placed} />

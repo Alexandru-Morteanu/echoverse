@@ -1,12 +1,13 @@
-import { Sparkles, FlaskConical, Globe, BadgeCheck } from 'lucide-react';
 import type { Artist, ArtistSource } from '@/lib/types';
 import { Badge } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
+/* Quiet text labels. "Demo data" and "estimate" must stay visible for the jury (PLAN.md §2). */
+
 export function DemoBadge({ className }: { className?: string }) {
   return (
     <Badge tone="neutral" className={className} title="Fictional entity, created for the demo">
-      <FlaskConical className="size-3" /> Demo data
+      Demo data
     </Badge>
   );
 }
@@ -14,7 +15,7 @@ export function DemoBadge({ className }: { className?: string }) {
 export function RadarBadge({ className }: { className?: string }) {
   return (
     <Badge tone="info" className={className} title="Profile built automatically from public sources">
-      <Globe className="size-3" /> Unclaimed profile · public data
+      Unclaimed · public data
     </Badge>
   );
 }
@@ -22,7 +23,7 @@ export function RadarBadge({ className }: { className?: string }) {
 export function ClaimedBadge({ className }: { className?: string }) {
   return (
     <Badge tone="good" className={className}>
-      <BadgeCheck className="size-3" /> Verified profile
+      Verified
     </Badge>
   );
 }
@@ -37,23 +38,22 @@ export function SourceBadge({ artist, className }: { artist: Pick<Artist, 'sourc
 }
 
 export function EstimateTag({ className }: { className?: string }) {
-  return <span className={cn('ml-1 rounded bg-warn/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-warn', className)}>estimate</span>;
+  return <span className={cn('ml-1.5 font-mono text-[10px] font-normal uppercase tracking-[0.14em] text-subtle', className)}>estimate</span>;
 }
 
 export function AiMarker({ className, cached }: { className?: string; cached?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[11px] font-medium text-accent-soft', className)} title={cached ? 'From cache' : undefined}>
-      <Sparkles className="size-3" /> AI-generated
+    <span className={cn('inline-flex items-center font-mono text-[10px] uppercase tracking-[0.14em] text-subtle', className)} title={cached ? 'From cache' : undefined}>
+      AI-generated
     </span>
   );
 }
 
 export function ScorePill({ score, className }: { score: number; className?: string }) {
-  const tone = score >= 75 ? 'text-good border-good/30 bg-good/10' : score >= 55 ? 'text-accent-soft border-accent/30 bg-accent/10' : 'text-warn border-warn/30 bg-warn/10';
   return (
-    <div className={cn('flex size-12 shrink-0 flex-col items-center justify-center rounded-xl border', tone, className)}>
-      <span className="text-lg leading-none font-bold">{score}</span>
-      <span className="text-[9px] uppercase tracking-wider opacity-70">match</span>
+    <div className={cn('flex shrink-0 flex-col items-end leading-none', className)}>
+      <span className="text-lg font-semibold tabular-nums">{score}</span>
+      <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-subtle">match</span>
     </div>
   );
 }

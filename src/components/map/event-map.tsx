@@ -7,7 +7,7 @@ export type { MapPin };
 
 const LeafletMap = dynamic(() => import('./leaflet-map'), {
   ssr: false,
-  loading: () => <div className="skeleton h-full min-h-60 w-full rounded-2xl" />,
+  loading: () => <div className="skeleton h-full min-h-60 w-full rounded-lg" />,
 });
 
 /** Reusable map (react-leaflet + OSM), loaded client-side only. */

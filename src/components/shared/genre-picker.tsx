@@ -14,7 +14,7 @@ export function GenrePicker({ value, onChange }: { value: string[]; onChange: (v
             type="button"
             key={g}
             onClick={() => onChange(on ? value.filter((x) => x !== g) : [...value, g])}
-            className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', on ? 'border-accent bg-accent/20 text-fg' : 'border-line text-muted hover:text-fg')}
+            className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', on ? 'border-fg/60 bg-fg/[0.08] text-fg' : 'border-line text-muted hover:text-fg')}
           >
             {g}
           </button>

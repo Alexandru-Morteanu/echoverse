@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { EventType } from '@/lib/types';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
 import { createEvent } from '@/lib/actions/organizer';
@@ -45,7 +45,7 @@ export function NewEventButton({ places, defaultType, defaultOpen }: { places: {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Plus className="size-4" /> New event</Button>
+      <Button onClick={() => setOpen(true)}>New event</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="New event" subtitle="Once saved, you see the recommended artists right away." className="sm:max-w-2xl">
         <form action={submit} className="space-y-4">
           <Field label="Title"><Input name="title" required placeholder="e.g. Town Days 2027" /></Field>

@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { CalendarDays, ChevronDown, List, Map as MapIcon, MapPin, SlidersHorizontal, Users, X } from 'lucide-react';
 import type { Event, EventType, FeeRange } from '@/lib/types';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
-import { formatDate, formatEur, formatEurRange } from '@/lib/format';
-import { Badge, Card, EmptyState, Input, Select } from '@/components/ui';
-import { DemoBadge, EstimateTag } from '@/components/shared/badges';
+import { formatDate, formatEurRange } from '@/lib/format';
+import { EmptyState, Field, Input, Select, labelClass } from '@/components/ui';
+import { EstimateTag } from '@/components/shared/badges';
 import { EventMap } from '@/components/map/event-map';
 import { EVENT_TYPE_COLOR } from '@/lib/event-colors';
 import { cn } from '@/lib/utils';
@@ -17,6 +16,8 @@ export interface EventRow { event: Event; organizer: string; range: FeeRange; ap
 
 type SortKey = 'date' | 'budget' | 'match';
 const perArtist = (e: Event) => e.budget_total_eur / Math.max(1, e.artists_needed);
+
+const textToggle = (active: boolean) => cn('transition-colors', active ? 'text-fg' : 'text-subtle hover:text-fg');
 
 export function EventsExplorer({ rows }: { rows: EventRow[] }) {
   const [view, setView] = useState<'list' | 'map'>('list');
@@ -71,146 +72,112 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
-          <Select value={type} onChange={(e) => setType(e.target.value as EventType | '')} aria-label="Event type">
-            <option value="">All types</option>
-            {(Object.keys(EVENT_TYPE_LABEL) as EventType[]).map((t) => <option key={t} value={t}>{EVENT_TYPE_LABEL[t]}</option>)}
-          </Select>
-          <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County">
-            <option value="">All counties</option>
-            {counties.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Select>
-          <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Genre">
-            <option value="">All genres</option>
-            {genres.map((g) => <option key={g} value={g}>{g}</option>)}
-          </Select>
-        </div>
-        <div className="flex rounded-xl border border-line bg-surface p-1">
-          {(['list', 'map'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium', view === v ? 'bg-accent text-white' : 'text-muted hover:text-fg')}
-            >
-              {v === 'list' ? <List className="size-4" /> : <MapIcon className="size-4" />} {v === 'list' ? 'List' : 'Map'}
-            </button>
-          ))}
-        </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <Select value={type} onChange={(e) => setType(e.target.value as EventType | '')} aria-label="Event type">
+          <option value="">All types</option>
+          {(Object.keys(EVENT_TYPE_LABEL) as EventType[]).map((t) => <option key={t} value={t}>{EVENT_TYPE_LABEL[t]}</option>)}
+        </Select>
+        <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County">
+          <option value="">All counties</option>
+          {counties.map((c) => <option key={c} value={c}>{c}</option>)}
+        </Select>
+        <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Genre">
+          <option value="">All genres</option>
+          {genres.map((g) => <option key={g} value={g}>{g}</option>)}
+        </Select>
       </div>
 
-      <div className="mb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setAdvOpen((o) => !o)}
-            aria-expanded={advOpen}
-            className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-muted hover:text-fg"
-          >
-            <SlidersHorizontal className="size-4" /> Advanced filters
-            {advCount > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] text-white">{advCount}</span>}
-            <ChevronDown className={cn('size-4 transition', advOpen && 'rotate-180')} />
+      <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+        <div className="flex items-center gap-5">
+          <button type="button" onClick={() => setAdvOpen((o) => !o)} aria-expanded={advOpen} className={textToggle(advOpen || advCount > 0)}>
+            More filters{advCount > 0 ? ` (${advCount})` : ''}
           </button>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-muted" aria-live="polite">
-              <span className="font-semibold text-fg">{filtered.length}</span> {filtered.length === 1 ? 'event' : 'events'} of {rows.length}
-            </span>
-            {anyFilter && (
-              <button type="button" onClick={resetAll} className="flex items-center gap-1 text-xs text-subtle hover:text-fg">
-                <X className="size-3.5" /> Reset
+          {anyFilter && (
+            <button type="button" onClick={resetAll} className="text-subtle hover:text-fg">Reset</button>
+          )}
+        </div>
+        <div className="flex items-center gap-6">
+          <span className={labelClass} aria-live="polite">
+            {filtered.length === rows.length ? rows.length : `${filtered.length} of ${rows.length}`} {rows.length === 1 ? 'event' : 'events'} · all demo data
+          </span>
+          <div className="flex items-center gap-3" role="group" aria-label="View">
+            {(['list', 'map'] as const).map((v) => (
+              <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v} className={textToggle(view === v)}>
+                {v === 'list' ? 'List' : 'Map'}
               </button>
-            )}
+            ))}
           </div>
         </div>
-        {advOpen && (
-          <Card className="mt-2 grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-xs text-muted">
-              Minimum budget per artist (EUR)
-              <Input type="number" inputMode="numeric" min={0} step={100} placeholder="e.g. 1000" value={minBudget} onChange={(e) => setMinBudget(e.target.value)} className="mt-1" />
-            </label>
-            <label className="text-xs text-muted">
-              From month
-              <Select value={fromMonth} onChange={(e) => setFromMonth(e.target.value)} className="mt-1">
-                <option value="">Any time</option>
-                {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-              </Select>
-            </label>
-            <label className="text-xs text-muted">
-              Until month
-              <Select value={toMonth} onChange={(e) => setToMonth(e.target.value)} className="mt-1">
-                <option value="">Any time</option>
-                {months.filter((m) => !fromMonth || m >= fromMonth).map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-              </Select>
-            </label>
-            <label className="text-xs text-muted">
-              Sort by
-              <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="mt-1">
-                <option value="date">Date (soonest first)</option>
-                <option value="budget">Budget per artist (highest first)</option>
-                <option value="match">Genre match</option>
-              </Select>
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-fg sm:col-span-2 lg:col-span-4">
-              <input type="checkbox" checked={futureDeadline} onChange={(e) => setFutureDeadline(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
-              Only with an upcoming application deadline
-            </label>
-          </Card>
-        )}
       </div>
 
+      {advOpen && (
+        <div className="mb-4 grid grid-cols-1 gap-4 border-t border-line pt-5 pb-2 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Min. budget per artist (EUR)">
+            <Input type="number" inputMode="numeric" min={0} step={100} placeholder="e.g. 1000" value={minBudget} onChange={(e) => setMinBudget(e.target.value)} />
+          </Field>
+          <Field label="From month">
+            <Select value={fromMonth} onChange={(e) => setFromMonth(e.target.value)}>
+              <option value="">Any time</option>
+              {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+            </Select>
+          </Field>
+          <Field label="Until month">
+            <Select value={toMonth} onChange={(e) => setToMonth(e.target.value)}>
+              <option value="">Any time</option>
+              {months.filter((m) => !fromMonth || m >= fromMonth).map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+            </Select>
+          </Field>
+          <Field label="Sort by">
+            <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+              <option value="date">Date (soonest first)</option>
+              <option value="budget">Budget per artist (highest first)</option>
+              <option value="match">Genre match</option>
+            </Select>
+          </Field>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted sm:col-span-2 lg:col-span-4">
+            <input type="checkbox" checked={futureDeadline} onChange={(e) => setFutureDeadline(e.target.checked)} className="size-3.5 accent-[var(--color-fg)]" />
+            Only with an upcoming application deadline
+          </label>
+        </div>
+      )}
+
       {filtered.length === 0 ? (
-        <EmptyState title="No events match these filters" text="Try another county or genre, or loosen the advanced filters." />
+        <EmptyState title="No events match these filters" text="Try another county or genre, or loosen the filters." />
       ) : view === 'map' ? (
-        <EventMap
-          height={520}
-          pins={filtered.map((r) => ({
-            id: r.event.id,
-            lat: r.event.lat,
-            lng: r.event.lng,
-            title: r.event.title,
-            lines: [`${EVENT_TYPE_LABEL[r.event.event_type]} · ${formatDate(r.event.date)}`, `${r.event.city} · estimated fee ${formatEurRange(r.range.min_eur, r.range.max_eur)}`],
-            href: `/events/${r.event.id}`,
-            hrefLabel: 'View event',
-            color: EVENT_TYPE_COLOR[r.event.event_type],
-          }))}
-        />
+        <div className="mt-4">
+          <EventMap
+            height={520}
+            pins={filtered.map((r) => ({
+              id: r.event.id,
+              lat: r.event.lat,
+              lng: r.event.lng,
+              title: r.event.title,
+              lines: [`${EVENT_TYPE_LABEL[r.event.event_type]} · ${formatDate(r.event.date)}`, `${r.event.city} · estimated fee ${formatEurRange(r.range.min_eur, r.range.max_eur)}`],
+              href: `/events/${r.event.id}`,
+              hrefLabel: 'View event',
+              color: EVENT_TYPE_COLOR[r.event.event_type],
+            }))}
+          />
+        </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <ul className="divide-y divide-line border-t border-line">
           {filtered.map((r) => (
-            <Card key={r.event.id} className="flex flex-col p-4 transition hover:border-line-strong">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                    <Badge style={{ color: EVENT_TYPE_COLOR[r.event.event_type], borderColor: `${EVENT_TYPE_COLOR[r.event.event_type]}55`, background: `${EVENT_TYPE_COLOR[r.event.event_type]}15` }}>
-                      {EVENT_TYPE_LABEL[r.event.event_type]}
-                    </Badge>
-                    <DemoBadge />
-                  </div>
-                  <Link href={`/events/${r.event.id}`} className="font-semibold break-words hover:text-accent-soft">{r.event.title}</Link>
-                  <div className="text-xs text-muted">{r.organizer}</div>
+            <li key={r.event.id} className="flex flex-col gap-2 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+              <div className="min-w-0">
+                <Link href={`/events/${r.event.id}`} className="font-medium break-words hover:text-accent-soft">{r.event.title}</Link>
+                <div className="mt-1 text-sm text-muted">
+                  {EVENT_TYPE_LABEL[r.event.event_type]} · {formatDate(r.event.date)} · {r.event.city}
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted">
-                <span className="flex items-center gap-1.5"><CalendarDays className="size-3.5" />{formatDate(r.event.date)}</span>
-                <span className="flex items-center gap-1.5"><MapPin className="size-3.5" />{r.event.city}, {r.event.county}</span>
-                <span className="col-span-2 flex items-center gap-1.5"><Users className="size-3.5" />{r.event.audience ?? '—'}</span>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {r.event.genres.map((g) => (
-                  <span key={g} className={cn('rounded-md px-1.5 py-0.5 text-[11px]', r.genreMatch.includes(g) ? 'bg-accent/15 text-accent-soft' : 'bg-fg/5 text-muted')}>{g}</span>
-                ))}
-              </div>
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
-                <div>
-                  <div className="text-[11px] text-subtle">Your estimated fee</div>
-                  <div className="font-semibold">{formatEurRange(r.range.min_eur, r.range.max_eur)}<EstimateTag /></div>
-                  <div className="text-[11px] text-subtle">Budget per artist: {formatEur(r.event.budget_total_eur / r.event.artists_needed)}</div>
-                </div>
+              <div className="flex shrink-0 items-center justify-between gap-8 sm:justify-end">
+                <span className="text-sm tabular-nums">
+                  {formatEurRange(r.range.min_eur, r.range.max_eur)}<EstimateTag />
+                </span>
                 <ApplyEventButton eventId={r.event.id} title={r.event.title} applied={r.applied} suggestedFee={r.range.min_eur} />
               </div>
-            </Card>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

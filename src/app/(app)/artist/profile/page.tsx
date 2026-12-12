@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react';
 import { getMyArtist } from '@/lib/db/queries';
 import { listPlaces } from '@/lib/actions/organizer';
 import { PageHeader } from '@/components/shared/page-header';
@@ -18,7 +17,7 @@ export default async function ProfilePage() {
         eyebrow={<SourceBadge artist={me} />}
         title="Your profile"
         subtitle="This shows on your public profile and is used for matching."
-        action={<ButtonLink href={`/artists/${me.slug}`} variant="outline"><ExternalLink className="size-4" /> Public profile</ButtonLink>}
+        action={<ButtonLink href={`/artists/${me.slug}`} variant="outline">Public profile ↗</ButtonLink>}
       />
       <ProfileForm artist={{ stage_name: me.stage_name, bio: me.bio ?? '', genres: me.genres.join(', '), city: me.city ?? '' }} places={places} />
     </>

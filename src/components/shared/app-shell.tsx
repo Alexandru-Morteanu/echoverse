@@ -11,7 +11,6 @@ import { signOut } from '@/lib/actions/auth';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { ThemeToggle } from './theme-toggle';
-import { Avatar } from './avatar';
 
 type Item = { href: string; label: string; short?: string; icon: React.ComponentType<{ className?: string }>; mobile?: boolean };
 
@@ -41,6 +40,7 @@ const NAV: Record<Role, Item[]> = {
 
 const ROLE_LABEL: Record<Role, string> = { artist: 'Artist', label: 'Label', organizer: 'Organizer' };
 
+/** Minimal shell: text-only sidebar, a small red bar on the active page, no boxes. */
 export function AppShell({ role, name, unread, children }: { role: Role; name: string; unread: number; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -61,44 +61,45 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
   return (
     <div className="min-h-dvh">
       {/* Sidebar (desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-surface/80 backdrop-blur md:flex">
-        <div className="px-5 py-5">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-line bg-bg md:flex">
+        <div className="px-6 pt-7 pb-10">
           <Logo href="/" />
         </div>
-        <nav className="flex-1 space-y-0.5 px-3">
+        <nav className="flex-1 space-y-1">
           {items.map((it) => (
             <Link
               key={it.href}
               href={it.href}
+              aria-current={isActive(it.href) ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                isActive(it.href) ? 'bg-accent/15 text-fg' : 'text-muted hover:bg-card-hover hover:text-fg',
+                'relative flex items-center justify-between px-6 py-1.5 text-sm transition-colors',
+                isActive(it.href)
+                  ? 'text-fg before:absolute before:top-1/2 before:left-0 before:h-4 before:w-0.5 before:-translate-y-1/2 before:bg-accent'
+                  : 'text-muted hover:text-fg',
               )}
             >
-              <it.icon className={cn('size-4', isActive(it.href) && 'text-accent-soft')} />
-              <span className="flex-1">{it.label}</span>
-              {it.href === '/inbox' && unread > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">{unread}</span>}
+              {it.label}
+              {it.href === '/inbox' && unread > 0 && <span className="font-mono text-[11px] tabular-nums text-accent-soft">{unread}</span>}
             </Link>
           ))}
         </nav>
-        <div className="m-3 flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
-          <Avatar name={name} size={36} />
+        <div className="flex items-center gap-1 border-t border-line px-6 py-5">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium">{name}</div>
-            <div className="text-xs text-muted">{ROLE_LABEL[role]}</div>
+            <div className="truncate text-sm">{name}</div>
+            <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{ROLE_LABEL[role]}</div>
           </div>
           <ThemeToggle />
-          <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg" title="Sign out" aria-label="Sign out">
+          <button onClick={logout} disabled={pending} className="-mr-2 rounded-lg p-2 text-muted hover:text-fg" title="Sign out" aria-label="Sign out">
             <LogOut className="size-4" />
           </button>
         </div>
       </aside>
 
       {/* Top bar (mobile) */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-bg/85 px-4 py-3 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-bg px-4 py-3 md:hidden">
         <Logo href="/" />
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
+        <div className="flex items-center gap-1">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{ROLE_LABEL[role]}</span>
           <ThemeToggle />
           <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Sign out">
             <LogOut className="size-4" />
@@ -106,42 +107,43 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
         </div>
       </header>
 
-      <main className="pb-24 md:pb-10 md:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">{children}</div>
+      <main className="pb-24 md:pb-16 md:pl-56">
+        <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 md:px-12 md:py-14">{children}</div>
       </main>
 
       {/* Bottom nav (mobile) */}
       {moreOpen && <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMoreOpen(false)} />}
       {moreOpen && (
-        <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-line bg-card p-2 shadow-2xl md:hidden">
+        <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 rounded-xl border border-line bg-bg p-2 md:hidden">
           {moreItems.map((it) => (
             <Link
               key={it.href}
               href={it.href}
               onClick={() => setMoreOpen(false)}
-              className={cn('flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium', isActive(it.href) ? 'bg-accent/15 text-fg' : 'text-muted')}
+              className={cn('flex items-center gap-3 rounded-lg px-3 py-3 text-sm', isActive(it.href) ? 'text-fg' : 'text-muted')}
             >
               <it.icon className="size-4" /> {it.label}
             </Link>
           ))}
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] md:hidden">
         {mobileItems.map((it) => (
           <Link
             key={it.href}
             href={it.href}
-            className={cn('relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium', isActive(it.href) ? 'text-accent-soft' : 'text-muted')}
+            aria-current={isActive(it.href) ? 'page' : undefined}
+            className={cn('relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px]', isActive(it.href) ? 'text-fg' : 'text-subtle')}
           >
             <it.icon className="size-5" />
             {it.short ?? it.label}
-            {it.href === '/inbox' && unread > 0 && <span className="absolute top-1.5 right-[calc(50%-16px)] size-2 rounded-full bg-accent" />}
+            {it.href === '/inbox' && unread > 0 && <span className="absolute top-1.5 right-[calc(50%-14px)] size-1.5 rounded-full bg-accent" />}
           </Link>
         ))}
         {moreItems.length > 0 && (
           <button
             onClick={() => setMoreOpen((o) => !o)}
-            className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium', moreOpen || moreItems.some((i) => isActive(i.href)) ? 'text-accent-soft' : 'text-muted')}
+            className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px]', moreOpen || moreItems.some((i) => isActive(i.href)) ? 'text-fg' : 'text-subtle')}
             aria-expanded={moreOpen}
           >
             <MoreHorizontal className="size-5" />

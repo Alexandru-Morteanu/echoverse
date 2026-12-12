@@ -2,11 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Check, ExternalLink, Loader2, Sparkles } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { updateArtistProfile } from '@/lib/actions/artist';
 import { autofillArtistProfile, type AutofillSuggestion } from '@/lib/ai/autofill';
 import { PopularityBreakdown, PopularityRing } from '@/components/shared/popularity-ring';
 import { Button, Card, CardBody, Field, Input, Select, Textarea } from '@/components/ui';
+import { cn } from '@/lib/utils';
 
 export function ProfileForm({ artist, places }: { artist: { stage_name: string; bio: string; genres: string; city: string }; places: { city: string; county: string }[] }) {
   const router = useRouter();
@@ -58,24 +59,24 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
 
   return (
     <Card className="max-w-2xl">
-      <CardBody>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+      <CardBody className="pt-6">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
           <div className="min-w-0">
             <p className="text-sm font-medium text-fg">Auto-fill profile</p>
-            <p className="text-xs text-muted">See what the AI knows about you. Nothing is saved until you press Save.</p>
+            <p className="mt-0.5 text-sm text-muted">See what the AI knows about you. Nothing is saved until you press Save.</p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={autofill} disabled={filling || pending}>
-            {filling ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Fill in with AI
+            {filling && <Loader2 className="size-4 animate-spin" />} Fill in with AI
           </Button>
         </div>
 
         {suggestion && (
-          <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${suggestion.grounded && suggestion.sure ? 'border-good/30 bg-good/5' : 'border-warn/30 bg-warn/5'}`}>
-            <p className="font-medium text-fg">
+          <div className="mb-8 border-b border-line pb-8 text-sm">
+            <p className={cn('font-mono text-[10px] uppercase tracking-[0.14em]', suggestion.grounded && suggestion.sure ? 'text-good' : 'text-warn')}>
               {suggestion.grounded ? 'AI suggestion from web sources' : 'AI suggestion, not confirmed by sources'}
-              {!suggestion.sure && ' · The AI is not sure it identified you correctly'}
+              {!suggestion.sure && ' · not sure it identified you correctly'}
             </p>
-            <div className="my-4 flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+            <div className="my-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
               <PopularityRing popularity={suggestion.popularity} genre={suggestion.genre.primary} color={suggestion.genre.color} />
               <PopularityBreakdown popularity={suggestion.popularity} color={suggestion.genre.color} />
             </div>
@@ -87,11 +88,11 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
                 : 'Nothing changed in the form: the AI did not find enough information.'}
             </p>
             {suggestion.sources.length > 0 && (
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-3 space-y-1">
                 {suggestion.sources.map((s) => (
                   <li key={s.url} className="truncate text-xs">
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-info hover:underline">
-                      <ExternalLink className="size-3 shrink-0" /> {s.title || new URL(s.url).hostname}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-muted underline-offset-2 hover:text-fg hover:underline">
+                      {s.title || new URL(s.url).hostname} ↗
                     </a>
                   </li>
                 ))}
@@ -100,7 +101,7 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
           </div>
         )}
 
-        <form action={submit} className="space-y-4">
+        <form action={submit} className="space-y-5">
           <Field label="Stage name"><Input name="stage_name" value={stageName} onChange={(e) => setStageName(e.target.value)} required /></Field>
           <Field label="About you"><Textarea name="bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -142,7 +143,7 @@ function formatFoundDate(d: string) {
 function LiveAppearances({ items, grounded }: { items: AutofillSuggestion['appearances']; grounded: boolean }) {
   if (!grounded) return null;
   return (
-    <div className="mb-3 border-t border-line pt-3">
+    <div className="mb-3 border-t border-line pt-5">
       <p className="font-medium text-fg">Concerts and festivals found on the web {items.length > 0 && <span className="text-muted">({items.length})</span>}</p>
       {items.length === 0 ? (
         <p className="mt-1 text-xs text-subtle">No appearances with a confirmed date and city in the search results.</p>
@@ -158,8 +159,8 @@ function LiveAppearances({ items, grounded }: { items: AutofillSuggestion['appea
                   {ROLE_LABEL[a.role] ? ` · ${ROLE_LABEL[a.role]}` : ''}
                   {a.date >= new Date().toISOString().slice(0, a.date.length) ? ' · upcoming' : ''}
                 </span>
-                <a href={a.source_url} target="_blank" rel="noopener noreferrer" className="ml-1.5 inline-flex items-center gap-0.5 text-info hover:underline">
-                  <ExternalLink className="size-3" /> {a.source_name}
+                <a href={a.source_url} target="_blank" rel="noopener noreferrer" className="ml-1.5 text-subtle underline-offset-2 hover:text-fg hover:underline">
+                  {a.source_name} ↗
                 </a>
               </span>
             </li>
