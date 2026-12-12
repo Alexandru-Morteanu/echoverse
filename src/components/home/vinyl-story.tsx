@@ -180,7 +180,7 @@ export function VinylStory() {
               </p>
               <div className="hero-in mt-8 flex flex-col items-start gap-3 text-base whitespace-nowrap sm:flex-row sm:items-center sm:gap-12 sm:text-lg" style={{ animationDelay: '500ms' }}>
                 <Link href="/register" className="group inline-flex items-center gap-2 font-medium underline-offset-[6px] hover:text-accent-soft hover:underline">
-                  Enter the SOUNDBRIDGE world <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                  Enter the ECHOVERSE world <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                 </Link>
                 <a href="#how-it-works" className="underline-offset-[6px] hover:text-accent-soft hover:underline">
                   How it works
