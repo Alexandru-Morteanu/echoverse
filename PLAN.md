@@ -43,7 +43,7 @@ Bible Chat founders (CEO + CTO of a large AI consumer app), Global Records (labe
 ### 1.3 Positioning (the differentiator to keep visible in the product)
 - Competitors exist (Gigmit for booking, Viberate/Chartmetric for stats). SoundBridge is **built for the Romanian market**: *zilele orașului* (town days), corporate events, private events (weddings etc.), clubs and festivals.
 - **Real Romanian data from day one:** the Radar builds artist profiles from public festival/event line-ups, so the platform is not empty. Artists **claim** their profile.
-- **An agent, not just a dashboard:** for the artist, AI analyses every offer against market data and drafts the reply in the artist's voice; the artist approves.
+- **An agent, not just a dashboard:** for the artist, AI analyses every offer against market data and drafts the reply; the artist approves. Accepted offers become contracts that feed the artist's earnings.
 
 ---
 
@@ -53,7 +53,7 @@ Bible Chat founders (CEO + CTO of a large AI consumer app), Global Records (labe
 | Area | Must have |
 |---|---|
 | Auth | Register with role (artist / label / organizer), login, logout. **One-click demo login** buttons for the three demo accounts. Role-based routing. |
-| Artist | Dashboard with demo stats + charts, **Growth Score**, **AI report**, label matches, discover events (list + map), apply to events and campaigns, **inbox with negotiation analysis and voice replies**, voice settings, edit profile. |
+| Artist | Dashboard with demo stats + charts, **Growth Score**, **AI report**, label matches, discover events (list + map), apply to events and campaigns, **inbox with negotiation analysis and drafted replies**, **earnings from contracts**, edit profile. |
 | Label | Dashboard, **artist discovery** with filters and match score, campaigns (list + create), applications received (shortlist / accept / reject), message an artist. |
 | Organizer | Dashboard, events (list + create), **Booking Match** for an event (top 5 artists with score + reasons), **AI-drafted offer request** sent to the artist's inbox, applications received. |
 | Radar | 30–50 **real Romanian artists** with **real public appearances** (event, city, date, source URL) imported; public artist profile page with appearances map; **"Revendică profilul"** (claim) flow. |
@@ -84,7 +84,7 @@ The pitch is prepared later, but every MUST feature serves this flow:
 1. **Organizer** (demo: *Primăria Orașului Valea Argintie*, town days, August, family audience) opens its event → **Booking Match** shows 5 artists (mix of radar and demo) with score, reasons, appearances on the map and an estimated fee range.
 2. Organizer clicks **"Request offer"** on the protagonist → AI drafts the offer request → organizer sends it (with an offered fee).
    *Use an offer below the range for the demo, e.g. **1.200 €**: Mara is tier 2, so the `zilele_orasului` range is 1.500–5.000 €, the verdict is `sub_piata` and the suggested counter is 3.300 € (§8.1, §8.5).*
-3. **Artist** (protagonist, fictional) opens the inbox → sees the **negotiation analysis** (offer vs. estimated range and similar events on the platform) → picks *counter-offer* → AI drafts the reply **in the artist's voice** → artist edits/approves → sends.
+3. **Artist** (protagonist, fictional) opens the inbox → sees the **negotiation analysis** (offer vs. estimated range and similar events on the platform) → picks *counter-offer* → AI drafts the reply → artist edits/approves → sends.
 4. Artist opens **Growth Score + AI report**, then **label matches**.
 5. **Label** (demo: *Nord Records*, fictional) finds the protagonist in **artist discovery** with a match score; Global Records appears as a real label profile in the list of labels.
 6. A **radar profile** of a real artist shows real appearances on the map and the **"Revendică profilul"** button.
@@ -157,7 +157,7 @@ src/
     db/queries.ts                     read functions (B1)
     actions/                          server actions: auth.ts, artist.ts, label.ts, organizer.ts, inbox.ts, claim.ts
     scoring/                          fees.ts, growth.ts, match.ts, negotiation.ts (B2) + *.test.ts
-    ai/                               client.ts, cache.ts, schemas.ts, prompts/, report.ts, explain.ts, offer.ts, voice.ts (B2)
+    ai/                               client.ts, cache.ts, schemas.ts, prompts/, report.ts, explain.ts, offer.ts, reply.ts (B2)
     format.ts                         number/date/currency formatting in en-GB, Europe/Bucharest time (UI)
   fixtures/                           typed fixture data used by stubs in Phase 0 (B1 + B2)
   middleware.ts                       session refresh + role guard (B1)
@@ -497,12 +497,9 @@ For each candidate artist (radar + demo):
 ### 9.2 Artist (`/artist/*`)
 | Route | Content |
 |---|---|
-| `/artist` | Stat cards (monthly listeners, followers, engagement), **Growth Score gauge + trajectory badge**, listeners line chart (Recharts), top songs, CTA „Vezi raportul AI”, latest inbox items. |
-| `/artist/report` | `generateArtistReport` → score breakdown (5 components) + AI report sections + data gaps. |
-| `/artist/labels` | `getLabelMatches` → label cards with score, reasons, open campaigns, „Aplică” for campaigns. |
-| `/artist/events` | Open events, **list ↔ map toggle**, filters (event type, county, genre); event card shows **estimated fee range for this artist** and „Aplică” (modal with message + proposed fee). |
-| `/artist/applications` | My applications with status chips. |
-| `/artist/voice` | Tone selector, 3 sample messages, signature, live preview (*„Așa sună un răspuns scris de AI pentru tine”*). |
+| `/artist` | Five-item menu (Dashboard, Events, Calendar, Inbox, Profile). Dashboard: **Earnings from contracts** (`lib/contracts.ts`: accepted applications with an agreed fee, i.e. offers the artist accepted in the inbox or applications an organizer/label accepted; earned vs confirmed, per-month bar chart, upcoming/past list; nothing estimated), **Growth Score + AI report** (summary + top 3 recommendations), top 3 label matches. `/artist/report` and `/artist/earnings` redirect here. |
+| `/artist/labels` | `getLabelMatches` → label cards with score, reasons, open campaigns, „Apply” for campaigns (linked from the dashboard, not in the menu). |
+| `/artist/events` | Tabs **Open events** (list ↔ map toggle, filters; card shows the estimated fee range for this artist and „Apply”) and **My applications** (`?tab=applications`; `/artist/applications` redirects here). |
 | `/artist/profile` | Edit profile; link to the public profile. |
 
 ### 9.3 Label (`/label/*`)

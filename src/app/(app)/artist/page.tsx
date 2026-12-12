@@ -1,135 +1,192 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Disc3, Headphones, Heart, MessageSquare, Music2, Users } from 'lucide-react';
-import { getArtistBySlug, getMyArtist, listMyThreads } from '@/lib/db/queries';
+import { ArrowRight, CalendarCheck, Lightbulb } from 'lucide-react';
+import { getArtistBySlug, getMyArtist, listLabels } from '@/lib/db/queries';
+import { getDb } from '@/lib/db';
+import { artistContracts, contractTotals } from '@/lib/contracts';
+import { generateArtistReport } from '@/lib/ai/report';
+import { getLabelMatches } from '@/lib/ai/matches';
 import { computeGrowth } from '@/lib/scoring/growth';
 import { artistTier, TIER_LABEL } from '@/lib/scoring/fees';
-import { formatDateTime, formatMonth, formatNumber } from '@/lib/format';
-import { PageHeader, StatCard } from '@/components/shared/page-header';
+import { EVENT_TYPE_LABEL } from '@/lib/types';
+import { formatDate, formatEur, formatNumber } from '@/lib/format';
+import { PageHeader } from '@/components/shared/page-header';
 import { ScoreGauge, TrajectoryBadge } from '@/components/shared/score-gauge';
-import { ListenersChart } from '@/components/shared/listeners-chart';
-import { SourceBadge } from '@/components/shared/badges';
-import { ButtonLink, Card, CardBody, CardHeader, EmptyState, Progress } from '@/components/ui';
+import { EarningsChart } from '@/components/shared/earnings-chart';
+import { Avatar } from '@/components/shared/avatar';
+import { AiMarker, ScorePill, SourceBadge } from '@/components/shared/badges';
+import { ButtonLink, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui';
 
 export const metadata = { title: 'Artist dashboard' };
+
+const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date());
 
 export default async function ArtistDashboard() {
   const me = await getMyArtist();
   if (!me) return <EmptyState title="You don't have an artist profile yet" />;
-  const bundle = (await getArtistBySlug(me.slug))!;
-  const { stats, songs, appearances } = bundle;
+  const [bundle, db] = await Promise.all([getArtistBySlug(me.slug), getDb()]);
+  const { stats, songs, appearances } = bundle!;
   const growth = computeGrowth(stats, songs);
   const tier = artistTier({ stats, appearances });
   const last = stats[stats.length - 1];
-  const prev = stats[stats.length - 2];
-  const pct = (a?: number, b?: number) => (a !== undefined && b ? ((a - b) / b) * 100 : null);
-  const social = (s?: (typeof stats)[number]) => (s ? s.instagram_followers + s.tiktok_followers + s.youtube_subscribers : undefined);
-  const threads = (await listMyThreads()).slice(0, 3);
+
+  const contracts = artistContracts(db, me.id, todayIso());
+  const totals = contractTotals(contracts);
+  const upcoming = contracts.filter((c) => c.upcoming);
+  const past = contracts.filter((c) => !c.upcoming).reverse();
+  const chart = totals.byMonth.map((m) => ({ ...m, month: MONTH.format(new Date(`${m.month}-01T00:00:00Z`)) }));
 
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex flex-wrap items-center gap-2">Artist dashboard <SourceBadge artist={me} /></span>}
-        title={`Hi, ${me.stage_name.split(' ')[0]} 👋`}
+        eyebrow={<span className="flex flex-wrap items-center gap-2">Dashboard <SourceBadge artist={me} /></span>}
+        title={`Hi, ${me.stage_name.split(' ')[0]}`}
         subtitle={`${TIER_LABEL[tier]} · ${me.genres.join(', ') || 'add genres to your profile'}`}
-        action={<ButtonLink href="/artist/report" variant="primary">See the AI report <ArrowRight className="size-4" /></ButtonLink>}
+        action={<ButtonLink href="/artist/events" variant="primary">Find events <ArrowRight className="size-4" /></ButtonLink>}
       />
 
-      {last ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Monthly listeners" value={formatNumber(last.monthly_listeners)} delta={pct(last.monthly_listeners, prev?.monthly_listeners)} icon={<Headphones className="size-4" />} />
-          <StatCard label="Social followers" value={formatNumber(social(last))} delta={pct(social(last), social(prev))} icon={<Users className="size-4" />} />
-          <StatCard label="Engagement" value={`${last.engagement_rate}%`} icon={<Heart className="size-4" />} hint="Average interactions per post" />
-          <StatCard label="Total streams" value={formatNumber(last.total_streams)} icon={<Music2 className="size-4" />} />
-        </div>
-      ) : (
-        <EmptyState title="No stats for this profile" text="Once you connect your streaming accounts, listeners, followers and Growth Score show up here." />
-      )}
+      {/* 1. Money: only contracts the artist actually closed on the platform. */}
+      <Card>
+        <CardHeader title="Earnings" subtitle="From your contracts on SoundBridge: offers you accepted and applications that were accepted." />
+        <CardBody>
+          {contracts.length === 0 ? (
+            <EmptyState
+              icon={<CalendarCheck className="size-8" />}
+              title="No contracts yet"
+              text="When you accept an offer in the inbox, or an organizer accepts your application, the fee shows up here."
+              action={<ButtonLink href="/artist/events">Browse events</ButtonLink>}
+            />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="min-w-0">
+                <dl className="mb-5 grid grid-cols-3 gap-3">
+                  <div><dt className="text-xs text-muted">Earned</dt><dd className="mt-1 text-xl font-bold tabular-nums sm:text-2xl">{formatEur(totals.earned)}</dd></div>
+                  <div><dt className="text-xs text-muted">Confirmed</dt><dd className="mt-1 text-xl font-bold tabular-nums sm:text-2xl">{formatEur(totals.confirmed)}</dd></div>
+                  <div><dt className="text-xs text-muted">Contracts</dt><dd className="mt-1 text-xl font-bold tabular-nums sm:text-2xl">{totals.count}</dd></div>
+                </dl>
+                <EarningsChart data={chart} />
+                {totals.byType.length > 1 && (
+                  <p className="mt-3 text-xs text-muted">
+                    {totals.byType.map((t) => `${t.type === 'campaign' ? 'Label campaigns' : EVENT_TYPE_LABEL[t.type]} ${formatEur(t.total)}`).join(' · ')}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-4">
+                <ContractList title="Upcoming" items={upcoming} />
+                <ContractList title="Past" items={past.slice(0, 4)} />
+              </div>
+            </div>
+          )}
+        </CardBody>
+      </Card>
 
+      {/* 2. Growth: the score plus the AI report, in one place. */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader title="Growth Score" subtitle="Based on the last 6 months" />
+        <Card>
+          <CardHeader title="Growth Score" subtitle="Last 6 months of listeners, followers and releases" />
           <CardBody className="flex flex-col items-center">
             {growth ? (
               <>
-                <ScoreGauge score={growth.score} />
+                <ScoreGauge score={growth.score} size={150} />
                 <div className="mt-3"><TrajectoryBadge trajectory={growth.trajectory} /></div>
-                <div className="mt-5 w-full space-y-2.5">
-                  {(
-                    [
-                      ['Listeners', growth.components.listeners],
-                      ['Social', growth.components.social],
-                      ['Engagement', growth.components.engagement],
-                      ['Consistency', growth.components.consistency],
-                      ['Releases', growth.components.releases],
-                    ] as const
-                  ).map(([l, v]) => (
-                    <div key={l}>
-                      <div className="mb-1 flex justify-between text-xs"><span className="text-muted">{l}</span><span className="font-medium">{v}</span></div>
-                      <Progress value={v} />
-                    </div>
-                  ))}
-                </div>
+                {last && (
+                  <dl className="mt-5 grid w-full grid-cols-2 gap-3 text-center">
+                    <div><dt className="text-xs text-muted">Monthly listeners</dt><dd className="font-semibold tabular-nums">{formatNumber(last.monthly_listeners)}</dd></div>
+                    <div><dt className="text-xs text-muted">Social followers</dt><dd className="font-semibold tabular-nums">{formatNumber(last.instagram_followers + last.tiktok_followers + last.youtube_subscribers)}</dd></div>
+                  </dl>
+                )}
               </>
             ) : (
-              <p className="py-10 text-center text-sm text-muted">No stats for this profile</p>
+              <p className="py-10 text-center text-sm text-muted">No stats for this profile yet.</p>
             )}
           </CardBody>
         </Card>
-
         <Card className="lg:col-span-2">
-          <CardHeader title="Trend" subtitle="Monthly listeners and social media followers" />
-          <CardBody>
-            {stats.length ? (
-              <ListenersChart data={stats.map((s) => ({ month: formatMonth(s.recorded_at), listeners: s.monthly_listeners, social: social(s)! }))} />
-            ) : (
-              <p className="py-10 text-center text-sm text-muted">No data yet.</p>
-            )}
-          </CardBody>
+          <Suspense fallback={<CardBody className="space-y-3"><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" /><Skeleton className="h-4 w-2/3" /></CardBody>}>
+            <ReportCard artistId={me.id} />
+          </Suspense>
         </Card>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Top songs" />
-          <CardBody className="space-y-1">
-            {songs.length === 0 && <p className="text-sm text-muted">No songs added.</p>}
-            {[...songs].sort((a, b) => b.streams - a.streams).slice(0, 5).map((s, i) => (
-              <div key={s.id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-card-hover">
-                <span className="w-5 text-center text-sm text-subtle">{i + 1}</span>
-                <div className="flex size-9 items-center justify-center rounded-lg bg-accent/15 text-accent-soft"><Music2 className="size-4" /></div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{s.title}</div>
-                  <div className="text-xs text-muted">{new Date(s.release_date).getFullYear()}</div>
-                </div>
-                <div className="text-sm tabular-nums text-muted">{formatNumber(s.streams)}</div>
-              </div>
-            ))}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader title="Inbox" action={<Link href="/inbox" className="text-sm text-accent-soft hover:underline">All</Link>} />
-          <CardBody className="space-y-2">
-            {threads.length === 0 && <p className="text-sm text-muted">No messages yet.</p>}
-            {threads.map((t) => (
-              <Link key={t.id} href={`/inbox/${t.id}`} className="flex items-start gap-3 rounded-xl border border-line p-3 transition hover:border-accent/40 hover:bg-card-hover">
-                <MessageSquare className="mt-0.5 size-4 shrink-0 text-accent-soft" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{t.counterpart_name}</span>
-                    <span className="shrink-0 text-[11px] text-subtle">{t.last_message ? formatDateTime(t.last_message.created_at) : ''}</span>
-                  </div>
-                  <div className="truncate text-xs text-muted">{t.subject}</div>
-                </div>
-              </Link>
-            ))}
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <ButtonLink href="/artist/events" variant="secondary" size="sm">Open events</ButtonLink>
-              <ButtonLink href="/artist/labels" variant="secondary" size="sm"><Disc3 className="size-3.5" /> Labels</ButtonLink>
-            </div>
-          </CardBody>
-        </Card>
-      </div>
+      {/* 3. Labels that fit. */}
+      <Suspense fallback={null}>
+        <LabelMatches artistId={me.id} />
+      </Suspense>
     </>
+  );
+}
+
+function ContractList({ title, items }: { title: string; items: ReturnType<typeof artistContracts> }) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-subtle">{title}</h4>
+      <ul className="divide-y divide-line">
+        {items.map((c) => (
+          <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+            <div className="min-w-0">
+              {c.href ? (
+                <Link href={c.href} className="block truncate text-sm font-medium hover:text-accent-soft">{c.title}</Link>
+              ) : (
+                <span className="block truncate text-sm font-medium">{c.title}</span>
+              )}
+              <div className="truncate text-xs text-muted">{formatDate(c.date)}{c.city ? ` · ${c.city}` : ''}</div>
+            </div>
+            <span className="shrink-0 text-sm font-semibold tabular-nums">{formatEur(c.fee_eur)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+async function ReportCard({ artistId }: { artistId: string }) {
+  const r = await generateArtistReport(artistId);
+  if (!r.ok || !r.data) return <CardBody><p className="text-sm text-muted">The report needs at least 3 months of stats.</p></CardBody>;
+  const { report, ai } = r.data;
+  return (
+    <>
+      <CardHeader title="Your report" action={ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Automatic report</span>} />
+      <CardBody>
+        <p className="leading-relaxed text-fg/90">{report.summary}</p>
+        {report.recommendations.length > 0 && (
+          <>
+            <h4 className="mt-5 mb-2 flex items-center gap-2 text-sm font-semibold"><Lightbulb className="size-4 text-accent-soft" /> What to do next</h4>
+            <ul className="space-y-2 text-sm text-fg/85">
+              {report.recommendations.slice(0, 3).map((it, i) => (
+                <li key={i} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-soft" />{it}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </CardBody>
+    </>
+  );
+}
+
+async function LabelMatches({ artistId }: { artistId: string }) {
+  const [matches, labels] = await Promise.all([getLabelMatches(artistId), listLabels()]);
+  if (!matches.ok || !matches.data?.length) return null;
+  return (
+    <Card className="mt-4">
+      <CardHeader title="Labels that fit you" subtitle="By genre, open campaigns, your level and city" action={<Link href="/artist/labels" className="text-sm text-accent-soft hover:underline">All</Link>} />
+      <CardBody className="grid gap-2 sm:grid-cols-3">
+        {matches.data.slice(0, 3).map((m) => {
+          const label = labels.find((l) => l.id === m.target_id);
+          if (!label) return null;
+          return (
+            <Link key={m.target_id} href={`/labels/${label.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 transition hover:border-accent/40 hover:bg-card-hover">
+              <Avatar name={label.name} size={32} square />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-medium">{label.name}</div>
+                <div className="truncate text-xs text-muted">{label.city}</div>
+              </div>
+              <ScorePill score={m.score} />
+            </Link>
+          );
+        })}
+      </CardBody>
+    </Card>
   );
 }

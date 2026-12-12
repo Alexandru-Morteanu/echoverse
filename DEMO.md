@@ -47,16 +47,16 @@ Sfat: deschide 3 ferestre incognito/profiluri diferite, câte una logată pe fie
 ### 3. Artist — negociere în inbox (1:50–3:00)
 - Fereastra artistului: „Sign in as artist” → „Inbox” (`/inbox`) → thread-ul nou de la Primărie → `/inbox/[threadId]`.
 - Panoul de negociere: verdict **„Below market”**, bara „Estimated range for your level” (tier 2, town days: €1,500–5,000), evenimente comparabile, explicație („Calcul automat din datele platformei”).
-- „Reply with the AI agent” → „Counter” → „Counter-offer amount (€)” e precompletată cu **€3,300** → apare ciorna „în vocea ta” (tonul și semnătura Marei, configurate în „Vocea mea (AI)”, `/artist/voice`).
+- „Reply with the AI agent” → „Counter” → „Counter-offer amount (€)” e precompletată cu **€3,300** → apare ciorna de răspuns, scurtă și profesionistă, semnată Mara Ilie.
 - Editează ușor ciorna → „Send”.
-- Spune: „Mara află că oferta e sub piață și de ce. AI-ul răspunde în stilul ei, dar nu trimite nimic singur: mesajul pleacă doar când apasă «Send».”
+- Spune: „Mara află că oferta e sub piață și de ce. AI-ul scrie ciorna, dar nu trimite nimic singur: mesajul pleacă doar când apasă «Send».” (Dacă alege „Accept”, oferta devine contract și apare pe dashboard la „Earnings”.)
 
-### 4. Artist — Growth Score, raport, venituri, calendar (3:00–3:40)
-- „Dashboard” (`/artist`): grafice ascultători + Growth Score.
-- „AI report” (`/artist/report`): secțiunile raportului cu marcajul „AI-generated”.
-- „Earnings estimator” (`/artist/earnings`): „Estimated yearly income”, „By event type” (Minimum/Maximum), streaming × 12 months.
-- „Calendar” (`/artist/calendar`): aparițiile trecute și viitoare; (opțional) „Labels” (`/artist/labels`) cu potrivirile de label.
-- Spune: „Artistul își vede creșterea, primește un raport și își poate planifica venitul anual — totul marcat ca estimare.”
+### 4. Artist — dashboard și calendar (3:00–3:40)
+- Meniul artistului are 5 intrări: Dashboard, Events, Calendar, Inbox, Profile.
+- „Dashboard” (`/artist`): „Earnings” din contractele Marei (Earned €9,400, Confirmed €3,100, 6 contracte, grafic pe luni, lista Upcoming/Past), apoi Growth Score + „Your report” (rezumat și „What to do next”), apoi „Labels that fit you”.
+- „Events” (`/artist/events`): tab-urile „Open events” și „My applications”.
+- „Calendar” (`/artist/calendar`): aparițiile trecute și viitoare.
+- Spune: „Artistul vede banii reali din contractele închise pe platformă, nu o estimare, plus cum crește și ce să facă mai departe.”
 
 ### 5. Label — descoperire și comparație (3:40–4:20)
 - Fereastra label: „Sign in as label” → „Discover artists” (`/label/discover`): Mara apare cu scor de potrivire. (Filtrele avansate („Advanced filters”) sunt pe „Events” la artist, nu aici.)

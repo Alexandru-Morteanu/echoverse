@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Check, Handshake, Loader2, RefreshCw, Scale, Send, X } from 'lucide-react';
 import type { OfferAnalysis, ReplyIntent } from '@/lib/types';
-import { draftReplyInVoice } from '@/lib/ai/voice';
-import { sendMessage } from '@/lib/actions/inbox';
+import { draftReply } from '@/lib/ai/reply';
+import { acceptOffer, sendMessage } from '@/lib/actions/inbox';
 import { formatEur, formatEurRange } from '@/lib/format';
 import { Badge, Button, Card, CardBody, Input, Textarea } from '@/components/ui';
 import { AiMarker, EstimateTag } from '@/components/shared/badges';
@@ -42,7 +42,7 @@ function RangeBar({ analysis }: { analysis: OfferAnalysis }) {
   );
 }
 
-export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: string; analysis: OfferAnalysis & { ai?: boolean }; eventType: string }) {
+export function NegotiationPanel({ threadId, analysis, eventType, acceptedFeeEur }: { threadId: string; analysis: OfferAnalysis & { ai?: boolean }; eventType: string; acceptedFeeEur: number | null }) {
   const router = useRouter();
   const [intent, setIntent] = useState<ReplyIntent | null>(null);
   const [counter, setCounter] = useState(String(analysis.suggested_counter_eur ?? analysis.range.min_eur));
@@ -51,15 +51,15 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
   const [drafting, startDraft] = useTransition();
   const [sending, startSend] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
   const v = VERDICT[analysis.verdict];
 
   const makeDraft = (i: ReplyIntent) => {
     setIntent(i);
     setError(null);
-    setSent(false);
+    setSent(null);
     startDraft(async () => {
-      const r = await draftReplyInVoice({ threadId, intent: i, counterFeeEur: i === 'counter' ? Number(counter) : undefined });
+      const r = await draftReply({ threadId, intent: i, counterFeeEur: i === 'counter' ? Number(counter) : undefined });
       if (r.ok && r.data) {
         setDraft(r.data.body);
         setDraftAi(r.data.ai);
@@ -71,8 +71,16 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
     setError(null);
     startSend(async () => {
       const r = await sendMessage({ threadId, body: draft, offerFeeEur: intent === 'counter' ? Number(counter) : undefined, aiAssisted: draftAi });
+      if (r.ok && intent === 'accept') {
+        // Accepting turns the offer into a contract (shown on the dashboard under Earnings).
+        const a = await acceptOffer({ threadId });
+        if (!a.ok) {
+          setError(a.error);
+          return;
+        }
+        setSent(`Offer accepted: ${formatEur(a.data!.feeEur)} added to your contracts.`);
+      } else if (r.ok) setSent('Reply sent.');
       if (r.ok) {
-        setSent(true);
         setDraft('');
         setIntent(null);
         router.refresh();
@@ -116,6 +124,14 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
           <div className="mt-1.5">{analysis.ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Calculated from platform data</span>}</div>
         </div>
 
+        {acceptedFeeEur !== null && (
+          <div className="rounded-xl border border-good/30 bg-good/10 p-3 text-sm text-good">
+            <div className="flex items-center gap-2 font-medium"><Check className="size-4" /> Accepted for {formatEur(acceptedFeeEur)}</div>
+            <p className="mt-1 text-xs text-good/80">This deal is in your contracts on the dashboard.</p>
+          </div>
+        )}
+
+        {acceptedFeeEur === null && <>
         <div>
           <div className="mb-2 text-xs font-medium text-muted">Reply with the AI agent</div>
           <div className="grid grid-cols-[1fr_1.3fr_1fr] gap-2">
@@ -140,7 +156,7 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
             <div className="skeleton h-4 w-3/4 rounded" />
             <div className="skeleton h-4 w-full rounded" />
             <div className="skeleton h-4 w-2/3 rounded" />
-            <p className="flex items-center gap-2 text-xs text-muted"><Loader2 className="size-3 animate-spin" /> Writing the reply in your voice…</p>
+            <p className="flex items-center gap-2 text-xs text-muted"><Loader2 className="size-3 animate-spin" /> Writing the reply…</p>
           </div>
         )}
 
@@ -148,7 +164,7 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted">Draft (you can edit it)</span>
-              {draftAi ? <AiMarker /> : <span className="text-[11px] text-subtle">Template in your voice</span>}
+              {draftAi ? <AiMarker /> : <span className="text-[11px] text-subtle">Template</span>}
             </div>
             <Textarea rows={7} value={draft} onChange={(e) => setDraft(e.target.value)} />
             <Button className="w-full" onClick={send} disabled={sending || !draft.trim()}>
@@ -157,8 +173,9 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
             <p className="text-center text-[11px] text-subtle">The AI never sends anything by itself. The message only goes out when you press “Send”.</p>
           </div>
         )}
+        </>}
 
-        {sent && <p className="rounded-xl border border-good/30 bg-good/10 p-3 text-sm text-good">Reply sent.</p>}
+        {sent && acceptedFeeEur === null && <p className="rounded-xl border border-good/30 bg-good/10 p-3 text-sm text-good">{sent}</p>}
         {error && <p className="text-sm text-bad">{error}</p>}
       </CardBody>
     </Card>

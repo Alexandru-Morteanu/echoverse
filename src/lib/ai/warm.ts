@@ -14,7 +14,7 @@ export const DEMO_OFFER_EUR = 1_200;
 
 /**
  * Pre-computes every AI output used in the demo storyline (PLAN.md §2.5, §11 B2-5) so the live
- * demo hits the cache. The voice reply depends on the live thread, so it is not pre-computed;
+ * demo hits the cache. The offer reply depends on the live thread, so it is not pre-computed;
  * it still has a deterministic fallback.
  */
 export async function warmDemoCache() {

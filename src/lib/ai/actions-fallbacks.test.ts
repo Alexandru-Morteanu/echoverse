@@ -24,7 +24,7 @@ vi.mock('@/lib/db/queries', async () => {
 
 import { generateArtistReport } from '@/lib/ai/report';
 import { getBookingMatches, getLabelMatches } from '@/lib/ai/matches';
-import { draftReplyInVoice } from '@/lib/ai/voice';
+import { draftReply } from '@/lib/ai/reply';
 import { memoryDb } from '@/lib/db/store';
 import { DEMO_EVENT_ID, PROTAGONIST_ID } from '@/lib/db/seed-data';
 import { formatEur } from '@/lib/format';
@@ -54,11 +54,11 @@ describe('AI server actions fall back without OPENAI_API_KEY', () => {
     for (const m of [...booking, ...label]) expect(m.ai_summary).toBeUndefined();
   });
 
-  it('draftReplyInVoice uses the tone template with the exact counter fee', async () => {
+  it('draftReply uses the template with the exact counter fee', async () => {
     const thread = memoryDb().threads.find((t) => t.artist_id === PROTAGONIST_ID)!;
-    const data = unwrap(await draftReplyInVoice({ threadId: thread.id, intent: 'counter', counterFeeEur: 3200 }));
+    const data = unwrap(await draftReply({ threadId: thread.id, intent: 'counter', counterFeeEur: 3200 }));
     expect(data.ai).toBe(false);
     expect(data.body).toContain(formatEur(3200));
-    expect(unwrap(await draftReplyInVoice({ threadId: thread.id, intent: 'counter', counterFeeEur: 3200 }))).toEqual(data);
+    expect(unwrap(await draftReply({ threadId: thread.id, intent: 'counter', counterFeeEur: 3200 }))).toEqual(data);
   });
 });

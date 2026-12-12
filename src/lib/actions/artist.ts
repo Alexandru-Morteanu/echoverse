@@ -1,10 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
-import type { Artist, Result, VoiceTone } from '@/lib/types';
+import type { Artist, Result } from '@/lib/types';
 import { newId, now } from '@/lib/db/store';
-import { getDb, insertRow, updateRows, upsertRow } from '@/lib/db';
+import { getDb, insertRow, updateRows } from '@/lib/db';
 import { getMyArtist } from '@/lib/db/queries';
 import { findPlace } from '@/lib/geo';
 
@@ -29,23 +28,6 @@ export async function updateArtistProfile(
   if (input.links !== undefined) patch.links = input.links;
   if (Object.keys(patch).length) await updateRows('artists', { id: artist.id }, patch);
   revalidatePath('/', 'layout');
-  return { ok: true };
-}
-
-const VoiceSchema = z.object({
-  tone: z.enum(['prietenos', 'profesionist', 'amuzant']),
-  sample_messages: z.array(z.string().max(500)).max(3),
-  signature: z.string().max(80).nullable(),
-});
-
-export async function upsertArtistVoice(input: { tone: VoiceTone; sample_messages: string[]; signature: string | null }): Promise<Result> {
-  const artist = await getMyArtist();
-  if (!artist) return { ok: false, error: "You don't have an artist profile" };
-  const parsed = VoiceSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: 'Date invalide' };
-  const v = { artist_id: artist.id, ...parsed.data, sample_messages: parsed.data.sample_messages.filter((s) => s.trim()), updated_at: now() };
-  await upsertRow('artist_voice', v, 'artist_id');
-  revalidatePath('/artist/voice');
   return { ok: true };
 }
 

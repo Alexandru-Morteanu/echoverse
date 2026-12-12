@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import {
-  Calculator, CalendarDays, CalendarRange, ClipboardList, Disc3, LayoutDashboard, LogOut, Megaphone, MessageSquare, Mic2, MoreHorizontal, Search, Sparkles, UserRound,
+  CalendarDays, CalendarRange, ClipboardList, LayoutDashboard, LogOut, Megaphone, MessageSquare, MoreHorizontal, Search, UserRound,
 } from 'lucide-react';
 import type { Role } from '@/lib/types';
 import { signOut } from '@/lib/actions/auth';
@@ -18,15 +18,10 @@ type Item = { href: string; label: string; short?: string; icon: React.Component
 const NAV: Record<Role, Item[]> = {
   artist: [
     { href: '/artist', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
-    { href: '/artist/report', label: 'AI report', icon: Sparkles, mobile: true },
     { href: '/artist/events', label: 'Events', icon: CalendarDays, mobile: true },
-    { href: '/artist/labels', label: 'Labels', icon: Disc3 },
-    { href: '/artist/applications', label: 'My applications', icon: ClipboardList },
-    { href: '/artist/calendar', label: 'Calendar', icon: CalendarRange },
-    { href: '/artist/earnings', label: 'Earnings estimator', short: 'Earnings', icon: Calculator },
+    { href: '/artist/calendar', label: 'Calendar', icon: CalendarRange, mobile: true },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
-    { href: '/artist/voice', label: 'My voice (AI)', icon: Mic2 },
-    { href: '/artist/profile', label: 'Profile', icon: UserRound },
+    { href: '/artist/profile', label: 'Profile', icon: UserRound, mobile: true },
   ],
   label: [
     { href: '/label', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
@@ -68,7 +63,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-surface/80 backdrop-blur md:flex">
         <div className="px-5 py-5">
-          <Logo href={home} />
+          <Logo href="/" />
         </div>
         <nav className="flex-1 space-y-0.5 px-3">
           {items.map((it) => (
@@ -101,7 +96,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
 
       {/* Top bar (mobile) */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-bg/85 px-4 py-3 backdrop-blur md:hidden">
-        <Logo href={home} />
+        <Logo href="/" />
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
           <ThemeToggle />

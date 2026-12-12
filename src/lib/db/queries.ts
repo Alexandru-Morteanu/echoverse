@@ -1,6 +1,6 @@
 import 'server-only';
 import type {
-  Appearance, Application, Artist, ArtistSource, ArtistStat, ArtistVoice, Campaign, Event, EventType, Label, LabelRosterEntry, Message, Organizer,
+  Appearance, Application, Artist, ArtistSource, ArtistStat, Campaign, Event, EventType, Label, LabelRosterEntry, Message, Organizer,
   Profile, Song, Thread,
 } from '@/lib/types';
 import { getSessionProfileId } from '@/lib/auth/session';
@@ -199,12 +199,6 @@ export async function getThread(
   };
 }
 
-export async function getArtistVoice(artistId: string): Promise<ArtistVoice | null> {
-  const db = await getDb();
-  return db.artist_voice.find((v) => v.artist_id === artistId) ?? null;
-}
-
-/** Helper: display name of a profile. */
 export async function getProfileName(profileId: string): Promise<string> {
   const db = await getDb();
   return db.profiles.find((p) => p.id === profileId)?.display_name ?? '—';

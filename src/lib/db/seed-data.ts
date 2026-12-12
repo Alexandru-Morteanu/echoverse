@@ -200,6 +200,24 @@ const EVENTS: EventSpec[] = [
   ['event-lunca-electronic', 'org-lunca-verde', 'Lunca Verde 2027 — Electronic Stage', 'festival', '2027-07-25', 20_000, 4, ['electronic', 'trap'], '5,000 people', 'The night stage.'],
 ];
 
+/* Past events (closed): the shows behind the protagonist's contracts (her 2026 appearances). */
+const PAST_EVENTS: EventSpec[] = [
+  ['event-podu-verde-2026', 'org-podu-verde', 'Zilele Orașului Podu Verde 2026', 'zilele_orasului', '2026-06-21', 16_000, 3, ['pop', 'folk', 'manele-pop'], 'Families, locals (~4,000 people)', 'Concerts in the central square.'],
+  ['event-lunca-2026', 'org-lunca-verde', 'Festivalul Lunca Verde 2026', 'festival', '2026-07-25', 55_000, 6, ['pop', 'rock', 'indie', 'electronic'], '14,000 people a day', 'Three days, three stages.'],
+  ['event-valea-argintie-2026', 'org-valea-argintie', 'Zilele Orașului Valea Argintie 2026', 'zilele_orasului', '2026-08-16', 24_000, 3, ['pop', 'folk', 'rock'], 'Families, all ages (~5,000 people)', 'Evening concerts on the park stage.'],
+  ['event-subsol-acoustic-2026', 'org-club-subsol', 'Acoustic concert — Club Subsol', 'club', '2026-10-09', 1_800, 2, ['folk', 'indie', 'pop'], 'Young people, aged 20–35', 'Seated acoustic night.'],
+];
+
+/** The protagonist's contracts: accepted applications with the agreed fee (see lib/contracts.ts). */
+const MARA_CONTRACTS: [key: string, event: string, fee: number, accepted: string][] = [
+  ['c-podu-verde-2026', 'event-podu-verde-2026', 2_200, '2026-04-10'],
+  ['c-lunca-2026', 'event-lunca-2026', 3_500, '2026-05-02'],
+  ['c-valea-argintie-2026', 'event-valea-argintie-2026', 2_800, '2026-06-05'],
+  ['c-subsol-2026', 'event-subsol-acoustic-2026', 900, '2026-09-01'],
+  ['c-subsol-indie-2027', 'event-subsol-indie', 700, '2026-11-20'],
+  ['c-nunta-bucovina-2027', 'event-nunta-august', 2_400, '2026-12-02'],
+];
+
 /* ---------------- Labels & campaigns ---------------- */
 const LABELS: Label[] = [
   { id: 'label-nord-records', profile_id: sid('profile-label'), slug: 'nord-records', name: 'Nord Records', description: 'Independent label from Cluj-Napoca, focused on Romanian-language pop and indie.', genres: ['pop', 'indie', 'folk'], target_tiers: [1, 2], city: 'Cluj-Napoca', website: null, is_real: false },
@@ -264,13 +282,13 @@ export function buildSeedData(): SeedData {
     id: sid(o.id), profile_id: sid(o.profile), name: o.name, org_type: o.org_type, city: o.city, county: placeFor(o.city).county, description: o.description,
   }));
 
-  const events: Event[] = EVENTS.map(([id, org, title, type, date, budget, needed, genres, audience, description]) => {
+  const events: Event[] = [...EVENTS.map((e) => [e, 'open'] as const), ...PAST_EVENTS.map((e) => [e, 'closed'] as const)].map(([[id, org, title, type, date, budget, needed, genres, audience, description], status]) => {
     const o = ORGANIZERS.find((x) => x.id === org)!;
     const p = placeFor(o.city);
     return {
       id: sid(id), organizer_id: sid(org), title, description, event_type: type, date, city: p.city, county: p.county, address: null, lat: p.lat, lng: p.lng,
       genres, budget_total_eur: budget, artists_needed: needed, audience, requirements: type === 'zilele_orasului' ? '60-minute set; stage and sound provided by the organizer.' : null,
-      application_deadline: null, status: 'open',
+      application_deadline: null, status,
     };
   });
 
@@ -289,6 +307,10 @@ export function buildSeedData(): SeedData {
     { id: sid('app-seed-1'), artist_id: sid('artist-sonic-delta'), event_id: DEMO_EVENT_ID, campaign_id: null, message: 'Hello! We would be thrilled to play the Town Days. We have a 60-minute set, rock for all ages.', proposed_fee_eur: 7_000, status: 'pending', created_at: '2026-12-05T10:00:00.000Z' },
     { id: sid('app-seed-2'), artist_id: sid('artist-frații-doina'), event_id: DEMO_EVENT_ID, campaign_id: null, message: 'We would love to bring Moldavian folk music to Valea Argintie!', proposed_fee_eur: 1_200, status: 'shortlisted', created_at: '2026-12-06T10:00:00.000Z' },
     { id: sid('app-seed-3'), artist_id: sid('artist-luna-vescan'), event_id: null, campaign_id: sid('camp-nord-vara'), message: 'I have two pop-electronic songs ready for release.', proposed_fee_eur: null, status: 'pending', created_at: '2026-12-07T10:00:00.000Z' },
+    ...MARA_CONTRACTS.map(([key, event, fee, accepted]) => ({
+      id: sid(`app-mara-${key}`), artist_id: PROTAGONIST_ID, event_id: sid(event), campaign_id: null,
+      message: 'Accepted offer.', proposed_fee_eur: fee, status: 'accepted' as const, created_at: `${accepted}T10:00:00.000Z`,
+    })),
   ];
 
   return { profiles, users, artists, songs, stats, appearances, voices, labels, organizers, events, campaigns, threads, messages, applications };
