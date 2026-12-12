@@ -1,31 +1,6 @@
-import { getDb } from '@/lib/db';
-import { getMyArtist } from '@/lib/db/queries';
-import { candidateFor } from '@/lib/ai/data';
-import { latestStat, TIER_LABEL } from '@/lib/scoring/fees';
-import { countsFromAppearances } from '@/lib/scoring/revenue';
-import { PageHeader } from '@/components/shared/page-header';
-import { EstimateTag } from '@/components/shared/badges';
-import { EmptyState } from '@/components/ui';
-import { EarningsEstimator } from './earnings-estimator';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Earnings estimator' };
-
-export default async function ArtistEarningsPage() {
-  const me = await getMyArtist();
-  if (!me) return <EmptyState title="You don't have an artist profile" />;
-  const db = await getDb();
-  const { tier, stats, appearances } = candidateFor(db, me);
-  const defaults = countsFromAppearances(appearances, new Date());
-  const listeners = latestStat(stats)?.monthly_listeners ?? null;
-
-  return (
-    <>
-      <PageHeader
-        eyebrow={<span className="flex items-center gap-1">Planning <EstimateTag /></span>}
-        title="Earnings estimator"
-        subtitle={`What you could earn in a year, by number of events. ${TIER_LABEL[tier]}.`}
-      />
-      <EarningsEstimator tier={tier} defaults={defaults} listeners={listeners} />
-    </>
-  );
+/** Old link: this page is now part of the artist dashboard. */
+export default function Page() {
+  redirect('/artist');
 }

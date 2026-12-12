@@ -12,10 +12,10 @@ export const EXPLANATION_INSTRUCTIONS = `Explain to the artist, in 2-3 sentences
 Return JSON: {"explanation": string}.
 Use ONLY the numbers in the input (offer_fee_eur, range, verdict, suggested_counter_eur, comparables). Say that the range is an estimate.`;
 
-export const VOICE_INSTRUCTIONS = `Write the artist's reply to the other party, in the artist's voice.
+export const REPLY_INSTRUCTIONS = `Write the artist's reply to the other party: short, polite and professional, in English.
 Return JSON: {"body": string (max 100 words)}.
-Follow the tone and copy the style of the sample messages (sample_messages). Intent: accept = accept the offer; counter = propose the counter-offer counter_fee_eur (state it EXACTLY, formatted like "€3,300"); decline = decline politely.
-End with the signature if there is one. Do not invent other numbers.`;
+Intent: accept = accept the offer; counter = propose the counter-offer counter_fee_eur (state it EXACTLY, formatted like "€3,300"); decline = decline politely.
+Sign with the artist's name. Do not invent other numbers.`;
 
 export const SUMMARY_INSTRUCTIONS = `For each match in the input, write one short sentence explaining why it fits, using ONLY the given reasons.
 Return JSON: {"summaries": [{"id": string, "summary": string}]}.`;

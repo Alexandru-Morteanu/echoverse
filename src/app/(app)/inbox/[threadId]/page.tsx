@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react';
 import { getCurrentProfile, getProfileName, getThread } from '@/lib/db/queries';
+import { getDb } from '@/lib/db';
 import { analyzeOffer } from '@/lib/ai/offer';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
 import { formatDate, formatDateTime, formatEur } from '@/lib/format';
@@ -26,6 +27,12 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
   const lastCounterpart = [...messages].reverse().find((m) => m.sender_profile_id !== profile.id);
   const showNegotiation = isArtist && lastCounterpart?.offer_fee_eur != null;
   const analysis = showNegotiation ? await analyzeOffer(lastCounterpart!.id) : null;
+  // Already a contract? (the artist's application for this event/campaign was accepted)
+  const contract = showNegotiation
+    ? (await getDb()).applications.find(
+        (a) => a.artist_id === artist.id && a.status === 'accepted' && (thread.event_id ? a.event_id === thread.event_id : !!thread.campaign_id && a.campaign_id === thread.campaign_id),
+      )
+    : undefined;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -87,7 +94,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
 
       {showNegotiation && analysis?.ok && analysis.data && (
         <div className="lg:pt-9">
-          <NegotiationPanel threadId={thread.id} analysis={analysis.data} eventType={event ? EVENT_TYPE_LABEL[event.event_type] : 'event'} />
+          <NegotiationPanel threadId={thread.id} analysis={analysis.data} eventType={event ? EVENT_TYPE_LABEL[event.event_type] : 'event'} acceptedFeeEur={contract?.proposed_fee_eur ?? null} />
         </div>
       )}
     </div>
