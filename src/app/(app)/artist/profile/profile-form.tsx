@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { Check, ExternalLink, Loader2, Sparkles } from 'lucide-react';
 import { updateArtistProfile } from '@/lib/actions/artist';
 import { autofillArtistProfile, type AutofillSuggestion } from '@/lib/ai/autofill';
+import { PopularityBreakdown, PopularityRing } from '@/components/shared/popularity-ring';
 import { Button, Card, CardBody, Field, Input, Select, Textarea } from '@/components/ui';
 
 export function ProfileForm({ artist, places }: { artist: { stage_name: string; bio: string; genres: string; city: string }; places: { city: string; county: string }[] }) {
@@ -74,6 +75,10 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
               {suggestion.grounded ? 'AI suggestion from web sources' : 'AI suggestion, not confirmed by sources'}
               {!suggestion.sure && ' · The AI is not sure it identified you correctly'}
             </p>
+            <div className="my-4 flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+              <PopularityRing popularity={suggestion.popularity} genre={suggestion.genre.primary} color={suggestion.genre.color} />
+              <PopularityBreakdown popularity={suggestion.popularity} color={suggestion.genre.color} />
+            </div>
             {suggestion.note && <p className="mt-1 text-muted">{suggestion.note}</p>}
             <p className="mt-1 text-xs text-subtle">
               {suggestion.filled.length
