@@ -1,7 +1,7 @@
 'use server';
 
 import type { ReplyIntent, Result, VoiceTone } from '@/lib/types';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { getCurrentProfile } from '@/lib/db/queries';
 import { analyzeOfferNumbers } from '@/lib/scoring/negotiation';
 import { formatEur } from '@/lib/format';
@@ -36,6 +36,7 @@ const TEMPLATES: Record<VoiceTone, { hello: (n: string) => string; accept: strin
 
 export async function draftReplyInVoice(input: { threadId: string; intent: ReplyIntent; counterFeeEur?: number }): Promise<Result<{ body: string; ai: boolean }>> {
   const profile = await getCurrentProfile();
+  const db = await getDb();
   const thread = db.threads.find((t) => t.id === input.threadId);
   const artist = thread && db.artists.find((a) => a.id === thread.artist_id);
   if (!profile || !thread || !artist || artist.profile_id !== profile.id) return { ok: false, error: 'Nu ai acces la această conversație' };
@@ -48,7 +49,7 @@ export async function draftReplyInVoice(input: { threadId: string; intent: Reply
   const event = db.events.find((e) => e.id === thread.event_id);
   const counterpart = db.profiles.find((p) => p.id === thread.counterpart_profile_id)?.display_name ?? '';
   const analysis = lastOffer
-    ? analyzeOfferNumbers({ offerFeeEur: lastOffer.offer_fee_eur!, tier: tierOf(artist.id), eventType: event?.event_type ?? 'privat', platformEvents: db.events })
+    ? analyzeOfferNumbers({ offerFeeEur: lastOffer.offer_fee_eur!, tier: tierOf(db, artist.id), eventType: event?.event_type ?? 'privat', platformEvents: db.events })
     : null;
 
   const payload = {

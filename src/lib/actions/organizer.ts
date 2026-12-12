@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Event, Result } from '@/lib/types';
-import { db, newId } from '@/lib/db/store';
+import { newId } from '@/lib/db/store';
+import { insertRow } from '@/lib/db';
 import { getMyOrganizer } from '@/lib/db/queries';
 import { allPlaces, findPlace } from '@/lib/geo';
 
@@ -31,7 +32,7 @@ export async function createEvent(input: Omit<Event, 'id' | 'organizer_id' | 'st
   const place = findPlace(parsed.data.city);
   if (!place) return { ok: false, error: 'Oraș necunoscut' };
   const id = newId();
-  db.events.push({
+  await insertRow('events', {
     ...parsed.data, id, organizer_id: organizer.id, status: 'open', city: place.city, county: place.county, lat: place.lat, lng: place.lng,
     genres: parsed.data.genres.map((g) => g.toLowerCase()),
   });

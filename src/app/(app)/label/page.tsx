@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ClipboardList, Megaphone, Search } from 'lucide-react';
 import { getMyLabel, listApplicationsReceived, listCampaigns } from '@/lib/db/queries';
 import { getArtistMatchesForLabel } from '@/lib/ai/matches';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { PageHeader, StatCard } from '@/components/shared/page-header';
 import { Avatar } from '@/components/shared/avatar';
 import { DemoBadge, ScorePill, SourceBadge } from '@/components/shared/badges';
@@ -13,6 +13,7 @@ export default async function LabelDashboard() {
   const label = await getMyLabel();
   if (!label) return <EmptyState title="Profil de casă de discuri lipsă" />;
   const [campaigns, apps, matches] = await Promise.all([listCampaigns({ labelId: label.id }), listApplicationsReceived(), getArtistMatchesForLabel()]);
+  const db = await getDb();
   const top = (matches.ok ? matches.data ?? [] : []).slice(0, 3);
 
   return (

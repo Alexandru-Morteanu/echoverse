@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExternalLink, Megaphone } from 'lucide-react';
 import { getLabelBySlug } from '@/lib/db/queries';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { formatDate, formatEurRange } from '@/lib/format';
 import { PublicFrame } from '@/components/shared/public-frame';
 import { Avatar } from '@/components/shared/avatar';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function LabelPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const data = await getLabelBySlug(slug);
+  const [data, db] = await Promise.all([getLabelBySlug(slug), getDb()]);
   if (!data) notFound();
   const { label, roster, campaigns } = data;
   return (

@@ -1,7 +1,7 @@
 'use server';
 
 import type { Artist, ArtistReport, ArtistStat, GrowthResult, Result, Song } from '@/lib/types';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { computeGrowth, TRAJECTORY_LABEL } from '@/lib/scoring/growth';
 import { formatNumber, formatPct } from '@/lib/format';
 import { aiJson } from './client';
@@ -40,6 +40,7 @@ function fallbackReport(artist: Artist, growth: GrowthResult, stats: ArtistStat[
 }
 
 export async function generateArtistReport(artistId: string): Promise<Result<{ growth: GrowthResult; report: ArtistReport; ai: boolean }>> {
+  const db = await getDb();
   const artist = db.artists.find((a) => a.id === artistId);
   if (!artist) return { ok: false, error: 'Artistul nu există' };
   const stats = db.artist_stats.filter((s) => s.artist_id === artistId).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));

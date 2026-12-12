@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Appearance, ArtistStat, Event } from '@/lib/types';
-import { buildSeedData, DEMO_EVENT_ID, PROTAGONIST_ID } from '@/lib/db/seed-data';
+import { buildSeedData, DEMO_EVENT_ID, NORD_RECORDS_ID, PROTAGONIST_ID } from '@/lib/db/seed-data';
 import { artistTier, feeRange } from './fees';
 import { computeGrowth } from './growth';
 import { artistMatchForLabel, bookingMatch, labelMatchForArtist } from './match';
@@ -100,8 +100,8 @@ describe('matching on seed data', () => {
   it('label match: Nord Records is the best label for Mara; Mara appears in Nord discovery', () => {
     const mara = seed.artists.find((a) => a.id === PROTAGONIST_ID)!;
     const labels = labelMatchForArtist(mara, 2, seed.labels, seed.campaigns);
-    expect(labels[0]!.target_id).toBe('label-nord-records');
-    const nord = seed.labels.find((l) => l.id === 'label-nord-records')!;
+    expect(labels[0]!.target_id).toBe(NORD_RECORDS_ID);
+    const nord = seed.labels.find((l) => l.id === NORD_RECORDS_ID)!;
     const disc = artistMatchForLabel(nord, seed.campaigns, candidates.map((c) => ({ artist: c.artist, tier: artistTier(c) })));
     expect(disc.some((m) => m.target_id === PROTAGONIST_ID)).toBe(true);
   });

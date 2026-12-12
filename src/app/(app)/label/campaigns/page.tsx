@@ -1,6 +1,6 @@
 import { Megaphone } from 'lucide-react';
 import { getMyLabel, listCampaigns } from '@/lib/db/queries';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { formatDate, formatEurRange } from '@/lib/format';
 import { PageHeader } from '@/components/shared/page-header';
 import { Badge, Card, EmptyState } from '@/components/ui';
@@ -11,7 +11,7 @@ export const metadata = { title: 'Campanii' };
 export default async function CampaignsPage() {
   const label = await getMyLabel();
   if (!label) return <EmptyState title="Profil de casă de discuri lipsă" />;
-  const campaigns = await listCampaigns({ labelId: label.id });
+  const [campaigns, db] = await Promise.all([listCampaigns({ labelId: label.id }), getDb()]);
   return (
     <>
       <PageHeader title="Campanii" subtitle="Anunță ce artiști cauți; artiștii potriviți aplică direct." action={<NewCampaignButton />} />

@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Event, EventType, OfferAnalysis } from '@/lib/types';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
-import { db } from '@/lib/db/store';
+import type { DB } from '@/lib/db/store';
 import { formatDate, formatEur, formatEurRange } from '@/lib/format';
 import { aiJson } from './client';
 import { ExplanationSchema, OfferRequestSchema } from './schemas';
@@ -53,6 +53,6 @@ export async function offerExplanation(numbers: Omit<OfferAnalysis, 'explanation
   return { explanation: fallback, ai: false };
 }
 
-export function organizerName(organizerId: string): string {
+export function organizerName(db: DB, organizerId: string): string {
   return db.organizers.find((o) => o.id === organizerId)?.name ?? '';
 }

@@ -1,7 +1,7 @@
 'use server';
 
 import type { MatchResult, Result } from '@/lib/types';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { getMyLabel } from '@/lib/db/queries';
 import { artistMatchForLabel, bookingMatch, labelMatchForArtist } from '@/lib/scoring/match';
 import { aiJson } from './client';
@@ -26,21 +26,24 @@ async function withSummaries(kind: string, matches: MatchResult[]): Promise<Matc
 }
 
 export async function getBookingMatches(eventId: string): Promise<Result<MatchResult[]>> {
+  const db = await getDb();
   const event = db.events.find((e) => e.id === eventId);
   if (!event) return { ok: false, error: 'Evenimentul nu există' };
-  return { ok: true, data: await withSummaries('booking_summary', bookingMatch(event, allCandidates())) };
+  return { ok: true, data: await withSummaries('booking_summary', bookingMatch(event, allCandidates(db))) };
 }
 
 export async function getLabelMatches(artistId: string): Promise<Result<MatchResult[]>> {
+  const db = await getDb();
   const artist = db.artists.find((a) => a.id === artistId);
   if (!artist) return { ok: false, error: 'Artistul nu există' };
-  const { tier } = candidateFor(artist);
+  const { tier } = candidateFor(db, artist);
   return { ok: true, data: await withSummaries('label_summary', labelMatchForArtist(artist, tier, db.labels, db.campaigns)) };
 }
 
 export async function getArtistMatchesForLabel(): Promise<Result<MatchResult[]>> {
   const label = await getMyLabel();
   if (!label) return { ok: false, error: 'Doar casele de discuri au acces' };
-  const candidates = allCandidates().map(({ artist, tier }) => ({ artist, tier }));
+  const db = await getDb();
+  const candidates = allCandidates(db).map(({ artist, tier }) => ({ artist, tier }));
   return { ok: true, data: artistMatchForLabel(label, db.campaigns, candidates) };
 }

@@ -3,9 +3,10 @@
  * label profile (neutral info only, no numbers). Used by the in-memory store and by scripts/seed.ts.
  */
 import type {
-  Appearance, Artist, ArtistStat, ArtistVoice, Campaign, Event, EventType, Label, Message, Organizer, Profile, Song, Thread,
+  Appearance, Application, Artist, ArtistStat, ArtistVoice, Campaign, Event, EventType, Label, Message, Organizer, Profile, Song, Thread,
 } from '@/lib/types';
 import { placeFor } from '@/lib/geo';
+import { sid } from './ids';
 
 export const DEMO_EMAILS = {
   artist: 'artist@demo.soundbridge.ro',
@@ -13,8 +14,11 @@ export const DEMO_EMAILS = {
   organizer: 'organizer@demo.soundbridge.ro',
 } as const;
 
-export const DEMO_EVENT_ID = 'event-valea-argintie-2027';
-export const PROTAGONIST_ID = 'artist-mara-ilie';
+export const DEMO_EVENT_ID = sid('event-valea-argintie-2027');
+export const PROTAGONIST_ID = sid('artist-mara-ilie');
+export const TECHNOVA_MESSAGE_ID = sid('msg-technova-1');
+export const NORD_RECORDS_ID = sid('label-nord-records');
+export const GLOBAL_RECORDS_ID = sid('label-global-records');
 
 const CREATED = '2026-11-01T10:00:00.000Z';
 const MONTHS = ['2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01'];
@@ -33,6 +37,7 @@ export interface SeedData {
   campaigns: Campaign[];
   threads: Thread[];
   messages: Message[];
+  applications: Application[];
 }
 
 /* ---------------- Artists ---------------- */
@@ -178,7 +183,7 @@ const ORGANIZERS: (Omit<Organizer, 'county' | 'profile_id'> & { profile: string 
 
 type EventSpec = [id: string, org: string, title: string, type: EventType, date: string, budget: number, needed: number, genres: string[], audience: string, description: string];
 const EVENTS: EventSpec[] = [
-  [DEMO_EVENT_ID, 'org-valea-argintie', 'Zilele Orașului Valea Argintie 2027', 'zilele_orasului', '2027-08-14', 30_000, 3, ['pop', 'folk', 'rock'], 'Familii, toate vârstele (~6.000 de persoane)', 'Trei zile de sărbătoare în centrul orașului: târg, spectacole pentru copii și concerte seara pe scena din parc.'],
+  ['event-valea-argintie-2027', 'org-valea-argintie', 'Zilele Orașului Valea Argintie 2027', 'zilele_orasului', '2027-08-14', 30_000, 3, ['pop', 'folk', 'rock'], 'Familii, toate vârstele (~6.000 de persoane)', 'Trei zile de sărbătoare în centrul orașului: târg, spectacole pentru copii și concerte seara pe scena din parc.'],
   ['event-podu-verde-2027', 'org-podu-verde', 'Zilele Orașului Podu Verde 2027', 'zilele_orasului', '2027-06-19', 18_000, 3, ['pop', 'manele-pop', 'folk'], 'Familii, localnici (~4.000 de persoane)', 'Concerte în piața centrală, foc de artificii la final.'],
   ['event-recolta-2027', 'org-valea-argintie', 'Sărbătoarea Recoltei Valea Argintie', 'zilele_orasului', '2027-09-18', 12_000, 2, ['folk', 'populară'], 'Familii, seniori', 'Târg de toamnă cu produse locale și muzică tradițională.'],
   ['event-technova-summer', 'org-technova', 'TechNova Summer Party 2027', 'corporate', '2027-06-25', 12_000, 1, ['pop', 'electronic', 'indie'], 'Angajați, 25–40 de ani (~400 de persoane)', 'Petrecere de vară pe terasa companiei.'],
@@ -197,7 +202,7 @@ const EVENTS: EventSpec[] = [
 
 /* ---------------- Labels & campaigns ---------------- */
 const LABELS: Label[] = [
-  { id: 'label-nord-records', profile_id: 'profile-label', slug: 'nord-records', name: 'Nord Records', description: 'Casă de discuri independentă din Cluj-Napoca, axată pe pop și indie în limba română.', genres: ['pop', 'indie', 'folk'], target_tiers: [1, 2], city: 'Cluj-Napoca', website: null, is_real: false },
+  { id: 'label-nord-records', profile_id: sid('profile-label'), slug: 'nord-records', name: 'Nord Records', description: 'Casă de discuri independentă din Cluj-Napoca, axată pe pop și indie în limba română.', genres: ['pop', 'indie', 'folk'], target_tiers: [1, 2], city: 'Cluj-Napoca', website: null, is_real: false },
   { id: 'label-pulse-music', profile_id: null, slug: 'pulse-music', name: 'Pulse Music', description: 'Label urban din București: trap, hip-hop și electronic.', genres: ['trap', 'hip-hop', 'electronic'], target_tiers: [2, 3], city: 'București', website: null, is_real: false },
   { id: 'label-casa-melodia', profile_id: null, slug: 'casa-melodia', name: 'Casa Melodia', description: 'Label din Iași pentru folk, muzică populară și pop tradițional.', genres: ['folk', 'populară', 'manele-pop'], target_tiers: [1, 2, 3], city: 'Iași', website: null, is_real: false },
   { id: 'label-global-records', profile_id: null, slug: 'global-records', name: 'Global Records', description: 'Casă de discuri și companie de management artistic din România, activă în pop și dance.', genres: ['pop', 'dance', 'electronic'], target_tiers: [2, 3, 4], city: 'București', website: 'https://www.globalrecords.com', is_real: true },
@@ -214,14 +219,14 @@ const CAMPAIGNS: Campaign[] = [
 /* ---------------- Build ---------------- */
 export function buildSeedData(): SeedData {
   const profiles: Profile[] = [
-    { id: 'profile-artist', role: 'artist', display_name: 'Mara Ilie', created_at: CREATED },
-    { id: 'profile-label', role: 'label', display_name: 'Nord Records', created_at: CREATED },
-    ...ORGANIZERS.map((o) => ({ id: o.profile, role: 'organizer' as const, display_name: o.name, created_at: CREATED })),
+    { id: sid('profile-artist'), role: 'artist', display_name: 'Mara Ilie', created_at: CREATED },
+    { id: sid('profile-label'), role: 'label', display_name: 'Nord Records', created_at: CREATED },
+    ...ORGANIZERS.map((o) => ({ id: sid(o.profile), role: 'organizer' as const, display_name: o.name, created_at: CREATED })),
   ];
   const users = [
-    { email: DEMO_EMAILS.artist, profile_id: 'profile-artist' },
-    { email: DEMO_EMAILS.label, profile_id: 'profile-label' },
-    { email: DEMO_EMAILS.organizer, profile_id: 'profile-organizer' },
+    { email: DEMO_EMAILS.artist, profile_id: sid('profile-artist') },
+    { email: DEMO_EMAILS.label, profile_id: sid('profile-label') },
+    { email: DEMO_EMAILS.organizer, profile_id: sid('profile-organizer') },
   ];
 
   const artists: Artist[] = [];
@@ -231,53 +236,60 @@ export function buildSeedData(): SeedData {
   const voices: ArtistVoice[] = [];
 
   for (const a of ARTISTS) {
-    const id = `artist-${a.key}`;
+    const id = sid(`artist-${a.key}`);
     const place = placeFor(a.city);
     artists.push({
-      id, profile_id: a.key === 'mara-ilie' ? 'profile-artist' : null, slug: a.key, stage_name: a.name, bio: a.bio,
+      id, profile_id: a.key === 'mara-ilie' ? sid('profile-artist') : null, slug: a.key, stage_name: a.name, bio: a.bio,
       genres: a.genres, city: a.city, county: place.county, country: 'RO', debut_year: a.debut,
       source: 'demo', claim_status: a.key === 'mara-ilie' ? 'claimed' : 'unclaimed', links: {}, created_at: CREATED,
     });
-    a.songs.forEach(([title, date, streams], i) => songs.push({ id: `${id}-song-${i}`, artist_id: id, title, release_date: date, streams, url: null }));
+    a.songs.forEach(([title, date, streams], i) => songs.push({ id: sid(`${a.key}-song-${i}`), artist_id: id, title, release_date: date, streams, url: null }));
     let total = a.songs.reduce((s, x) => s + x[2], 0) * 0.7;
     MONTHS.forEach((m, i) => {
       total += a.listeners[i]! * 2.2;
       stats.push({
-        id: `${id}-stat-${i}`, artist_id: id, recorded_at: m, monthly_listeners: a.listeners[i]!, total_streams: Math.round(total),
+        id: sid(`${a.key}-stat-${i}`), artist_id: id, recorded_at: m, monthly_listeners: a.listeners[i]!, total_streams: Math.round(total),
         instagram_followers: a.ig[i]!, tiktok_followers: a.tt[i]!, youtube_subscribers: a.yt[i]!,
         engagement_rate: Math.round((a.engagement - (5 - i) * 0.15) * 10) / 10,
       });
     });
     a.appearances.forEach(([name, type, city, date], i) => {
       const p = placeFor(city);
-      appearances.push({ id: `${id}-app-${i}`, artist_id: id, event_name: name, event_type: type, city: p.city, county: p.county, lat: p.lat, lng: p.lng, date, source_url: 'https://soundbridge.ro/demo', source_name: 'Date demonstrative' });
+      appearances.push({ id: sid(`${a.key}-app-${i}`), artist_id: id, event_name: name, event_type: type, city: p.city, county: p.county, lat: p.lat, lng: p.lng, date, source_url: 'https://soundbridge.ro/demo', source_name: 'Date demonstrative' });
     });
     voices.push({ artist_id: id, tone: a.tone, sample_messages: a.samples, signature: a.signature, updated_at: CREATED });
   }
 
   const organizers: Organizer[] = ORGANIZERS.map((o) => ({
-    id: o.id, profile_id: o.profile, name: o.name, org_type: o.org_type, city: o.city, county: placeFor(o.city).county, description: o.description,
+    id: sid(o.id), profile_id: sid(o.profile), name: o.name, org_type: o.org_type, city: o.city, county: placeFor(o.city).county, description: o.description,
   }));
 
   const events: Event[] = EVENTS.map(([id, org, title, type, date, budget, needed, genres, audience, description]) => {
     const o = ORGANIZERS.find((x) => x.id === org)!;
     const p = placeFor(o.city);
     return {
-      id, organizer_id: org, title, description, event_type: type, date, city: p.city, county: p.county, address: null, lat: p.lat, lng: p.lng,
+      id: sid(id), organizer_id: sid(org), title, description, event_type: type, date, city: p.city, county: p.county, address: null, lat: p.lat, lng: p.lng,
       genres, budget_total_eur: budget, artists_needed: needed, audience, requirements: type === 'zilele_orasului' ? 'Recital de 60 de minute; scena și sunetul sunt asigurate de organizator.' : null,
       application_deadline: null, status: 'open',
     };
   });
 
-  const labels: Label[] = LABELS;
+  const labels: Label[] = LABELS.map((l) => ({ ...l, id: sid(l.id) }));
+  const campaigns: Campaign[] = CAMPAIGNS.map((c) => ({ ...c, id: sid(c.id), label_id: sid(c.label_id) }));
 
   const threads: Thread[] = [
-    { id: 'thread-technova-mara', artist_id: PROTAGONIST_ID, counterpart_profile_id: 'profile-technova', event_id: 'event-technova-summer', campaign_id: null, subject: 'Invitație: TechNova Summer Party 2027', created_at: '2026-12-08T09:12:00.000Z' },
+    { id: sid('thread-technova-mara'), artist_id: PROTAGONIST_ID, counterpart_profile_id: sid('profile-technova'), event_id: sid('event-technova-summer'), campaign_id: null, subject: 'Invitație: TechNova Summer Party 2027', created_at: '2026-12-08T09:12:00.000Z' },
   ];
   const messages: Message[] = [
-    { id: 'msg-technova-1', thread_id: 'thread-technova-mara', sender_profile_id: 'profile-technova', offer_fee_eur: 2_500, ai_assisted: false, created_at: '2026-12-08T09:12:00.000Z',
+    { id: TECHNOVA_MESSAGE_ID, thread_id: sid('thread-technova-mara'), sender_profile_id: sid('profile-technova'), offer_fee_eur: 2_500, ai_assisted: false, created_at: '2026-12-08T09:12:00.000Z',
       body: 'Bună ziua, Mara! Organizăm TechNova Summer Party pe 25 iunie 2027 în Cluj-Napoca, pentru aproximativ 400 de colegi. Ne-ar plăcea un recital acustic de 45 de minute. Vă putem oferi 2.500 €. Sunteți disponibilă?\n\nCu drag,\nEchipa TechNova' },
   ];
 
-  return { profiles, users, artists, songs, stats, appearances, voices, labels, organizers, events, campaigns: CAMPAIGNS, threads, messages };
+  const applications: Application[] = [
+    { id: sid('app-seed-1'), artist_id: sid('artist-sonic-delta'), event_id: DEMO_EVENT_ID, campaign_id: null, message: 'Bună ziua! Am fi încântați să cântăm la Zilele Orașului. Avem recital de 60 de minute, rock pentru toate vârstele.', proposed_fee_eur: 7_000, status: 'pending', created_at: '2026-12-05T10:00:00.000Z' },
+    { id: sid('app-seed-2'), artist_id: sid('artist-frații-doina'), event_id: DEMO_EVENT_ID, campaign_id: null, message: 'Ne-ar plăcea să aducem folclor moldovenesc la Valea Argintie!', proposed_fee_eur: 1_200, status: 'shortlisted', created_at: '2026-12-06T10:00:00.000Z' },
+    { id: sid('app-seed-3'), artist_id: sid('artist-luna-vescan'), event_id: null, campaign_id: sid('camp-nord-vara'), message: 'Am două piese pop-electronic gata de lansare.', proposed_fee_eur: null, status: 'pending', created_at: '2026-12-07T10:00:00.000Z' },
+  ];
+
+  return { profiles, users, artists, songs, stats, appearances, voices, labels, organizers, events, campaigns, threads, messages, applications };
 }

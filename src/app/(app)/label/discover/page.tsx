@@ -1,5 +1,5 @@
 import { getArtistMatchesForLabel } from '@/lib/ai/matches';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/ui';
 import { DiscoverList, type DiscoverRow } from './discover-list';
@@ -7,7 +7,7 @@ import { DiscoverList, type DiscoverRow } from './discover-list';
 export const metadata = { title: 'Descoperă artiști' };
 
 export default async function DiscoverPage() {
-  const res = await getArtistMatchesForLabel();
+  const [res, db] = await Promise.all([getArtistMatchesForLabel(), getDb()]);
   if (!res.ok) return <EmptyState title={res.error} />;
   const rows: DiscoverRow[] = (res.data ?? []).map((m) => {
     const a = db.artists.find((x) => x.id === m.target_id)!;

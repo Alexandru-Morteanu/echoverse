@@ -4,7 +4,8 @@ import type {
   Profile, Song, Thread,
 } from '@/lib/types';
 import { getSessionProfileId } from '@/lib/auth/session';
-import { db } from './store';
+import { getDb } from './index';
+import type { DB } from './store';
 
 /* Read functions (PLAN.md §7.1). Backed by the in-memory store; signatures are the contract. */
 
@@ -12,21 +13,25 @@ const byDateAsc = <T extends { date: string }>(a: T, b: T) => a.date.localeCompa
 const hasAny = (a: string[], b: string[]) => a.some((x) => b.map((y) => y.toLowerCase()).includes(x.toLowerCase()));
 
 export async function getCurrentProfile(): Promise<Profile | null> {
+  const db = await getDb();
   const id = await getSessionProfileId();
   return id ? (db.profiles.find((p) => p.id === id) ?? null) : null;
 }
 
 export async function getMyArtist(): Promise<Artist | null> {
+  const db = await getDb();
   const p = await getCurrentProfile();
   return p ? (db.artists.find((a) => a.profile_id === p.id) ?? null) : null;
 }
 
 export async function getMyLabel(): Promise<Label | null> {
+  const db = await getDb();
   const p = await getCurrentProfile();
   return p ? (db.labels.find((l) => l.profile_id === p.id) ?? null) : null;
 }
 
 export async function getMyOrganizer(): Promise<Organizer | null> {
+  const db = await getDb();
   const p = await getCurrentProfile();
   return p ? (db.organizers.find((o) => o.profile_id === p.id) ?? null) : null;
 }
@@ -34,6 +39,7 @@ export async function getMyOrganizer(): Promise<Organizer | null> {
 export async function getArtistBySlug(
   slug: string,
 ): Promise<{ artist: Artist; songs: Song[]; stats: ArtistStat[]; appearances: Appearance[] } | null> {
+  const db = await getDb();
   const artist = db.artists.find((a) => a.slug === slug);
   if (!artist) return null;
   return {
@@ -46,11 +52,13 @@ export async function getArtistBySlug(
 
 /** Helper (not in the contract): full data for an artist by id. */
 export async function getArtistBundleById(id: string) {
+  const db = await getDb();
   const a = db.artists.find((x) => x.id === id);
   return a ? getArtistBySlug(a.slug) : null;
 }
 
 export async function listArtists(filters?: { genres?: string[]; county?: string; source?: ArtistSource; q?: string }): Promise<Artist[]> {
+  const db = await getDb();
   return db.artists.filter((a) => {
     if (filters?.genres?.length && !hasAny(a.genres, filters.genres)) return false;
     if (filters?.county && a.county !== filters.county) return false;
@@ -61,19 +69,23 @@ export async function listArtists(filters?: { genres?: string[]; county?: string
 }
 
 export async function listAppearances(artistId: string): Promise<Appearance[]> {
+  const db = await getDb();
   return db.appearances.filter((a) => a.artist_id === artistId).sort(byDateAsc);
 }
 
 /** Helper: stats for an artist. */
 export async function listStats(artistId: string): Promise<ArtistStat[]> {
+  const db = await getDb();
   return db.artist_stats.filter((s) => s.artist_id === artistId).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
 }
 
 export async function listLabels(): Promise<Label[]> {
+  const db = await getDb();
   return [...db.labels];
 }
 
 export async function getLabelBySlug(slug: string): Promise<{ label: Label; roster: LabelRosterEntry[]; campaigns: Campaign[] } | null> {
+  const db = await getDb();
   const label = db.labels.find((l) => l.slug === slug);
   if (!label) return null;
   return {
@@ -84,6 +96,7 @@ export async function getLabelBySlug(slug: string): Promise<{ label: Label; rost
 }
 
 export async function listCampaigns(filters?: { genres?: string[]; labelId?: string; status?: 'open' | 'closed' }): Promise<Campaign[]> {
+  const db = await getDb();
   return db.campaigns.filter((c) => {
     if (filters?.genres?.length && !hasAny(c.genres, filters.genres)) return false;
     if (filters?.labelId && c.label_id !== filters.labelId) return false;
@@ -95,6 +108,7 @@ export async function listCampaigns(filters?: { genres?: string[]; labelId?: str
 export async function listEvents(filters?: {
   eventType?: EventType; county?: string; genres?: string[]; status?: 'open' | 'closed'; organizerId?: string;
 }): Promise<Event[]> {
+  const db = await getDb();
   return db.events
     .filter((e) => {
       if (filters?.eventType && e.event_type !== filters.eventType) return false;
@@ -108,6 +122,7 @@ export async function listEvents(filters?: {
 }
 
 export async function getEvent(id: string): Promise<{ event: Event; organizer: Organizer } | null> {
+  const db = await getDb();
   const event = db.events.find((e) => e.id === id);
   if (!event) return null;
   const organizer = db.organizers.find((o) => o.id === event.organizer_id)!;
@@ -115,6 +130,7 @@ export async function getEvent(id: string): Promise<{ event: Event; organizer: O
 }
 
 export async function listMyApplications(): Promise<(Application & { event?: Event; campaign?: Campaign })[]> {
+  const db = await getDb();
   const artist = await getMyArtist();
   if (!artist) return [];
   return db.applications
@@ -128,6 +144,7 @@ export async function listMyApplications(): Promise<(Application & { event?: Eve
 }
 
 export async function listApplicationsReceived(): Promise<(Application & { artist: Artist; event?: Event; campaign?: Campaign })[]> {
+  const db = await getDb();
   const [label, organizer] = await Promise.all([getMyLabel(), getMyOrganizer()]);
   const eventIds = organizer ? db.events.filter((e) => e.organizer_id === organizer.id).map((e) => e.id) : [];
   const campaignIds = label ? db.campaigns.filter((c) => c.label_id === label.id).map((c) => c.id) : [];
@@ -142,17 +159,18 @@ export async function listApplicationsReceived(): Promise<(Application & { artis
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-function canSeeThread(profileId: string, t: Thread): boolean {
+function canSeeThread(db: DB, profileId: string, t: Thread): boolean {
   if (t.counterpart_profile_id === profileId) return true;
   const artist = db.artists.find((a) => a.id === t.artist_id);
   return !!artist && artist.profile_id === profileId;
 }
 
 export async function listMyThreads(): Promise<(Thread & { last_message: Message | null; counterpart_name: string; artist_name: string })[]> {
+  const db = await getDb();
   const p = await getCurrentProfile();
   if (!p) return [];
   return db.threads
-    .filter((t) => canSeeThread(p.id, t))
+    .filter((t) => canSeeThread(db, p.id, t))
     .map((t) => {
       const msgs = db.messages.filter((m) => m.thread_id === t.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
       return {
@@ -168,9 +186,10 @@ export async function listMyThreads(): Promise<(Thread & { last_message: Message
 export async function getThread(
   id: string,
 ): Promise<{ thread: Thread; messages: Message[]; event: Event | null; campaign: Campaign | null; artist: Artist } | null> {
+  const db = await getDb();
   const p = await getCurrentProfile();
   const thread = db.threads.find((t) => t.id === id);
-  if (!p || !thread || !canSeeThread(p.id, thread)) return null;
+  if (!p || !thread || !canSeeThread(db, p.id, thread)) return null;
   return {
     thread,
     messages: db.messages.filter((m) => m.thread_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at)),
@@ -181,10 +200,12 @@ export async function getThread(
 }
 
 export async function getArtistVoice(artistId: string): Promise<ArtistVoice | null> {
+  const db = await getDb();
   return db.artist_voice.find((v) => v.artist_id === artistId) ?? null;
 }
 
 /** Helper: display name of a profile. */
 export async function getProfileName(profileId: string): Promise<string> {
+  const db = await getDb();
   return db.profiles.find((p) => p.id === profileId)?.display_name ?? '—';
 }

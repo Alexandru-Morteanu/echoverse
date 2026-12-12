@@ -20,9 +20,19 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
 | `npm test` | vitest (scoring + matching on seed data) |
 
 ## Current state
-- **Data:** an in-memory store (`src/lib/db/store.ts`) seeded with the fictional demo data from PLAN.md §6.3 (`src/lib/db/seed-data.ts`). It resets on every server restart. `queries.ts` and `actions/*` already have the §7 signatures, so moving to Supabase only changes their bodies. The SQL is ready in `supabase/migrations/`.
+- **Data:** Supabase when `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set; otherwise an in-memory store with the demo data (resets on restart). All code goes through `src/lib/db` (`getDb()` to read, `insertRow`/`updateRows`/`upsertRow` to write), so both modes behave the same.
 - **Radar:** real artists go in `data/radar/verified/artists.json` (and `global_records_roster.json`); they are loaded automatically at startup.
 - **AI:** works without a key (deterministic fallbacks). With `OPENAI_API_KEY`, the report, match summaries, offer request, offer explanation and voice reply come from OpenAI and are cached.
+
+## Supabase setup
+1. Create a Supabase project. In **SQL Editor**, run `supabase/migrations/0001_schema.sql`, then `0002_rls.sql`.
+   If it fails with `column "date" does not exist` (or similar), a table with the same name already existed: run `supabase/reset.sql` first (deletes the SoundBridge tables), then the two files again.
+2. In **Project Settings → API**, copy the URL, the `anon` key and the `service_role` key into `.env.local`:
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+3. Run `npm run seed`. It creates the 3 demo accounts in Supabase Auth (password = `DEMO_PASSWORD`, default `soundbridge-demo`) and loads all demo data. Safe to run again.
+4. On Vercel, add the same 3 variables (**Settings → Environment Variables**) and redeploy.
+
+The server uses the service role only after checking the session cookie (PLAN.md §14 fallback). The `service_role` key must never reach client code.
 
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Recharts · Leaflet + OpenStreetMap · zod · OpenAI · vitest · (Supabase, Vercel)

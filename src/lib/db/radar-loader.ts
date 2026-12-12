@@ -3,6 +3,7 @@ import { findPlace } from '@/lib/geo';
 import verifiedArtists from '../../../data/radar/verified/artists.json';
 import roster from '../../../data/radar/verified/global_records_roster.json';
 import type { DB } from './store';
+import { sid } from './ids';
 
 /**
  * Loads RADAR's human-verified data (data/radar/verified/*.json) into the in-memory DB.
@@ -20,7 +21,7 @@ export interface VerifiedArtist {
 export function loadRadar(db: DB) {
   for (const v of verifiedArtists as VerifiedArtist[]) {
     if (db.artists.some((a) => a.slug === v.slug)) continue;
-    const id = `radar-${v.slug}`;
+    const id = sid(`radar-${v.slug}`);
     db.artists.push({
       id, profile_id: null, slug: v.slug, stage_name: v.stage_name, bio: null, genres: v.genres.slice(0, 3),
       city: v.city ?? null, county: v.county ?? null, country: 'RO', debut_year: null,
@@ -33,7 +34,7 @@ export function loadRadar(db: DB) {
         return;
       }
       db.appearances.push({
-        id: `${id}-app-${i}`, artist_id: id, event_name: a.event_name, event_type: a.event_type, city: p.city, county: p.county,
+        id: sid(`radar-${v.slug}-app-${i}`), artist_id: id, event_name: a.event_name, event_type: a.event_type, city: p.city, county: p.county,
         lat: p.lat, lng: p.lng, date: a.date, source_url: a.source_url, source_name: a.source_name,
       });
     });
@@ -44,7 +45,7 @@ export function loadRadar(db: DB) {
     db.label_roster = db.label_roster.filter((r) => r.label_id !== gr.id);
     (roster as string[]).forEach((name, i) => {
       const match = db.artists.find((a) => a.stage_name.toLowerCase() === name.toLowerCase());
-      db.label_roster.push({ id: `roster-gr-${i}`, label_id: gr.id, artist_name: name, artist_id: match?.id ?? null });
+      db.label_roster.push({ id: sid(`roster-gr-${i}`), label_id: gr.id, artist_name: name, artist_id: match?.id ?? null });
     });
   }
 }

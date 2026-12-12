@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarDays, MapPin, Music, Users, Wallet } from 'lucide-re
 import { getEvent, getMyOrganizer } from '@/lib/db/queries';
 import { getBookingMatches } from '@/lib/ai/matches';
 import { candidateFor } from '@/lib/ai/data';
-import { db } from '@/lib/db/store';
+import { getDb } from '@/lib/db';
 import { feeRange } from '@/lib/scoring/fees';
 import { EVENT_TYPE_LABEL } from '@/lib/types';
 import { formatDate, formatEur } from '@/lib/format';
@@ -14,12 +14,12 @@ import { Badge, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/compo
 import { MatchCard, type MatchCardData } from './match-card';
 
 async function BookingMatch({ eventId }: { eventId: string }) {
-  const res = await getBookingMatches(eventId);
+  const [res, db] = await Promise.all([getBookingMatches(eventId), getDb()]);
   const event = db.events.find((e) => e.id === eventId)!;
   if (!res.ok || !res.data?.length) return <EmptyState title="Niciun artist potrivit încă" text="Încearcă să adaugi genuri sau să mărești bugetul." />;
   const threads = db.threads.filter((t) => t.event_id === eventId);
   const cards: MatchCardData[] = res.data.map((m) => {
-    const c = candidateFor(db.artists.find((a) => a.id === m.target_id)!);
+    const c = candidateFor(db, db.artists.find((a) => a.id === m.target_id)!);
     return {
       match: m,
       artist: { id: c.artist.id, slug: c.artist.slug, stage_name: c.artist.stage_name, genres: c.artist.genres, city: c.artist.city, source: c.artist.source, claim_status: c.artist.claim_status, profile_id: c.artist.profile_id },
@@ -38,7 +38,7 @@ async function BookingMatch({ eventId }: { eventId: string }) {
 
 export default async function OrganizerEventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [org, data] = await Promise.all([getMyOrganizer(), getEvent(id)]);
+  const [org, data, db] = await Promise.all([getMyOrganizer(), getEvent(id), getDb()]);
   if (!data || !org || data.event.organizer_id !== org.id) notFound();
   const { event } = data;
   const apps = db.applications.filter((a) => a.event_id === event.id).length;
