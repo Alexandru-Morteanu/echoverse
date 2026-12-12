@@ -16,7 +16,8 @@ export function LoginForm() {
     start(async () => {
       const r = await signIn({ email: String(fd.get('email')), password: String(fd.get('password')) });
       if (r.ok && r.data) {
-        router.push(r.data.redirectTo);
+        const next = new URLSearchParams(window.location.search).get('next');
+        router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : r.data.redirectTo);
         router.refresh();
       } else setError(r.ok ? 'Eroare' : r.error);
     });

@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import {
-  CalendarDays, ClipboardList, Disc3, LayoutDashboard, LogOut, Megaphone, MessageSquare, Mic2, Search, Sparkles, UserRound,
+  CalendarDays, ClipboardList, Disc3, LayoutDashboard, LogOut, Megaphone, MessageSquare, Mic2, MoreHorizontal, Search, Sparkles, UserRound,
 } from 'lucide-react';
 import type { Role } from '@/lib/types';
 import { signOut } from '@/lib/actions/auth';
@@ -23,7 +23,7 @@ const NAV: Record<Role, Item[]> = {
     { href: '/artist/applications', label: 'Aplicațiile mele', icon: ClipboardList },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
     { href: '/artist/voice', label: 'Vocea mea (AI)', icon: Mic2 },
-    { href: '/artist/profile', label: 'Profil', icon: UserRound, mobile: true },
+    { href: '/artist/profile', label: 'Profil', icon: UserRound },
   ],
   label: [
     { href: '/label', label: 'Panou', icon: LayoutDashboard, mobile: true },
@@ -47,6 +47,9 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
   const router = useRouter();
   const [pending, start] = useTransition();
   const items = NAV[role];
+  const mobileItems = items.filter((i) => i.mobile);
+  const moreItems = items.filter((i) => !i.mobile);
+  const [moreOpen, setMoreOpen] = useState(false);
   const home = items[0]!.href;
   const isActive = (href: string) => (href === home ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   const logout = () =>
@@ -107,20 +110,43 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
       </main>
 
       {/* Bottom nav (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {items
-          .filter((i) => i.mobile)
-          .map((it) => (
+      {moreOpen && <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMoreOpen(false)} />}
+      {moreOpen && (
+        <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-line bg-card p-2 shadow-2xl md:hidden">
+          {moreItems.map((it) => (
             <Link
               key={it.href}
               href={it.href}
-              className={cn('relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium', isActive(it.href) ? 'text-accent-soft' : 'text-muted')}
+              onClick={() => setMoreOpen(false)}
+              className={cn('flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium', isActive(it.href) ? 'bg-accent/15 text-fg' : 'text-muted')}
             >
-              <it.icon className="size-5" />
-              {it.short ?? it.label}
-              {it.href === '/inbox' && unread > 0 && <span className="absolute top-1.5 right-[calc(50%-16px)] size-2 rounded-full bg-accent" />}
+              <it.icon className="size-4" /> {it.label}
             </Link>
           ))}
+        </div>
+      )}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        {mobileItems.map((it) => (
+          <Link
+            key={it.href}
+            href={it.href}
+            className={cn('relative flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium', isActive(it.href) ? 'text-accent-soft' : 'text-muted')}
+          >
+            <it.icon className="size-5" />
+            {it.short ?? it.label}
+            {it.href === '/inbox' && unread > 0 && <span className="absolute top-1.5 right-[calc(50%-16px)] size-2 rounded-full bg-accent" />}
+          </Link>
+        ))}
+        {moreItems.length > 0 && (
+          <button
+            onClick={() => setMoreOpen((o) => !o)}
+            className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium', moreOpen || moreItems.some((i) => isActive(i.href)) ? 'text-accent-soft' : 'text-muted')}
+            aria-expanded={moreOpen}
+          >
+            <MoreHorizontal className="size-5" />
+            Mai mult
+          </button>
+        )}
       </nav>
     </div>
   );
