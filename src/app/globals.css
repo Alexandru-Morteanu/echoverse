@@ -165,9 +165,22 @@ html.motion-on [data-reveal].is-in { opacity: 1; transform: none; }
 
 [data-marquee], [data-parallax] { will-change: transform; }
 
-.hero-video-mask {
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+/* Phones: the video is a faded background. Desktop: it fills half of the screen, unmasked. */
+@media (width < 64rem) {
+  .hero-video-mask {
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  }
+}
+/* Desktop: the video panel wipes in from the right on load. */
+@keyframes vinyl-panel-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  .vinyl-panel-in {
+    animation: vinyl-panel-in 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
 }
 .text-outline {
   color: transparent;

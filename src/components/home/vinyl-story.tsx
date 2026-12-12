@@ -5,14 +5,18 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import { ButtonLink } from '@/components/ui';
 
 /**
- * Scroll story (issue #49). The vinyl animation is a 240-frame image sequence
- * (public/media/vinyl/000–239.webp, exported from assets/hero.mp4) drawn on a canvas
- * according to the scroll position inside a tall pinned section.
- * Chapters fade in/out at fixed progress ranges; on desktop the record moves right → left → center.
+ * Scroll story (issue #49). The vinyl animation is a 240-frame image sequence drawn on a canvas
+ * according to the scroll position inside a tall pinned section. Both frame sets come from assets/hero.mp4:
+ * public/media/vinyl/ (360×640, phones) and public/media/vinyl-hd/ (720×1280, ffmpeg upscale, desktop):
+ *   ffmpeg -i assets/hero.mp4 -an -fps_mode passthrough \
+ *     -vf "hqdn3d=1.2:1.2:4:4,scale=720:1280:flags=lanczos+accurate_rnd+full_chroma_int,cas=0.65" \
+ *     -c:v libwebp -quality 82 -compression_level 6 -preset photo -start_number 0 public/media/vinyl-hd/%03d.webp
+ * Chapters fade in/out at fixed progress ranges. On desktop the video fills half of the screen and moves
+ * right half → left half → center.
  */
 
 const FRAMES = 240; // every frame of the 24 fps, 10 s source
-const frameUrl = (i: number) => `/media/vinyl/${String(i).padStart(3, '0')}.webp`;
+const frameUrl = (dir: string, i: number) => `/media/${dir}/${String(i).padStart(3, '0')}.webp`;
 
 // [start, end] of each chapter's fully visible range, in scroll progress 0..1
 const CHAPTERS: [number, number][] = [
@@ -37,6 +41,8 @@ export function VinylStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fadeLeftRef = useRef<HTMLDivElement>(null);
+  const fadeRightRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,6 +51,7 @@ export function VinylStory() {
     const ctx = canvas.getContext('2d')!;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = window.matchMedia('(min-width: 1024px)');
+    const dir = desktop.matches ? 'vinyl-hd' : 'vinyl'; // the half-screen panel needs the upscaled frames
     const chapters = Array.from(section.querySelectorAll<HTMLElement>('[data-chapter]'));
 
     const images: HTMLImageElement[] = [];
@@ -86,8 +93,8 @@ export function VinylStory() {
       };
       images.push(img);
     }
-    images[0]!.src = frameUrl(0);
-    const rest = () => images.forEach((img, i) => i > 0 && (img.src = frameUrl(i)));
+    images[0]!.src = frameUrl(dir, 0);
+    const rest = () => images.forEach((img, i) => i > 0 && (img.src = frameUrl(dir, i)));
     if ('requestIdleCallback' in window) window.requestIdleCallback(rest);
     else setTimeout(rest, 200);
 
@@ -109,13 +116,16 @@ export function VinylStory() {
       frame = reduced ? target : lerp(frame, target, 0.12);
       draw(frame);
 
-      // Record position (desktop only): right → left → center.
+      // Panel position (desktop only). The panel is the right half of the screen and x moves it
+      // by its own width: 0 = right half, -100 = left half, -50 = center.
       if (desktop.matches) {
         const toLeft = smooth(clamp((p - 0.36) / 0.1));
         const toCenter = smooth(clamp((p - 0.62) / 0.12));
-        const x = lerp(lerp(22, -22, toLeft), 0, toCenter);
-        const scale = lerp(1, 1.12, toCenter);
-        stage.style.transform = `translate3d(${x}vw,0,0) scale(${scale})`;
+        const x = lerp(lerp(0, -100, toLeft), -50, toCenter);
+        stage.style.transform = `translate3d(${x}%,0,0)`;
+        // Soften only the edges that face the page, not the ones on the screen edge.
+        fadeLeftRef.current?.style.setProperty('opacity', String(clamp((x + 100) / 50)));
+        fadeRightRef.current?.style.setProperty('opacity', String(clamp(-x / 50)));
       } else {
         stage.style.transform = '';
       }
@@ -139,25 +149,28 @@ export function VinylStory() {
   return (
     <section ref={sectionRef} className="theme-dark relative h-[560vh]" aria-label="SoundBridge">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* The record */}
-        <div ref={stageRef} className="absolute inset-0 flex items-center justify-center will-change-transform">
+        {/* The record: full screen behind the text on phones, half of the screen on desktop.
+            On desktop it sits above the side chapters, so it wipes over them when it changes sides. */}
+        <div ref={stageRef} className="absolute inset-0 will-change-transform lg:left-1/2 lg:z-10">
           <canvas
             ref={canvasRef}
             width={360}
             height={640}
             aria-hidden
-            className="hero-video-mask absolute inset-0 h-full w-full object-cover opacity-45 lg:relative lg:inset-auto lg:aspect-[9/16] lg:h-[min(84svh,50rem)] lg:w-auto lg:opacity-100"
+            className="hero-video-mask vinyl-panel-in absolute inset-0 h-full w-full object-cover opacity-45 lg:opacity-100"
           />
+          <div ref={fadeLeftRef} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden w-[14%] bg-linear-to-r from-bg to-transparent lg:block" />
+          <div ref={fadeRightRef} aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[14%] bg-linear-to-l from-bg to-transparent lg:block" style={{ opacity: 0 }} />
         </div>
 
         <div className="relative mx-auto h-full max-w-7xl px-4 sm:px-6">
           {/* 0 · Hero */}
-          <div data-chapter="0" className="absolute inset-x-4 top-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-auto lg:max-w-[46rem] lg:-translate-y-1/2">
+          <div data-chapter="0" className="@container absolute inset-x-4 top-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:-translate-y-1/2">
             <div className="lg:-translate-y-0">
               <p className="hero-in mb-5 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">HACKSTAGE 2026 · Entertainment 2.0</p>
               <h1 className="font-hero leading-[0.88] font-black tracking-tight uppercase">
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)]" style={{ animationDelay: '80ms' }}>Sound</span>
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)]" style={{ animationDelay: '80ms' }}>Sound</span>
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
               </h1>
               <p className="hero-in mt-6 font-hero text-2xl leading-tight font-extrabold uppercase sm:text-4xl" style={{ animationDelay: '300ms' }}>
                 Talentul. Scena. <span className="text-muted">Contractul.</span>
@@ -178,7 +191,7 @@ export function VinylStory() {
           </div>
 
           {/* 1 · left */}
-          <div data-chapter="1" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-auto lg:bottom-auto lg:max-w-[40rem] lg:-translate-y-1/2" style={{ opacity: 0 }}>
+          <div data-chapter="1" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2" style={{ opacity: 0 }}>
             <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · Artistul</p>
             <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
               Fiecare artist <span className="text-accent">are o poveste.</span>
@@ -187,7 +200,7 @@ export function VinylStory() {
           </div>
 
           {/* 2 · right */}
-          <div data-chapter="2" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:left-auto lg:bottom-auto lg:max-w-[40rem] lg:-translate-y-1/2 lg:text-right" style={{ opacity: 0 }}>
+          <div data-chapter="2" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:left-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2 lg:text-right" style={{ opacity: 0 }}>
             <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · Scena</p>
             <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
               Fiecare scenă <span className="text-accent">caută un sunet.</span>
@@ -196,7 +209,7 @@ export function VinylStory() {
           </div>
 
           {/* 3 · center */}
-          <div data-chapter="3" className="absolute inset-x-4 bottom-[10svh] text-center sm:inset-x-6" style={{ opacity: 0 }}>
+          <div data-chapter="3" className="absolute inset-x-4 bottom-[10svh] z-20 text-center sm:inset-x-6" style={{ opacity: 0 }}>
             <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">03 · Contractul</p>
             <h2 className="font-hero text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.92] font-black uppercase drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
               Noi le <span className="text-accent">punem pe același disc.</span>
@@ -205,7 +218,7 @@ export function VinylStory() {
         </div>
 
         {/* Progress */}
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-line/50">
+        <div className="absolute inset-x-0 bottom-0 z-20 h-0.5 bg-line/50">
           <div ref={barRef} className="h-full origin-left scale-x-0 bg-accent" />
         </div>
       </div>
