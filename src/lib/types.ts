@@ -2,9 +2,9 @@ export type Role = 'artist' | 'label' | 'organizer';
 
 export type EventType = 'zilele_orasului' | 'corporate' | 'privat' | 'club' | 'festival';
 export const EVENT_TYPE_LABEL: Record<EventType, string> = {
-  zilele_orasului: 'Zilele orașului',
-  corporate: 'Eveniment corporate',
-  privat: 'Eveniment privat',
+  zilele_orasului: 'Town days',
+  corporate: 'Corporate event',
+  privat: 'Private event',
   club: 'Club',
   festival: 'Festival',
 };
@@ -74,7 +74,7 @@ export interface GrowthResult {
   trajectory: Trajectory;
   components: { listeners: number; social: number; engagement: number; consistency: number; releases: number }; // each 0–100
   listeners_growth_pct: number;        // last snapshot vs previous
-  data_gaps: string[];                 // Romanian, e.g. 'Lipsesc statistici pentru ultimele 3 luni'
+  data_gaps: string[];                 // e.g. 'No stats for the last 3 months'
 }
 export interface MatchResult {
   target_id: string;                   // artist id (booking/label discovery) or label id (label match)

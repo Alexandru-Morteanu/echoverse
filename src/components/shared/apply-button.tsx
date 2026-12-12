@@ -21,7 +21,7 @@ export function ApplyButton({ kind, id, title, applied, suggestedFee }: { kind: 
   if (done) {
     return (
       <span className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-good/30 bg-good/10 px-3 text-xs font-medium text-good">
-        <Check className="size-3.5" /> Ai aplicat
+        <Check className="size-3.5" /> Applied
       </span>
     );
   }
@@ -44,22 +44,22 @@ export function ApplyButton({ kind, id, title, applied, suggestedFee }: { kind: 
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>Aplică</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Aplică" subtitle={title}>
+      <Button size="sm" onClick={() => setOpen(true)}>Apply</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Apply" subtitle={title}>
         <form action={submit} className="space-y-4">
-          <Field label="Mesaj pentru organizator">
-            <Textarea name="message" rows={4} placeholder="Câteva cuvinte despre tine și de ce ți se potrivește…" />
+          <Field label="Message to the organizer">
+            <Textarea name="message" rows={4} placeholder="A few words about you and why it's a fit…" />
           </Field>
           {kind === 'event' && (
-            <Field label="Onorariu propus (EUR)" hint="Opțional. Pornește de la intervalul estimat.">
+            <Field label="Proposed fee (EUR)" hint="Optional. Start from the estimated range.">
               <Input name="fee" type="number" min={0} step={100} defaultValue={suggestedFee} />
             </Field>
           )}
           {error && <p className="text-sm text-bad">{error}</p>}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Renunță</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={pending}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Trimite aplicația
+              {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send application
             </Button>
           </div>
         </form>

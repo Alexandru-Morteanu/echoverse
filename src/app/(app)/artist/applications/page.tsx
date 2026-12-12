@@ -7,19 +7,19 @@ import { PageHeader } from '@/components/shared/page-header';
 import { StatusChip } from '@/components/shared/status';
 import { ButtonLink, Card, EmptyState } from '@/components/ui';
 
-export const metadata = { title: 'Aplicațiile mele' };
+export const metadata = { title: 'My applications' };
 
 export default async function MyApplicationsPage() {
   const apps = await listMyApplications();
   return (
     <>
-      <PageHeader title="Aplicațiile mele" subtitle="Evenimente și campanii la care ai aplicat" />
+      <PageHeader title="My applications" subtitle="Events and campaigns you applied to" />
       {apps.length === 0 ? (
         <EmptyState
           icon={<ClipboardList className="size-8" />}
-          title="Nu ai aplicat încă"
-          text="Găsește evenimente potrivite și aplică direct din platformă."
-          action={<ButtonLink href="/artist/events">Vezi evenimentele</ButtonLink>}
+          title="No applications yet"
+          text="Find events that fit you and apply right here."
+          action={<ButtonLink href="/artist/events">Browse events</ButtonLink>}
         />
       ) : (
         <div className="space-y-2">
@@ -35,8 +35,8 @@ export default async function MyApplicationsPage() {
                   <span className="font-medium break-words">{a.campaign?.title}</span>
                 )}
                 <div className="text-xs text-muted">
-                  {a.event ? `${EVENT_TYPE_LABEL[a.event.event_type]} · ${formatDate(a.event.date)} · ${a.event.city}` : 'Campanie casă de discuri'}
-                  {a.proposed_fee_eur ? ` · propus ${formatEur(a.proposed_fee_eur)}` : ''}
+                  {a.event ? `${EVENT_TYPE_LABEL[a.event.event_type]} · ${formatDate(a.event.date)} · ${a.event.city}` : 'Label campaign'}
+                  {a.proposed_fee_eur ? ` · proposed ${formatEur(a.proposed_fee_eur)}` : ''}
                 </div>
               </div>
               <StatusChip status={a.status} />

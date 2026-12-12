@@ -11,31 +11,31 @@ import { VinylStory } from '@/components/home/vinyl-story';
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 
-const BAND_1 = ['Artiști', 'Zilele orașului', 'Case de discuri', 'Festivaluri', 'Nunți', 'Cluburi', 'Corporate', 'Organizatori'];
-const BAND_2 = ['Booking Match', 'Negociere AI', 'Growth Score', 'Radar', 'Contraofertă', 'Hartă', 'Campanii', 'Raport AI'];
+const BAND_1 = ['Artists', 'Town days', 'Labels', 'Festivals', 'Weddings', 'Clubs', 'Corporate', 'Organizers'];
+const BAND_2 = ['Booking Match', 'Negotiation', 'Growth Score', 'Radar', 'Counter-offer', 'Map', 'Campaigns', 'Career report'];
 
 const AUDIENCES = [
   {
-    n: '01', icon: Mic2, title: 'Artiști', lead: 'Crești. Și știi cât valorezi.',
-    text: 'Îți vezi evoluția, găsești evenimente pe hartă și primești oferte analizate de un agent AI care îți răspunde în stilul tău.',
-    points: ['Growth Score și raport AI', 'Analiza fiecărei oferte', 'Răspunsuri în vocea ta'],
+    n: '01', icon: Mic2, title: 'Artists', lead: 'Grow. And know your worth.',
+    text: 'Track your growth, find events on a map and get every offer checked against the market.',
+    points: ['Growth Score', 'Every offer analysed', 'Events on a map'],
   },
   {
-    n: '02', icon: Disc3, title: 'Case de discuri', lead: 'Talentul, înainte să-l vadă toți.',
-    text: 'Descoperi artiști în creștere, cu scor de potrivire și motive clare, apoi lansezi campanii la care artiștii aplică direct.',
-    points: ['Scor de potrivire explicat', 'Comparații între artiști', 'Campanii cu aplicații'],
+    n: '02', icon: Disc3, title: 'Labels', lead: 'Talent, before everyone sees it.',
+    text: 'Discover rising artists with a match score and clear reasons, then run campaigns artists apply to directly.',
+    points: ['Explained match score', 'Side-by-side comparison', 'Campaigns with applications'],
   },
   {
-    n: '03', icon: Building2, title: 'Organizatori', lead: 'Artistul potrivit, la bugetul tău.',
-    text: 'De la zilele orașului la festivaluri: primești top 5 artiști pentru fiecare eveniment și trimiți cereri de ofertă scrise de AI.',
-    points: ['Top 5 artiști pe eveniment', 'Onorarii estimate pe piață', 'Cereri de ofertă scrise de AI'],
+    n: '03', icon: Building2, title: 'Organizers', lead: 'The right artist, on your budget.',
+    text: 'From town days to festivals: get the top 5 artists for every event and send offer requests in one click.',
+    points: ['Top 5 artists per event', 'Market fee estimates', 'Offer requests in one click'],
   },
 ];
 
 const STEPS = [
-  { icon: Target, title: 'Booking Match', text: 'Organizatorul primește artiștii potriviți, cu scor și motive.' },
-  { icon: Sparkles, title: 'Cere ofertă', text: 'AI-ul scrie cererea; organizatorul o editează și o trimite.' },
-  { icon: MessageSquareText, title: 'Negociere', text: 'Artistul vede dacă oferta e corectă și răspunde cu o contraofertă.' },
+  { icon: Target, title: 'Booking Match', text: 'The organizer gets the right artists, with a score and reasons.' },
+  { icon: Sparkles, title: 'Request offer', text: 'The organizer sends an offer with a proposed fee.' },
+  { icon: MessageSquareText, title: 'Negotiation', text: 'The artist sees whether the offer is fair and replies with a counter-offer.' },
 ];
 
 function Band({ words, dir }: { words: string[]; dir: 'left' | 'right' }) {
@@ -112,10 +112,10 @@ export default function HomePage() {
       {/* ---------- How it works ---------- */}
       <section className="border-t border-line/60 bg-surface/40">
         <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
-          <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · Cum funcționează</p>
+          <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · How it works</p>
           <h2 className="font-hero text-[clamp(2.4rem,7vw,6rem)] leading-[0.92] font-black uppercase">
-            <span data-reveal="right" className="block">De la potrivire</span>
-            <span data-reveal="left" className="block text-muted" style={delay(120)}>la contract.</span>
+            <span data-reveal="right" className="block">From match</span>
+            <span data-reveal="left" className="block text-muted" style={delay(120)}>to contract.</span>
           </h2>
           <div className="mt-14 grid gap-4 md:grid-cols-3">
             {STEPS.map((s, i) => (
@@ -139,9 +139,9 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 -z-10 glow" />
         <div className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 sm:py-32">
           <h2 data-reveal="zoom" className="font-hero text-[clamp(2.4rem,7vw,5.5rem)] leading-[0.92] font-black uppercase">
-            Încearcă <span className="text-accent">fără cont</span>
+            Try it <span className="text-accent">without an account</span>
           </h2>
-          <p data-reveal="up" style={delay(120)} className="mt-4 text-muted sm:text-lg">Trei conturi demonstrative, cu date fictive.</p>
+          <p data-reveal="up" style={delay(120)} className="mt-4 text-muted sm:text-lg">Three demo accounts with fictional data.</p>
           <div data-reveal="up" style={delay(220)} className="mt-10 text-left">
             <DemoLoginButtons layout="row" />
           </div>

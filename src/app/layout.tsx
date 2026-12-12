@@ -13,16 +13,16 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.e
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  openGraph: { type: 'website', locale: 'ro_RO', siteName: 'SoundBridge' },
-  title: { default: 'SoundBridge — industria muzicală din România, conectată', template: '%s · SoundBridge' },
-  description: 'Platformă care conectează artiști, case de discuri și organizatori de evenimente din România, cu un agent AI pentru artiști.',
+  openGraph: { type: 'website', locale: 'en_GB', siteName: 'SoundBridge' },
+  title: { default: 'SoundBridge — Romania’s music industry, connected', template: '%s · SoundBridge' },
+  description: 'A platform connecting artists, labels and event organizers in Romania.',
 };
 
 export const viewport: Viewport = { themeColor: '#0b0b10', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" className={`${inter.variable} ${display.variable} ${hero.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${display.variable} ${hero.variable}`} suppressHydrationWarning>
       <head>
         <Script id="theme-init" strategy="beforeInteractive">{THEME_INIT_SCRIPT}</Script>
       </head>

@@ -17,34 +17,34 @@ type Item = { href: string; label: string; short?: string; icon: React.Component
 
 const NAV: Record<Role, Item[]> = {
   artist: [
-    { href: '/artist', label: 'Panou', icon: LayoutDashboard, mobile: true },
-    { href: '/artist/report', label: 'Raport AI', icon: Sparkles, mobile: true },
-    { href: '/artist/events', label: 'Evenimente', icon: CalendarDays, mobile: true },
-    { href: '/artist/labels', label: 'Case de discuri', short: 'Labels', icon: Disc3 },
-    { href: '/artist/applications', label: 'Aplicațiile mele', icon: ClipboardList },
+    { href: '/artist', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+    { href: '/artist/report', label: 'AI report', icon: Sparkles, mobile: true },
+    { href: '/artist/events', label: 'Events', icon: CalendarDays, mobile: true },
+    { href: '/artist/labels', label: 'Labels', icon: Disc3 },
+    { href: '/artist/applications', label: 'My applications', icon: ClipboardList },
     { href: '/artist/calendar', label: 'Calendar', icon: CalendarRange },
-    { href: '/artist/earnings', label: 'Estimator venituri', short: 'Venituri', icon: Calculator },
+    { href: '/artist/earnings', label: 'Earnings estimator', short: 'Earnings', icon: Calculator },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
-    { href: '/artist/voice', label: 'Vocea mea (AI)', icon: Mic2 },
-    { href: '/artist/profile', label: 'Profil', icon: UserRound },
+    { href: '/artist/voice', label: 'My voice (AI)', icon: Mic2 },
+    { href: '/artist/profile', label: 'Profile', icon: UserRound },
   ],
   label: [
-    { href: '/label', label: 'Panou', icon: LayoutDashboard, mobile: true },
-    { href: '/label/discover', label: 'Descoperă artiști', short: 'Descoperă', icon: Search, mobile: true },
-    { href: '/label/campaigns', label: 'Campanii', icon: Megaphone, mobile: true },
-    { href: '/label/applications', label: 'Aplicații primite', short: 'Aplicații', icon: ClipboardList, mobile: true },
+    { href: '/label', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+    { href: '/label/discover', label: 'Discover artists', short: 'Discover', icon: Search, mobile: true },
+    { href: '/label/campaigns', label: 'Campaigns', icon: Megaphone, mobile: true },
+    { href: '/label/applications', label: 'Applications', icon: ClipboardList, mobile: true },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
   ],
   organizer: [
-    { href: '/organizer', label: 'Panou', icon: LayoutDashboard, mobile: true },
-    { href: '/organizer/events', label: 'Evenimentele mele', short: 'Evenimente', icon: CalendarDays, mobile: true },
-    { href: '/organizer/applications', label: 'Aplicații primite', short: 'Aplicații', icon: ClipboardList, mobile: true },
+    { href: '/organizer', label: 'Dashboard', icon: LayoutDashboard, mobile: true },
+    { href: '/organizer/events', label: 'My events', short: 'Events', icon: CalendarDays, mobile: true },
+    { href: '/organizer/applications', label: 'Applications', icon: ClipboardList, mobile: true },
     { href: '/organizer/calendar', label: 'Calendar', icon: CalendarRange },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
   ],
 };
 
-const ROLE_LABEL: Record<Role, string> = { artist: 'Artist', label: 'Casă de discuri', organizer: 'Organizator' };
+const ROLE_LABEL: Record<Role, string> = { artist: 'Artist', label: 'Label', organizer: 'Organizer' };
 
 export function AppShell({ role, name, unread, children }: { role: Role; name: string; unread: number; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -93,7 +93,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
             <div className="text-xs text-muted">{ROLE_LABEL[role]}</div>
           </div>
           <ThemeToggle />
-          <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg" title="Ieșire" aria-label="Ieșire">
+          <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg" title="Sign out" aria-label="Sign out">
             <LogOut className="size-4" />
           </button>
         </div>
@@ -105,7 +105,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
           <ThemeToggle />
-          <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Ieșire">
+          <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Sign out">
             <LogOut className="size-4" />
           </button>
         </div>
@@ -150,7 +150,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
             aria-expanded={moreOpen}
           >
             <MoreHorizontal className="size-5" />
-            Mai mult
+            More
           </button>
         )}
       </nav>

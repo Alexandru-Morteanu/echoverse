@@ -24,7 +24,7 @@ export interface MatchCardData {
   threadId: string | null;
 }
 
-const COMPONENT_LABEL: Record<string, string> = { genre: 'Gen', fee: 'Buget', experience: 'Experiență', region: 'Regiune', availability: 'Disponibil' };
+const COMPONENT_LABEL: Record<string, string> = { genre: 'Genre', fee: 'Budget', experience: 'Experience', region: 'Region', availability: 'Available' };
 
 export function MatchCard({ rank, data, eventId, perArtist }: { rank: number; data: MatchCardData; eventId: string; perArtist: number }) {
   const [showMap, setShowMap] = useState(false);
@@ -59,16 +59,16 @@ export function MatchCard({ rank, data, eventId, perArtist }: { rank: number; da
           </div>
           <div className="mt-4 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm">
-              <span className="text-muted">Onorariu estimat: </span>
+              <span className="text-muted">Estimated fee: </span>
               <span className="font-semibold">{formatEurRange(range.min_eur, range.max_eur)}</span>
               <EstimateTag />
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="ghost" size="sm" onClick={() => setShowMap((s) => !s)}>
-                <MapIcon className="size-3.5" /> Concerte ({data.appearances.length}) <ChevronDown className={`size-3.5 transition ${showMap ? 'rotate-180' : ''}`} />
+                <MapIcon className="size-3.5" /> Shows ({data.appearances.length}) <ChevronDown className={`size-3.5 transition ${showMap ? 'rotate-180' : ''}`} />
               </Button>
               {data.threadId ? (
-                <ButtonLink href={`/inbox/${data.threadId}`} variant="secondary" size="sm"><MessageSquare className="size-3.5" /> Conversația</ButtonLink>
+                <ButtonLink href={`/inbox/${data.threadId}`} variant="secondary" size="sm"><MessageSquare className="size-3.5" /> Conversation</ButtonLink>
               ) : (
                 <RequestOfferButton eventId={eventId} artist={artist} range={range} perArtist={perArtist} />
               )}
@@ -76,7 +76,7 @@ export function MatchCard({ rank, data, eventId, perArtist }: { rank: number; da
           </div>
           {showMap && (
             <div className="mt-3">
-              {data.appearances.length ? <AppearancesMap appearances={data.appearances} height={240} /> : <p className="text-sm text-muted">Nicio apariție cunoscută.</p>}
+              {data.appearances.length ? <AppearancesMap appearances={data.appearances} height={240} /> : <p className="text-sm text-muted">No known shows.</p>}
             </div>
           )}
         </div>
@@ -99,7 +99,7 @@ function RequestOfferButton({ eventId, artist, range, perArtist }: { eventId: st
     startDraft(async () => {
       const r = await draftOfferRequest({ eventId, artistId: artist.id, offerFeeEur: Number(fee) });
       if (r.ok && r.data) setDraft(r.data);
-      else setError(r.ok ? 'Eroare' : r.error);
+      else setError(r.ok ? 'Error' : r.error);
     });
   };
   const send = () => {
@@ -110,40 +110,40 @@ function RequestOfferButton({ eventId, artist, range, perArtist }: { eventId: st
       if (r.ok && r.data) {
         setOpen(false);
         router.push(`/inbox/${r.data.threadId}`);
-      } else setError(r.ok ? 'Eroare' : r.error);
+      } else setError(r.ok ? 'Error' : r.error);
     });
   };
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}><Sparkles className="size-3.5" /> Cere ofertă</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`Cere ofertă: ${artist.stage_name}`} subtitle="AI-ul scrie cererea, tu o verifici și o trimiți.">
+      <Button size="sm" onClick={() => setOpen(true)}><Sparkles className="size-3.5" /> Request offer</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Request offer: ${artist.stage_name}`} subtitle="The AI writes the request; you check it and send it.">
         <div className="space-y-4">
           {!artist.profile_id && (
-            <p className="rounded-xl border border-info/25 bg-info/5 p-3 text-xs text-info">Artistul nu și-a revendicat încă profilul. Mesajul îi va fi livrat după revendicare.</p>
+            <p className="rounded-xl border border-info/25 bg-info/5 p-3 text-xs text-info">This artist hasn’t claimed their profile yet. They will get the message once they do.</p>
           )}
           <div>
             <div className="flex items-end gap-2">
-              <Field label="Onorariu oferit (EUR)" className="flex-1">
+              <Field label="Offered fee (EUR)" className="flex-1">
                 <Input type="number" min={100} step={100} value={fee} onChange={(e) => setFee(e.target.value)} />
               </Field>
               <Button variant={draft ? 'outline' : 'primary'} onClick={generate} disabled={drafting || !Number(fee)}>
-                {drafting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {draft ? 'Regenerează' : 'Generează'}
+                {drafting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {draft ? 'Regenerate' : 'Generate'}
               </Button>
             </div>
-            <p className="mt-1.5 text-xs text-subtle">Interval estimat: {formatEurRange(range.min_eur, range.max_eur)}<EstimateTag /> · buget/artist {formatEur(perArtist)}</p>
+            <p className="mt-1.5 text-xs text-subtle">Estimated range: {formatEurRange(range.min_eur, range.max_eur)}<EstimateTag /> · budget per artist {formatEur(perArtist)}</p>
           </div>
           {drafting && <div className="space-y-2"><div className="skeleton h-9 rounded-xl" /><div className="skeleton h-40 rounded-xl" /></div>}
           {draft && !drafting && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">Ciornă (editabilă)</span>
-                {draft.ai ? <AiMarker /> : <Badge>Șablon</Badge>}
+                <span className="text-xs font-medium text-muted">Draft (editable)</span>
+                {draft.ai ? <AiMarker /> : <Badge>Template</Badge>}
               </div>
               <Input value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} />
               <Textarea rows={10} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
               <Button className="w-full" onClick={send} disabled={sending || !draft.body.trim()}>
-                {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Trimite cererea ({formatEur(Number(fee))})
+                {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send request ({formatEur(Number(fee))})
               </Button>
             </div>
           )}

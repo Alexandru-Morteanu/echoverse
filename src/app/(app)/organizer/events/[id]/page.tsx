@@ -16,13 +16,13 @@ import { MatchCard, type MatchCardData } from './match-card';
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const data = await getEvent(id);
-  return { title: data ? `${data.event.title} · Booking Match` : 'Eveniment' };
+  return { title: data ? `${data.event.title} · Booking Match` : 'Event' };
 }
 
 async function BookingMatch({ eventId }: { eventId: string }) {
   const [res, db] = await Promise.all([getBookingMatches(eventId), getDb()]);
   const event = db.events.find((e) => e.id === eventId)!;
-  if (!res.ok || !res.data?.length) return <EmptyState title="Niciun artist potrivit încă" text="Încearcă să adaugi genuri sau să mărești bugetul." />;
+  if (!res.ok || !res.data?.length) return <EmptyState title="No matching artists yet" text="Try adding genres or raising the budget." />;
   const threads = db.threads.filter((t) => t.event_id === eventId);
   const cards: MatchCardData[] = res.data.map((m) => {
     const c = candidateFor(db, db.artists.find((a) => a.id === m.target_id)!);
@@ -51,23 +51,23 @@ export default async function OrganizerEventPage({ params }: { params: Promise<{
 
   return (
     <>
-      <Link href="/organizer/events" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" /> Evenimentele mele</Link>
+      <Link href="/organizer/events" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><ArrowLeft className="size-4" /> My events</Link>
       <PageHeader eyebrow={EVENT_TYPE_LABEL[event.event_type]} title={event.title} subtitle={event.description} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="h-fit">
-          <CardHeader title="Detalii" />
+          <CardHeader title="Details" />
           <CardBody className="space-y-3 text-sm">
             <div className="flex items-center gap-3"><CalendarDays className="size-4 text-muted" />{formatDate(event.date)}</div>
-            <div className="flex items-center gap-3"><MapPin className="size-4 text-muted" />{event.city}, jud. {event.county}</div>
-            <div className="flex items-center gap-3"><Wallet className="size-4 text-muted" />{formatEur(event.budget_total_eur)} · {event.artists_needed} artiști</div>
+            <div className="flex items-center gap-3"><MapPin className="size-4 text-muted" />{event.city}, {event.county} County</div>
+            <div className="flex items-center gap-3"><Wallet className="size-4 text-muted" />{formatEur(event.budget_total_eur)} · {event.artists_needed} artists</div>
             <div className="flex items-center gap-3"><Users className="size-4 shrink-0 text-muted" /><span className="min-w-0 break-words">{event.audience ?? '—'}</span></div>
             <div className="flex items-start gap-3"><Music className="mt-0.5 size-4 text-muted" /><div className="flex flex-wrap gap-1">{event.genres.map((g) => <Badge key={g}>{g}</Badge>)}</div></div>
             {event.requirements && <p className="rounded-xl bg-surface p-3 text-xs text-muted">{event.requirements}</p>}
             <div className="border-t border-line pt-3">
-              <div className="text-xs text-muted">Buget per artist</div>
+              <div className="text-xs text-muted">Budget per artist</div>
               <div className="text-xl font-bold">{formatEur(event.budget_total_eur / event.artists_needed)}</div>
             </div>
-            <Link href="/organizer/applications" className="block rounded-xl border border-line p-3 text-center text-sm hover:bg-card-hover">{apps} aplicații primite →</Link>
+            <Link href="/organizer/applications" className="block rounded-xl border border-line p-3 text-center text-sm hover:bg-card-hover">{apps} applications →</Link>
           </CardBody>
         </Card>
 
@@ -75,7 +75,7 @@ export default async function OrganizerEventPage({ params }: { params: Promise<{
           <div className="mb-3 flex items-end justify-between">
             <div>
               <h2 className="text-lg font-semibold">Booking Match</h2>
-              <p className="text-sm text-muted">Top 5 artiști pentru acest eveniment: gen, buget, experiență, regiune, disponibilitate.</p>
+              <p className="text-sm text-muted">Top 5 artists for this event: genre, budget, experience, region, availability.</p>
             </div>
           </div>
           <Suspense fallback={<div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-36" />)}</div>}>

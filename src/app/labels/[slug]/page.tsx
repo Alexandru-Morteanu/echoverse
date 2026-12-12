@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getLabelBySlug(slug);
-  return { title: data?.label.name ?? 'Casă de discuri' };
+  return { title: data?.label.name ?? 'Label' };
 }
 
 export default async function LabelPublicPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -27,7 +27,7 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <Avatar name={label.name} size={88} square />
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap gap-2">{label.is_real ? <Badge tone="info">Profil public</Badge> : <DemoBadge />}</div>
+          <div className="mb-2 flex flex-wrap gap-2">{label.is_real ? <Badge tone="info">Public profile</Badge> : <DemoBadge />}</div>
           <h1 className="font-display text-3xl font-bold break-words">{label.name}</h1>
           <p className="mt-1 max-w-2xl text-fg/80">{label.description}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -35,7 +35,7 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
             {label.genres.map((g) => <Badge key={g}>{g}</Badge>)}
             {label.website && (
               <a href={label.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-accent-soft hover:underline">
-                Site oficial <ExternalLink className="size-3" />
+                Official website <ExternalLink className="size-3" />
               </a>
             )}
           </div>
@@ -44,10 +44,10 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Artiști" subtitle={label.is_real ? 'Doar nume, din surse publice' : undefined} />
+          <CardHeader title="Artists" subtitle={label.is_real ? 'Names only, from public sources' : undefined} />
           <CardBody>
             {roster.length === 0 ? (
-              <p className="text-sm text-muted">{label.is_real ? 'Lista de artiști va fi adăugată din surse publice.' : 'Niciun artist listat.'}</p>
+              <p className="text-sm text-muted">{label.is_real ? 'The artist list will be added from public sources.' : 'No artists listed.'}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {roster.map((r) => {
@@ -63,9 +63,9 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Campanii deschise" />
+          <CardHeader title="Open campaigns" />
           <CardBody className="space-y-2">
-            {campaigns.filter((c) => c.status === 'open').length === 0 && <p className="text-sm text-muted">Nicio campanie deschisă.</p>}
+            {campaigns.filter((c) => c.status === 'open').length === 0 && <p className="text-sm text-muted">No open campaigns.</p>}
             {campaigns.filter((c) => c.status === 'open').map((c) => (
               <div key={c.id} className="flex gap-3 rounded-xl border border-line p-3">
                 <Megaphone className="mt-0.5 size-4 shrink-0 text-accent-soft" />
@@ -74,7 +74,7 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
                   <div className="text-xs text-muted">
                     {c.genres.join(', ')}
                     {c.budget_min_eur !== null && c.budget_max_eur !== null && ` · ${formatEurRange(c.budget_min_eur, c.budget_max_eur)}`}
-                    {c.deadline && ` · termen ${formatDate(c.deadline)}`}
+                    {c.deadline && ` · deadline ${formatDate(c.deadline)}`}
                   </div>
                 </div>
               </div>

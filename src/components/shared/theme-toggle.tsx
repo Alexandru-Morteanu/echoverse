@@ -22,8 +22,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label="Schimbă tema (luminoasă / întunecată)"
-      title="Schimbă tema"
+      aria-label="Toggle theme (light / dark)"
+      title="Toggle theme"
       className={cn('rounded-lg p-2 text-muted transition-colors hover:bg-card-hover hover:text-fg', className)}
     >
       {/* Icons swap purely in CSS, so server and client render the same markup. */}

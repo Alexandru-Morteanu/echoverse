@@ -57,7 +57,7 @@ Bible Chat founders (CEO + CTO of a large AI consumer app), Global Records (labe
 | Label | Dashboard, **artist discovery** with filters and match score, campaigns (list + create), applications received (shortlist / accept / reject), message an artist. |
 | Organizer | Dashboard, events (list + create), **Booking Match** for an event (top 5 artists with score + reasons), **AI-drafted offer request** sent to the artist's inbox, applications received. |
 | Radar | 30–50 **real Romanian artists** with **real public appearances** (event, city, date, source URL) imported; public artist profile page with appearances map; **"Revendică profilul"** (claim) flow. |
-| Cross-cutting | Responsive on a 375 px phone. All UI text in Romanian with correct diacritics (ș, ț with comma). Demo data clearly marked. AI works with a cache/fallback when OpenAI is slow or down. |
+| Cross-cutting | Responsive on a 375 px phone. All UI text in English (decided Dec 2026); Romanian proper names keep their diacritics (ș, ț with comma). Demo data clearly marked. AI works with a cache/fallback when OpenAI is slow or down. |
 
 ### 2.2 SHOULD (only after Checkpoint 2 passes, §11)
 AI career assistant chat · notifications · calendar view · trend radar · revenue estimator · comparison charts · advanced filters · email notifications.
@@ -68,12 +68,12 @@ Real Spotify/TikTok/Instagram integrations · SICAP price data · contracts and 
 ### 2.4 Data policy (decided)
 | Entity | Real or fictional | What we store |
 |---|---|---|
-| **Protagonist artist + other demo artists** | **Fictional** | Full profile, songs, monthly stats, voice profile. Badge "Date demonstrative". |
+| **Protagonist artist + other demo artists** | **Fictional** | Full profile, songs, monthly stats, voice profile. Badge "Demo data". |
 | **Radar artists** | **Real Romanian artists** | Only public professional info: stage name, genres, **public appearances** with source URL. **No stats, no Growth Score, no personal contacts, no photos.** Badge "Profil nerevendicat · date publice". |
 | **Global Records** | **Real label** | Read-only label profile (no login), genres, roster as **artist names only** (link to a radar profile if one exists). **No performance numbers, no negative labels.** |
-| **Other labels, all organizers, all events, campaigns, offers** | **Fictional** | Full data. Badge "Date demonstrative". |
+| **Other labels, all organizers, all events, campaigns, offers** | **Fictional** | Full data. Badge "Demo data". |
 | **Users who register during the demo** (`source='self'`) | Whatever they enter | No stats until added; tier from appearances (§8.1). |
-| **Fees / prices** | **Estimates** | Tier-based ranges (§8.1), always labelled "estimare". Never shown as what a real artist was actually paid. |
+| **Fees / prices** | **Estimates** | Tier-based ranges (§8.1), always labelled "estimate". Never shown as what a real artist was actually paid. |
 
 Avatars: generated initials/gradients only. **Do not scrape or display photos of real people.**
 
@@ -82,7 +82,7 @@ Avatars: generated initials/gradients only. **Do not scrape or display photos of
 ### 2.5 Demo storyline (the build must make this flow work end-to-end)
 The pitch is prepared later, but every MUST feature serves this flow:
 1. **Organizer** (demo: *Primăria Orașului Valea Argintie*, town days, August, family audience) opens its event → **Booking Match** shows 5 artists (mix of radar and demo) with score, reasons, appearances on the map and an estimated fee range.
-2. Organizer clicks **"Cere ofertă"** on the protagonist → AI drafts the offer request in Romanian → organizer sends it (with an offered fee).
+2. Organizer clicks **"Request offer"** on the protagonist → AI drafts the offer request → organizer sends it (with an offered fee).
    *Use an offer below the range for the demo, e.g. **1.200 €**: Mara is tier 2, so the `zilele_orasului` range is 1.500–5.000 €, the verdict is `sub_piata` and the suggested counter is 3.300 € (§8.1, §8.5).*
 3. **Artist** (protagonist, fictional) opens the inbox → sees the **negotiation analysis** (offer vs. estimated range and similar events on the platform) → picks *counter-offer* → AI drafts the reply **in the artist's voice** → artist edits/approves → sends.
 4. Artist opens **Growth Score + AI report**, then **label matches**.
@@ -158,7 +158,7 @@ src/
     actions/                          server actions: auth.ts, artist.ts, label.ts, organizer.ts, inbox.ts, claim.ts
     scoring/                          fees.ts, growth.ts, match.ts, negotiation.ts (B2) + *.test.ts
     ai/                               client.ts, cache.ts, schemas.ts, prompts/, report.ts, explain.ts, offer.ts, voice.ts (B2)
-    format.ts                         number/date/currency formatting in ro-RO (UI)
+    format.ts                         number/date/currency formatting in en-GB, Europe/Bucharest time (UI)
   fixtures/                           typed fixture data used by stubs in Phase 0 (B1 + B2)
   middleware.ts                       session refresh + role guard (B1)
 supabase/
@@ -177,12 +177,12 @@ PLAN.md  AI_DISCLOSURE.md  CHANGE_REQUESTS.md  .env.example  README.md
 ```
 
 **Conventions**
-- Code, identifiers and comments in **English**; all **user-facing text in Romanian**.
+- Code, identifiers and comments in **English**; all **user-facing text in English** (proper names stay Romanian).
 - Server Components by default; `"use client"` only where interaction is needed.
 - All writes go through **server actions** in `src/lib/actions/*` (or `src/lib/ai/*` for AI). No direct DB writes from client components.
 - The **pure scoring functions** in `src/lib/scoring/*` (no DB, no AI) may be imported directly by any server component, e.g. the artist dashboard calls `computeGrowth`, and event cards call `artistTier` + `feeRange`. Only the AI actions cost API calls.
 - Money is stored as integers in **EUR** (`*_eur`). Display via `formatEur()` in `src/lib/format.ts` (e.g. `12.500 €`).
-- Dates: `date` columns as ISO `YYYY-MM-DD`; display via `formatDate()` (ro-RO).
+- Dates: `date` columns as ISO `YYYY-MM-DD`; display via `formatDate()` (en-GB, Europe/Bucharest).
 - **Git:** branches `b1/*`, `b2/*`, `ui/*`, `radar/*`. Small PRs merged into `main` often. **`main` must always build.** Run `npm run build` before every merge.
 
 ---
@@ -369,7 +369,7 @@ getArtistVoice(artistId: string): Promise<ArtistVoice | null>
 ```
 
 ### 7.2 Non-AI server actions — `src/lib/actions/*.ts` (B1, except claim.ts = RADAR)
-All return `{ ok: true, data? } | { ok: false, error: string }` (error text in Romanian).
+All return `{ ok: true, data? } | { ok: false, error: string }` (error text in English).
 ```ts
 // auth.ts
 signUp(input: { email: string; password: string; role: Role; displayName: string; claimArtistId?: string }): Promise<Result>
@@ -449,7 +449,7 @@ Use snapshots sorted by `recorded_at`; require ≥ 3, otherwise return `null` (U
 - `releases = min(songs released in the last 12 months, 6) / 6 × 100`.
 - `score = round(0.35 listeners + 0.20 social + 0.15 engagement + 0.20 consistency + 0.10 releases)`.
 - `trajectory`: `g ≥ 15` → `in_crestere`; `g ≤ −10` → `in_scadere`; else latest listeners ≥ 200 000 → `consacrat`; else `emergent`.
-- `data_gaps`: list in Romanian anything missing (e.g. no songs in 12 months).
+- `data_gaps`: list in English anything missing (e.g. no songs in 12 months).
 
 ### 8.3 Booking Match (`match.ts`)
 For each candidate artist (radar + demo):
@@ -476,7 +476,7 @@ For each candidate artist (radar + demo):
 - `verdict`: `offer < 0.85 × range.min → 'sub_piata'`; `offer > range.max → 'peste_piata'`; else `'corect'`.
 - `suggested_counter_eur`: if `sub_piata` → `round100((range.min + range.max) / 2)`; else `null`.
 - `comparables`: platform events with the same `event_type` → `count` and median of `budget_total_eur / artists_needed` (`null` if none).
-- `explanation`: AI, 2–3 sentences in Romanian, using **only** the numbers above. Fallback template if AI fails: *„Oferta de {offer} este {sub intervalul / în intervalul / peste intervalul} estimat pentru un artist de nivelul tău la {tip eveniment} ({min}–{max}).”*
+- `explanation`: AI, 2–3 sentences in English, using **only** the numbers above. Fallback template if AI fails: *“The offer of {offer} is {below the / within the / above the} estimated range for an artist at your level ({event type}: {min}–{max}).”*
 
 ### 8.6 Tests
 `vitest` tests for every function in §7.3, with fixed fixtures. Include: tier boundaries, `computeGrowth` returning `null` with < 3 snapshots, booking top-5 ordering, verdict boundaries (exactly `0.85 × min`, exactly `max`).
@@ -518,7 +518,7 @@ For each candidate artist (radar + demo):
 |---|---|
 | `/organizer` | My events, applications count, CTA „Eveniment nou”. |
 | `/organizer/events` | List + „Eveniment nou” form (type, date, **city chosen from a select fed by `listPlaces()`**, budget, artists needed, genres, audience, requirements). |
-| `/organizer/events/[id]` | Event details + **Booking Match panel** (top 5: score, reasons, fee range „estimare”, mini-map of the artist's appearances) + **„Cere ofertă”**: opens a dialog → fee input → `draftOfferRequest` → editable draft → „Trimite” → `startThread(..., aiAssisted: true)`. |
+| `/organizer/events/[id]` | Event details + **Booking Match panel** (top 5: score, reasons, fee range “estimate”, mini-map of the artist's appearances) + **“Request offer”**: opens a dialog → fee input → `draftOfferRequest` → editable draft → “Send” → `startThread(..., aiAssisted: true)`. |
 | `/organizer/applications` | Applications to my events; Shortlist / Acceptă / Respinge. |
 
 ### 9.5 Shared
@@ -605,7 +605,7 @@ For each candidate artist (radar + demo):
 
 ## 12. AI rules (B2)
 
-**Global:** server-only; `zod`-validated JSON; Romanian output with correct diacritics; low temperature (≈0.3) if the chosen model supports it; **never invent numbers** (all numbers come from the input; the prompt says so explicitly); always use the cache (§11 Phase 1, B2-3); every AI function has a **deterministic fallback** so the UI never shows an error during the demo. All AI text is shown with the „Generat cu AI” marker.
+**Global:** server-only; `zod`-validated JSON; English output (Romanian proper names kept with correct diacritics); low temperature (≈0.3) if the chosen model supports it; **never invent numbers** (all numbers come from the input; the prompt says so explicitly); always use the cache (§11 Phase 1, B2-3); every AI function has a **deterministic fallback** so the UI never shows an error during the demo. All AI text is shown with the „Generat cu AI” marker.
 
 ### 12.1 `generateArtistReport`
 Input: artist (name, genres, city), `GrowthResult`, last 6 stats snapshots, songs. Output: `ArtistReport`. Tone: constructive. If `computeGrowth` returns `null`, do not call AI; return a report explaining that stats are unavailable.
@@ -630,13 +630,13 @@ Sections: (1) AI tools used to build (Claude Code, by role); (2) AI features in 
 - [ ] Artist dashboard shows charts and a Growth Score for Mara Ilie; radar profiles show *„Statistici indisponibile”* instead of a score.
 - [ ] AI report renders with all sections and the „Generat cu AI” marker.
 - [ ] Events list ↔ map works; filters work; applying to an event and to a campaign works and shows up for the receiver.
-- [ ] Booking Match for the demo event returns 5 artists with scores, reasons and fee ranges labelled „estimare”.
+- [ ] Booking Match for the demo event returns 5 artists with scores, reasons and fee ranges labelled “estimate”.
 - [ ] „Cere ofertă” → AI draft → edit → send → the thread appears in Mara's inbox with the offer.
 - [ ] Negotiation panel shows verdict, range bar, comparables and explanation; Contraofertă is prefilled; the voice reply uses Mara's tone and signature; nothing is sent without clicking „Trimite”.
 - [ ] Label discover lists Mara with a match score; Global Records' profile shows only neutral info and roster names.
 - [ ] A radar profile shows real appearances with working source links on the map; the claim flow works for a new artist account.
 - [ ] Everything works with `AI_CACHE_MODE=cache_only` (simulated no-internet AI).
-- [ ] No page breaks at 375 px; Romanian diacritics correct (ș, ț); every fee is marked „estimare”; demo entities carry „Date demonstrative”.
+- [ ] No page breaks at 375 px; UI in English, Romanian proper names with correct diacritics (ș, ț); every fee is marked “estimate”; demo entities carry “Demo data”.
 - [ ] `npm run build`, `npm run lint` and `vitest` pass on `main`.
 - [ ] `AI_DISCLOSURE.md` complete; submission link ready before Sun 10:00.
 

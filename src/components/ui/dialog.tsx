@@ -35,7 +35,7 @@ export function Dialog({
             <h2 className="font-semibold">{title}</h2>
             {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg" aria-label="Închide">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-fg" aria-label="Close">
             <X className="size-4" />
           </button>
         </div>

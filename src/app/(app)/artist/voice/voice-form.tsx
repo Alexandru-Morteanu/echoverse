@@ -8,15 +8,15 @@ import { Button, Card, CardBody, CardHeader, Field, Input, Textarea } from '@/co
 import { cn } from '@/lib/utils';
 
 const TONES: { tone: VoiceTone; label: string; text: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { tone: 'prietenos', label: 'Prietenos', text: 'Cald, direct, cu emoji ocazional', icon: Smile },
-  { tone: 'profesionist', label: 'Profesionist', text: 'Formal, concis, la obiect', icon: Briefcase },
-  { tone: 'amuzant', label: 'Amuzant', text: 'Jucăuș, cu personalitate', icon: Laugh },
+  { tone: 'prietenos', label: 'Friendly', text: 'Warm, direct, the odd emoji', icon: Smile },
+  { tone: 'profesionist', label: 'Professional', text: 'Formal, concise, to the point', icon: Briefcase },
+  { tone: 'amuzant', label: 'Playful', text: 'Fun, with personality', icon: Laugh },
 ];
 
 const PREVIEW: Record<VoiceTone, string> = {
-  prietenos: 'Bună! Mulțumesc mult pentru invitație, mă bucur tare că v-ați gândit la mine 😊 Pentru un recital ca ăsta aș propune un onorariu de 3.300 €. Dacă vă convine, eu sunt pregătită!',
-  profesionist: 'Bună ziua. Vă mulțumim pentru invitație. Pentru acest tip de eveniment, onorariul nostru este de 3.300 €. Dacă sunteți de acord, putem confirma disponibilitatea și trimite rider-ul tehnic.',
-  amuzant: 'Salutare! Ce surpriză faină 🎶 Ne-ar plăcea mult, doar că bugetul ar trebui să urce un pic, la 3.300 €. Dacă bate palma, ne pregătim de spectacol!',
+  prietenos: 'Hi! Thanks so much for the invite, really glad you thought of me 😊 For a set like this I would suggest a fee of €3,300. If that works for you, I am ready!',
+  profesionist: 'Hello. Thank you for the invitation. For this type of event our fee is €3,300. If you agree, we can confirm availability and send the technical rider.',
+  amuzant: 'Hey there! What a lovely surprise 🎶 We would love to, the budget just needs to go up a little, to €3,300. Deal? Then we start getting ready!',
 };
 
 export function VoiceForm({ artistName, initial }: { artistName: string; initial: { tone: VoiceTone; samples: string[]; signature: string } }) {
@@ -42,7 +42,7 @@ export function VoiceForm({ artistName, initial }: { artistName: string; initial
       <Card>
         <CardBody className="space-y-6">
           <div>
-            <div className="mb-2 text-xs font-medium text-muted">Ton</div>
+            <div className="mb-2 text-xs font-medium text-muted">Tone</div>
             <div className="grid gap-2 sm:grid-cols-3">
               {TONES.map((t) => (
                 <button
@@ -58,39 +58,39 @@ export function VoiceForm({ artistName, initial }: { artistName: string; initial
             </div>
           </div>
           <div className="space-y-3">
-            <div className="text-xs font-medium text-muted">3 mesaje scrise de tine (AI-ul îți imită stilul)</div>
+            <div className="text-xs font-medium text-muted">3 messages you wrote (the AI copies your style)</div>
             {samples.map((s, i) => (
               <Textarea
                 key={i}
                 rows={2}
                 value={s}
                 maxLength={500}
-                placeholder={`Exemplu ${i + 1}: un mesaj pe care l-ai trimis unui organizator`}
+                placeholder={`Example ${i + 1}: a message you sent to an organizer`}
                 onChange={(e) => setSamples((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
               />
             ))}
           </div>
-          <Field label="Semnătură">
+          <Field label="Signature">
             <Input value={signature} maxLength={80} onChange={(e) => setSignature(e.target.value)} />
           </Field>
           <div className="flex items-center gap-3">
             <Button onClick={save} disabled={pending}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Salvează vocea
+              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Save voice
             </Button>
-            {saved && <span className="text-sm text-good">Salvat</span>}
+            {saved && <span className="text-sm text-good">Saved</span>}
             {error && <span className="text-sm text-bad">{error}</span>}
           </div>
         </CardBody>
       </Card>
 
       <Card className="h-fit border-accent/30 lg:sticky lg:top-8">
-        <CardHeader title="Previzualizare" subtitle="Așa sună un răspuns scris de AI pentru tine" />
+        <CardHeader title="Preview" subtitle="How an AI reply sounds for you" />
         <CardBody>
           <div className="rounded-2xl rounded-tl-sm border border-line bg-surface p-4 text-sm leading-relaxed">
             {PREVIEW[tone]}
             <div className="mt-3 text-muted">{signature || artistName}</div>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-accent-soft"><Sparkles className="size-3" /> Exemplu: contraofertă de 3.300 €</div>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-accent-soft"><Sparkles className="size-3" /> Example: counter-offer of €3,300</div>
         </CardBody>
       </Card>
     </div>

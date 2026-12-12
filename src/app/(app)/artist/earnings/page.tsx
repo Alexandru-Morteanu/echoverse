@@ -8,11 +8,11 @@ import { EstimateTag } from '@/components/shared/badges';
 import { EmptyState } from '@/components/ui';
 import { EarningsEstimator } from './earnings-estimator';
 
-export const metadata = { title: 'Estimator venituri' };
+export const metadata = { title: 'Earnings estimator' };
 
 export default async function ArtistEarningsPage() {
   const me = await getMyArtist();
-  if (!me) return <EmptyState title="Nu ai un profil de artist" />;
+  if (!me) return <EmptyState title="You don't have an artist profile" />;
   const db = await getDb();
   const { tier, stats, appearances } = candidateFor(db, me);
   const defaults = countsFromAppearances(appearances, new Date());
@@ -21,9 +21,9 @@ export default async function ArtistEarningsPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex items-center gap-1">Planificare <EstimateTag /></span>}
-        title="Estimator venituri"
-        subtitle={`Cât ai putea câștiga într-un an, după numărul de evenimente. ${TIER_LABEL[tier]}.`}
+        eyebrow={<span className="flex items-center gap-1">Planning <EstimateTag /></span>}
+        title="Earnings estimator"
+        subtitle={`What you could earn in a year, by number of events. ${TIER_LABEL[tier]}.`}
       />
       <EarningsEstimator tier={tier} defaults={defaults} listeners={listeners} />
     </>

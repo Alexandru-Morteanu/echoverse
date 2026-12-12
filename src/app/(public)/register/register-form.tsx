@@ -10,9 +10,9 @@ import { Button, Field, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 const ROLES: { role: Role; label: string; text: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { role: 'artist', label: 'Artist', text: 'Solist, trupă, DJ', icon: Mic2 },
-  { role: 'label', label: 'Casă de discuri', text: 'Label, management', icon: Disc3 },
-  { role: 'organizer', label: 'Organizator', text: 'Primărie, firmă, club', icon: Building2 },
+  { role: 'artist', label: 'Artist', text: 'Solo act, band, DJ', icon: Mic2 },
+  { role: 'label', label: 'Label', text: 'Record label, management', icon: Disc3 },
+  { role: 'organizer', label: 'Organizer', text: 'Town hall, company, club', icon: Building2 },
 ];
 
 export function RegisterForm({ places, claim }: { places: { city: string; county: string }[]; claim: { id: string; name: string } | null }) {
@@ -37,7 +37,7 @@ export function RegisterForm({ places, claim }: { places: { city: string; county
       if (r.ok && r.data) {
         router.push(r.data.redirectTo);
         router.refresh();
-      } else setError(r.ok ? 'Eroare' : r.error);
+      } else setError(r.ok ? 'Error' : r.error);
     });
   };
 
@@ -64,7 +64,7 @@ export function RegisterForm({ places, claim }: { places: { city: string; county
       )}
 
       {!claim && (
-        <Field label={effectiveRole === 'artist' ? 'Nume de scenă' : effectiveRole === 'label' ? 'Numele casei de discuri' : 'Numele organizației'}>
+        <Field label={effectiveRole === 'artist' ? 'Stage name' : effectiveRole === 'label' ? 'Label name' : 'Organization name'}>
           <Input name="displayName" required minLength={2} />
         </Field>
       )}
@@ -72,22 +72,22 @@ export function RegisterForm({ places, claim }: { places: { city: string; county
         <Field label="Email">
           <Input name="email" type="email" required autoComplete="email" />
         </Field>
-        <Field label="Parolă" hint="Minim 6 caractere">
+        <Field label="Password" hint="At least 6 characters">
           <Input name="password" type="password" required minLength={6} autoComplete="new-password" />
         </Field>
       </div>
       {!claim && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Oraș">
+          <Field label="City">
             <Select name="city" defaultValue="">
-              <option value="">— alege —</option>
+              <option value="">— choose —</option>
               {places.map((p) => (
                 <option key={p.city} value={p.city}>{p.city} ({p.county})</option>
               ))}
             </Select>
           </Field>
           {effectiveRole === 'organizer' && (
-            <Field label="Tip de evenimente">
+            <Field label="Event type">
               <Select name="orgType" defaultValue="privat">
                 {(Object.keys(EVENT_TYPE_LABEL) as EventType[]).map((t) => (
                   <option key={t} value={t}>{EVENT_TYPE_LABEL[t]}</option>
@@ -99,7 +99,7 @@ export function RegisterForm({ places, claim }: { places: { city: string; county
       )}
       {error && <p className="text-sm text-bad">{error}</p>}
       <Button type="submit" className="w-full" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />} {claim ? 'Revendică profilul' : 'Creează contul'}
+        {pending && <Loader2 className="size-4 animate-spin" />} {claim ? 'Claim profile' : 'Create account'}
       </Button>
     </form>
   );

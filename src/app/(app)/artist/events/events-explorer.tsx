@@ -66,23 +66,23 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
   };
   const monthLabel = (m: string) => {
     const [y, mo] = m.split('-').map(Number);
-    return new Date(y, mo - 1, 1).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+    return new Date(y, mo - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   };
 
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
-          <Select value={type} onChange={(e) => setType(e.target.value as EventType | '')} aria-label="Tip eveniment">
-            <option value="">Toate tipurile</option>
+          <Select value={type} onChange={(e) => setType(e.target.value as EventType | '')} aria-label="Event type">
+            <option value="">All types</option>
             {(Object.keys(EVENT_TYPE_LABEL) as EventType[]).map((t) => <option key={t} value={t}>{EVENT_TYPE_LABEL[t]}</option>)}
           </Select>
-          <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="Județ">
-            <option value="">Toate județele</option>
+          <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County">
+            <option value="">All counties</option>
             {counties.map((c) => <option key={c} value={c}>{c}</option>)}
           </Select>
-          <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Gen">
-            <option value="">Toate genurile</option>
+          <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Genre">
+            <option value="">All genres</option>
             {genres.map((g) => <option key={g} value={g}>{g}</option>)}
           </Select>
         </div>
@@ -93,7 +93,7 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
               onClick={() => setView(v)}
               className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium', view === v ? 'bg-accent text-white' : 'text-muted hover:text-fg')}
             >
-              {v === 'list' ? <List className="size-4" /> : <MapIcon className="size-4" />} {v === 'list' ? 'Listă' : 'Hartă'}
+              {v === 'list' ? <List className="size-4" /> : <MapIcon className="size-4" />} {v === 'list' ? 'List' : 'Map'}
             </button>
           ))}
         </div>
@@ -107,17 +107,17 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
             aria-expanded={advOpen}
             className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-muted hover:text-fg"
           >
-            <SlidersHorizontal className="size-4" /> Filtre avansate
+            <SlidersHorizontal className="size-4" /> Advanced filters
             {advCount > 0 && <span className="rounded-full bg-accent px-1.5 text-[11px] text-white">{advCount}</span>}
             <ChevronDown className={cn('size-4 transition', advOpen && 'rotate-180')} />
           </button>
           <div className="flex items-center gap-3 text-sm">
             <span className="text-muted" aria-live="polite">
-              <span className="font-semibold text-fg">{filtered.length}</span> {filtered.length === 1 ? 'eveniment' : 'evenimente'} din {rows.length}
+              <span className="font-semibold text-fg">{filtered.length}</span> {filtered.length === 1 ? 'event' : 'events'} of {rows.length}
             </span>
             {anyFilter && (
               <button type="button" onClick={resetAll} className="flex items-center gap-1 text-xs text-subtle hover:text-fg">
-                <X className="size-3.5" /> Resetează
+                <X className="size-3.5" /> Reset
               </button>
             )}
           </div>
@@ -125,41 +125,41 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
         {advOpen && (
           <Card className="mt-2 grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs text-muted">
-              Buget minim / artist (EUR)
-              <Input type="number" inputMode="numeric" min={0} step={100} placeholder="ex. 1000" value={minBudget} onChange={(e) => setMinBudget(e.target.value)} className="mt-1" />
+              Minimum budget per artist (EUR)
+              <Input type="number" inputMode="numeric" min={0} step={100} placeholder="e.g. 1000" value={minBudget} onChange={(e) => setMinBudget(e.target.value)} className="mt-1" />
             </label>
             <label className="text-xs text-muted">
-              Din luna
+              From month
               <Select value={fromMonth} onChange={(e) => setFromMonth(e.target.value)} className="mt-1">
-                <option value="">Oricând</option>
+                <option value="">Any time</option>
                 {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
               </Select>
             </label>
             <label className="text-xs text-muted">
-              Până în luna
+              Until month
               <Select value={toMonth} onChange={(e) => setToMonth(e.target.value)} className="mt-1">
-                <option value="">Oricând</option>
+                <option value="">Any time</option>
                 {months.filter((m) => !fromMonth || m >= fromMonth).map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
               </Select>
             </label>
             <label className="text-xs text-muted">
-              Sortează după
+              Sort by
               <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="mt-1">
-                <option value="date">Dată (cele mai apropiate)</option>
-                <option value="budget">Buget / artist (descrescător)</option>
-                <option value="match">Potrivire gen muzical</option>
+                <option value="date">Date (soonest first)</option>
+                <option value="budget">Budget per artist (highest first)</option>
+                <option value="match">Genre match</option>
               </Select>
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-sm text-fg sm:col-span-2 lg:col-span-4">
               <input type="checkbox" checked={futureDeadline} onChange={(e) => setFutureDeadline(e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
-              Doar cu termen de aplicare viitor
+              Only with an upcoming application deadline
             </label>
           </Card>
         )}
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="Niciun eveniment pentru filtrele alese" text="Încearcă alt județ, alt gen sau relaxează filtrele avansate." />
+        <EmptyState title="No events match these filters" text="Try another county or genre, or loosen the advanced filters." />
       ) : view === 'map' ? (
         <EventMap
           height={520}
@@ -168,9 +168,9 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
             lat: r.event.lat,
             lng: r.event.lng,
             title: r.event.title,
-            lines: [`${EVENT_TYPE_LABEL[r.event.event_type]} · ${formatDate(r.event.date)}`, `${r.event.city} · onorariu estimat ${formatEurRange(r.range.min_eur, r.range.max_eur)}`],
+            lines: [`${EVENT_TYPE_LABEL[r.event.event_type]} · ${formatDate(r.event.date)}`, `${r.event.city} · estimated fee ${formatEurRange(r.range.min_eur, r.range.max_eur)}`],
             href: `/events/${r.event.id}`,
-            hrefLabel: 'Vezi evenimentul',
+            hrefLabel: 'View event',
             color: EVENT_TYPE_COLOR[r.event.event_type],
           }))}
         />
@@ -202,9 +202,9 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
               </div>
               <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
                 <div>
-                  <div className="text-[11px] text-subtle">Onorariu estimat pentru tine</div>
+                  <div className="text-[11px] text-subtle">Your estimated fee</div>
                   <div className="font-semibold">{formatEurRange(r.range.min_eur, r.range.max_eur)}<EstimateTag /></div>
-                  <div className="text-[11px] text-subtle">Buget/artist: {formatEur(r.event.budget_total_eur / r.event.artists_needed)}</div>
+                  <div className="text-[11px] text-subtle">Budget per artist: {formatEur(r.event.budget_total_eur / r.event.artists_needed)}</div>
                 </div>
                 <ApplyEventButton eventId={r.event.id} title={r.event.title} applied={r.applied} suggestedFee={r.range.min_eur} />
               </div>

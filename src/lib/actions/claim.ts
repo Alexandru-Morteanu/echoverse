@@ -7,7 +7,7 @@ import { claimArtistForUser } from './claim-internal';
 
 export async function claimArtistProfile(input: { artistId: string }): Promise<Result> {
   const profileId = await getSessionProfileId();
-  if (!profileId) return { ok: false, error: 'Trebuie să fii autentificat' };
+  if (!profileId) return { ok: false, error: 'You need to be signed in' };
   const r = await claimArtistForUser(profileId, input.artistId);
   if (r.ok) revalidatePath('/', 'layout');
   return r;

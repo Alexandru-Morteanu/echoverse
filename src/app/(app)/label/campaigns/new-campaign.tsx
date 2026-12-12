@@ -38,22 +38,22 @@ export function NewCampaignButton() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Plus className="size-4" /> Campanie nouă</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Campanie nouă" className="sm:max-w-xl">
+      <Button onClick={() => setOpen(true)}><Plus className="size-4" /> New campaign</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="New campaign" className="sm:max-w-xl">
         <form action={submit} className="space-y-4">
-          <Field label="Titlu"><Input name="title" required placeholder="Ex.: Lansări de toamnă 2027" /></Field>
-          <Field label="Descriere"><Textarea name="description" rows={3} /></Field>
-          <Field label="Genuri"><GenrePicker value={genres} onChange={setGenres} /></Field>
+          <Field label="Title"><Input name="title" required placeholder="e.g. Autumn releases 2027" /></Field>
+          <Field label="Description"><Textarea name="description" rows={3} /></Field>
+          <Field label="Genres"><GenrePicker value={genres} onChange={setGenres} /></Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Buget minim (€)"><Input name="min" type="number" min={0} step={100} /></Field>
-            <Field label="Buget maxim (€)"><Input name="max" type="number" min={0} step={100} /></Field>
-            <Field label="Termen"><Input name="deadline" type="date" /></Field>
+            <Field label="Minimum budget (€)"><Input name="min" type="number" min={0} step={100} /></Field>
+            <Field label="Maximum budget (€)"><Input name="max" type="number" min={0} step={100} /></Field>
+            <Field label="Deadline"><Input name="deadline" type="date" /></Field>
           </div>
-          <Field label="Cerințe"><Textarea name="requirements" rows={2} /></Field>
+          <Field label="Requirements"><Textarea name="requirements" rows={2} /></Field>
           {error && <p className="text-sm text-bad">{error}</p>}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Renunță</Button>
-            <Button type="submit" disabled={pending}>{pending && <Loader2 className="size-4 animate-spin" />} Creează</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={pending}>{pending && <Loader2 className="size-4 animate-spin" />} Create</Button>
           </div>
         </form>
       </Dialog>

@@ -173,46 +173,46 @@ export function VinylStory() {
                 <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
               </h1>
               <p className="hero-in mt-6 font-hero text-2xl leading-tight font-extrabold uppercase sm:text-4xl" style={{ animationDelay: '300ms' }}>
-                Talentul. Scena. <span className="text-muted">Contractul.</span>
+                The talent. The stage. <span className="text-muted">The deal.</span>
               </p>
               <p className="hero-in mt-5 max-w-xl text-base text-muted sm:text-lg" style={{ animationDelay: '400ms' }}>
-                Industria muzicală din România, conectată: artiști, case de discuri și organizatori, de la zilele orașului și nunți la cluburi și festivaluri.
+                Romania’s music industry, connected: artists, labels and organizers, from town festivals and weddings to clubs and festivals.
               </p>
               <div className="hero-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: '500ms' }}>
                 <ButtonLink href="/register" size="lg" className="rounded-full px-6">
-                  Creează cont <ArrowRight className="size-4" />
+                  Create account <ArrowRight className="size-4" />
                 </ButtonLink>
-                <ButtonLink href="#demo" variant="outline" size="lg" className="rounded-full px-6">Vezi demo-ul</ButtonLink>
+                <ButtonLink href="#demo" variant="outline" size="lg" className="rounded-full px-6">See the demo</ButtonLink>
               </div>
               <p className="hero-in mt-12 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-subtle uppercase" style={{ animationDelay: '700ms' }}>
-                <ArrowDown className="size-3.5 animate-bounce" /> Derulează povestea
+                <ArrowDown className="size-3.5 animate-bounce" /> Scroll the story
               </p>
             </div>
           </div>
 
           {/* 1 · left */}
           <div data-chapter="1" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · Artistul</p>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · The artist</p>
             <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
-              Fiecare artist <span className="text-accent">are o poveste.</span>
+              Every artist <span className="text-accent">has a story.</span>
             </h2>
-            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Ascultători, lansări, apariții pe scenă. SoundBridge le adună într-un Growth Score și un raport AI.</p>
+            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Listeners, releases, live shows. SoundBridge turns them into one Growth Score.</p>
           </div>
 
           {/* 2 · right */}
           <div data-chapter="2" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:left-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2 lg:text-right" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · Scena</p>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · The stage</p>
             <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
-              Fiecare scenă <span className="text-accent">caută un sunet.</span>
+              Every stage <span className="text-accent">needs a sound.</span>
             </h2>
-            <p className="mt-5 max-w-md text-base text-muted sm:text-lg lg:ml-auto">Primării, festivaluri, cluburi, nunți și evenimente corporate primesc top 5 artiști potriviți, cu onorarii estimate.</p>
+            <p className="mt-5 max-w-md text-base text-muted sm:text-lg lg:ml-auto">Town halls, festivals, clubs, weddings and corporate events get their top 5 matching artists, with estimated fees.</p>
           </div>
 
           {/* 3 · center */}
           <div data-chapter="3" className="absolute inset-x-4 bottom-[10svh] z-20 text-center sm:inset-x-6" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">03 · Contractul</p>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">03 · The deal</p>
             <h2 className="font-hero text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.92] font-black uppercase drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
-              Noi le <span className="text-accent">punem pe același disc.</span>
+              We put them <span className="text-accent">on the same record.</span>
             </h2>
           </div>
         </div>

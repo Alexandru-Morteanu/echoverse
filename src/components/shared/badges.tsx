@@ -5,16 +5,16 @@ import { cn } from '@/lib/utils';
 
 export function DemoBadge({ className }: { className?: string }) {
   return (
-    <Badge tone="neutral" className={className} title="Entitate fictivă, creată pentru demonstrație">
-      <FlaskConical className="size-3" /> Date demonstrative
+    <Badge tone="neutral" className={className} title="Fictional entity, created for the demo">
+      <FlaskConical className="size-3" /> Demo data
     </Badge>
   );
 }
 
 export function RadarBadge({ className }: { className?: string }) {
   return (
-    <Badge tone="info" className={className} title="Profil construit automat din surse publice">
-      <Globe className="size-3" /> Profil nerevendicat · date publice
+    <Badge tone="info" className={className} title="Profile built automatically from public sources">
+      <Globe className="size-3" /> Unclaimed profile · public data
     </Badge>
   );
 }
@@ -22,7 +22,7 @@ export function RadarBadge({ className }: { className?: string }) {
 export function ClaimedBadge({ className }: { className?: string }) {
   return (
     <Badge tone="good" className={className}>
-      <BadgeCheck className="size-3" /> Profil verificat
+      <BadgeCheck className="size-3" /> Verified profile
     </Badge>
   );
 }
@@ -37,13 +37,13 @@ export function SourceBadge({ artist, className }: { artist: Pick<Artist, 'sourc
 }
 
 export function EstimateTag({ className }: { className?: string }) {
-  return <span className={cn('ml-1 rounded bg-warn/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-warn', className)}>estimare</span>;
+  return <span className={cn('ml-1 rounded bg-warn/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-warn', className)}>estimate</span>;
 }
 
 export function AiMarker({ className, cached }: { className?: string; cached?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[11px] font-medium text-accent-soft', className)} title={cached ? 'Din cache' : undefined}>
-      <Sparkles className="size-3" /> Generat cu AI
+    <span className={cn('inline-flex items-center gap-1 text-[11px] font-medium text-accent-soft', className)} title={cached ? 'From cache' : undefined}>
+      <Sparkles className="size-3" /> AI-generated
     </span>
   );
 }

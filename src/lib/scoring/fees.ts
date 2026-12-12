@@ -16,10 +16,10 @@ export const EVENT_MULTIPLIER: Record<EventType, number> = {
   club: 0.5,
 };
 export const TIER_LABEL: Record<Tier, string> = {
-  1: 'Nivel 1 · emergent',
-  2: 'Nivel 2 · în ascensiune',
-  3: 'Nivel 3 · cunoscut',
-  4: 'Nivel 4 · headliner',
+  1: 'Level 1 · emerging',
+  2: 'Level 2 · rising',
+  3: 'Level 3 · established',
+  4: 'Level 4 · headliner',
 };
 
 export const round100 = (n: number) => Math.round(n / 100) * 100;

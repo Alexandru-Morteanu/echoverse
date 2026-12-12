@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/ui';
 import { DiscoverList, type DiscoverRow } from './discover-list';
 
-export const metadata = { title: 'Descoperă artiști' };
+export const metadata = { title: 'Discover artists' };
 
 export default async function DiscoverPage() {
   const [res, db] = await Promise.all([getArtistMatchesForLabel(), getDb()]);
@@ -19,7 +19,7 @@ export default async function DiscoverPage() {
   });
   return (
     <>
-      <PageHeader eyebrow="Talent" title="Descoperă artiști" subtitle="Artiști potriviți pentru casa ta de discuri, cu scor și motive clare." />
+      <PageHeader eyebrow="Talent" title="Discover artists" subtitle="Artists that fit your label, with a score and clear reasons." />
       <DiscoverList rows={rows} />
     </>
   );

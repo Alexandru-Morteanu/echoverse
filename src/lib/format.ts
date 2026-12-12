@@ -1,14 +1,14 @@
-const numberFmt = new Intl.NumberFormat('ro-RO');
-const compactFmt = new Intl.NumberFormat('ro-RO', { notation: 'compact', maximumFractionDigits: 1 });
+const numberFmt = new Intl.NumberFormat('en-GB');
+const compactFmt = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
 
-/** 12500 → "12.500 €" */
+/** 12500 → "€12,500" */
 export function formatEur(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  return `${numberFmt.format(Math.round(value))} €`;
+  return `€${numberFmt.format(Math.round(value))}`;
 }
 
 export function formatEurRange(min: number, max: number): string {
-  return `${numberFmt.format(min)}–${numberFmt.format(max)} €`;
+  return `€${numberFmt.format(min)}–${numberFmt.format(max)}`;
 }
 
 export function formatNumber(value: number | null | undefined): string {
@@ -22,17 +22,17 @@ export function formatCompact(value: number): string {
 
 export function formatPct(value: number, digits = 1): string {
   const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(digits).replace('.', ',')}%`;
+  return `${sign}${value.toFixed(digits)}%`;
 }
 
 /** All dates are shown in Romanian time, whatever the server's timezone (Vercel runs in UTC). */
 const TZ = 'Europe/Bucharest';
 
-/** "2027-08-14" → "14 august 2027" */
+/** "2027-08-14" → "14 August 2027" */
 export function formatDate(iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
   if (!iso) return '—';
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  return d.toLocaleDateString('ro-RO', { timeZone: TZ, ...(opts ?? { day: 'numeric', month: 'long', year: 'numeric' }) });
+  return d.toLocaleDateString('en-GB', { timeZone: TZ, ...(opts ?? { day: 'numeric', month: 'long', year: 'numeric' }) });
 }
 
 export function formatDateShort(iso: string): string {
@@ -45,7 +45,7 @@ export function formatMonth(iso: string): string {
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleString('ro-RO', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function initials(name: string): string {

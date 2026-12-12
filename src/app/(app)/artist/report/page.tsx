@@ -7,31 +7,31 @@ import { ScoreGauge, TrajectoryBadge } from '@/components/shared/score-gauge';
 import { AiMarker } from '@/components/shared/badges';
 import { Card, CardBody, CardHeader, EmptyState, Progress, Skeleton } from '@/components/ui';
 
-export const metadata = { title: 'Raport AI' };
+export const metadata = { title: 'AI report' };
 
 const COMPONENTS = [
-  ['listeners', 'Ascultători', '35%', 'Creșterea ascultătorilor lunari față de luna trecută'],
-  ['social', 'Social media', '20%', 'Creșterea urmăritorilor pe Instagram, TikTok, YouTube'],
-  ['engagement', 'Engagement', '15%', 'Rata de interacțiune (10% sau mai mult = maxim)'],
-  ['consistency', 'Consecvență', '20%', 'Câte luni din ultimele 6 au fost pe plus'],
-  ['releases', 'Lansări', '10%', 'Piese lansate în ultimele 12 luni (6 = maxim)'],
+  ['listeners', 'Listeners', '35%', 'Monthly listener growth vs last month'],
+  ['social', 'Social media', '20%', 'Follower growth on Instagram, TikTok, YouTube'],
+  ['engagement', 'Engagement', '15%', 'Interaction rate (10% or more = max)'],
+  ['consistency', 'Consistency', '20%', 'How many of the last 6 months grew'],
+  ['releases', 'Releases', '10%', 'Songs released in the last 12 months (6 = max)'],
 ] as const;
 
 async function Report({ artistId }: { artistId: string }) {
   const r = await generateArtistReport(artistId);
-  if (!r.ok || !r.data) return <EmptyState title={r.ok ? 'Raport indisponibil' : r.error} text="Raportul AI are nevoie de cel puțin 3 luni de statistici." />;
+  if (!r.ok || !r.data) return <EmptyState title={r.ok ? 'Report unavailable' : r.error} text="The report needs at least 3 months of stats." />;
   const { growth, report, ai } = r.data;
   const sections = [
-    { title: 'Puncte forte', items: report.strengths, icon: CheckCircle2, tone: 'text-good' },
-    { title: 'De îmbunătățit', items: report.weaknesses, icon: TrendingDown, tone: 'text-warn' },
-    { title: 'Oportunități', items: report.opportunities, icon: Rocket, tone: 'text-info' },
-    { title: 'Recomandări', items: report.recommendations, icon: Lightbulb, tone: 'text-accent-soft' },
+    { title: 'Strengths', items: report.strengths, icon: CheckCircle2, tone: 'text-good' },
+    { title: 'To improve', items: report.weaknesses, icon: TrendingDown, tone: 'text-warn' },
+    { title: 'Opportunities', items: report.opportunities, icon: Rocket, tone: 'text-info' },
+    { title: 'Recommendations', items: report.recommendations, icon: Lightbulb, tone: 'text-accent-soft' },
   ].filter((s) => s.items.length > 0);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card>
-        <CardHeader title="Scor" subtitle="Cum e calculat Growth Score" />
+        <CardHeader title="Score" subtitle="How the Growth Score is calculated" />
         <CardBody>
           <div className="flex flex-col items-center">
             <ScoreGauge score={growth.score} />
@@ -41,7 +41,7 @@ async function Report({ artistId }: { artistId: string }) {
             {COMPONENTS.map(([k, label, weight, hint]) => (
               <div key={k}>
                 <div className="mb-1 flex items-baseline justify-between text-sm">
-                  <span className="font-medium">{label} <span className="text-xs text-subtle">· pondere {weight}</span></span>
+                  <span className="font-medium">{label} <span className="text-xs text-subtle">· weight {weight}</span></span>
                   <span className="font-semibold tabular-nums">{growth.components[k]}</span>
                 </div>
                 <Progress value={growth.components[k]} />
@@ -56,8 +56,8 @@ async function Report({ artistId }: { artistId: string }) {
         <Card className="border-accent/30 bg-gradient-to-br from-accent/10 to-card">
           <CardBody>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-semibold">Rezumat</h3>
-              {ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Raport automat (AI indisponibil)</span>}
+              <h3 className="font-semibold">Summary</h3>
+              {ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Automatic report (AI unavailable)</span>}
             </div>
             <p className="leading-relaxed text-fg/90">{report.summary}</p>
           </CardBody>
@@ -79,14 +79,14 @@ async function Report({ artistId }: { artistId: string }) {
         {report.data_gaps.length > 0 && (
           <Card className="border-warn/25">
             <CardBody>
-              <h3 className="mb-2 flex items-center gap-2 font-semibold"><AlertTriangle className="size-4 text-warn" /> Date lipsă</h3>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><AlertTriangle className="size-4 text-warn" /> Missing data</h3>
               <ul className="list-inside list-disc space-y-1 text-sm text-muted">
                 {report.data_gaps.map((g) => <li key={g}>{g}</li>)}
               </ul>
             </CardBody>
           </Card>
         )}
-        <p className="text-xs text-subtle">Raportul folosește doar cifrele din profilul tău. Statisticile artiștilor demo sunt fictive.</p>
+        <p className="text-xs text-subtle">The report only uses the numbers in your profile. Stats for demo artists are fictional.</p>
       </div>
     </div>
   );
@@ -94,10 +94,10 @@ async function Report({ artistId }: { artistId: string }) {
 
 export default async function ReportPage() {
   const me = await getMyArtist();
-  if (!me) return <EmptyState title="Nu ai un profil de artist" />;
+  if (!me) return <EmptyState title="You don't have an artist profile" />;
   return (
     <>
-      <PageHeader eyebrow="Agentul tău AI" title="Raport de carieră" subtitle="Analiza evoluției tale și ce poți face mai departe" />
+      <PageHeader eyebrow="Your AI agent" title="Career report" subtitle="How you are doing and what to do next" />
       <Suspense
         fallback={
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

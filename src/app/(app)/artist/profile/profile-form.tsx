@@ -33,11 +33,11 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
     <Card className="max-w-2xl">
       <CardBody>
         <form action={submit} className="space-y-4">
-          <Field label="Nume de scenă"><Input name="stage_name" defaultValue={artist.stage_name} required /></Field>
-          <Field label="Despre tine"><Textarea name="bio" rows={4} defaultValue={artist.bio} /></Field>
+          <Field label="Stage name"><Input name="stage_name" defaultValue={artist.stage_name} required /></Field>
+          <Field label="About you"><Textarea name="bio" rows={4} defaultValue={artist.bio} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Genuri" hint="Separate prin virgulă, ex.: pop, folk, indie"><Input name="genres" defaultValue={artist.genres} /></Field>
-            <Field label="Oraș">
+            <Field label="Genres" hint="Comma-separated, e.g. pop, folk, indie"><Input name="genres" defaultValue={artist.genres} /></Field>
+            <Field label="City">
               <Select name="city" defaultValue={artist.city}>
                 <option value="">—</option>
                 {places.map((p) => <option key={p.city} value={p.city}>{p.city} ({p.county})</option>)}
@@ -46,9 +46,9 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
           </div>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={pending}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Salvează
+              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Save
             </Button>
-            {saved && <span className="text-sm text-good">Profil actualizat</span>}
+            {saved && <span className="text-sm text-good">Profile updated</span>}
             {error && <span className="text-sm text-bad">{error}</span>}
           </div>
         </form>

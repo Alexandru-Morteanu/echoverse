@@ -10,11 +10,11 @@ import { getDb, updateRows } from '@/lib/db';
 export async function claimArtistForUser(profileId: string, artistId: string): Promise<Result> {
   const db = await getDb();
   const profile = db.profiles.find((p) => p.id === profileId);
-  if (!profile || profile.role !== 'artist') return { ok: false, error: 'Doar conturile de artist pot revendica un profil' };
-  if (db.artists.some((a) => a.profile_id === profileId)) return { ok: false, error: 'Ai deja un profil de artist.' };
+  if (!profile || profile.role !== 'artist') return { ok: false, error: 'Only artist accounts can claim a profile' };
+  if (db.artists.some((a) => a.profile_id === profileId)) return { ok: false, error: 'You already have an artist profile.' };
   const target = db.artists.find((a) => a.id === artistId);
-  if (!target) return { ok: false, error: 'Profilul nu există' };
-  if (target.claim_status !== 'unclaimed' || target.source !== 'radar') return { ok: false, error: 'Profilul a fost deja revendicat' };
+  if (!target) return { ok: false, error: "This profile doesn't exist" };
+  if (target.claim_status !== 'unclaimed' || target.source !== 'radar') return { ok: false, error: 'This profile has already been claimed' };
   await updateRows('artists', { id: artistId }, { profile_id: profileId, claim_status: 'claimed' });
   await updateRows('profiles', { id: profileId }, { display_name: target.stage_name });
   return { ok: true };

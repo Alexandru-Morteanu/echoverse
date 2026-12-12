@@ -25,19 +25,19 @@ export interface AppRow {
 export function ApplicationsList({ rows }: { rows: AppRow[] }) {
   const [filter, setFilter] = useState<'all' | ApplicationStatus>('all');
   const shown = rows.filter((r) => filter === 'all' || r.status === filter);
-  if (rows.length === 0) return <EmptyState icon={<ClipboardList className="size-8" />} title="Nicio aplicație încă" text="Aplicațiile artiștilor apar aici." />;
+  if (rows.length === 0) return <EmptyState icon={<ClipboardList className="size-8" />} title="No applications yet" text="Applications from artists show up here." />;
   return (
     <div>
       <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
         {(['all', 'pending', 'shortlisted', 'negotiation', 'accepted', 'rejected'] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)} className={`rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap ${filter === f ? 'border-accent bg-accent/15 text-fg' : 'border-line text-muted'}`}>
-            {{ all: 'Toate', pending: 'În așteptare', shortlisted: 'Lista scurtă', negotiation: 'Negociere', accepted: 'Acceptate', rejected: 'Respinse' }[f]}
+            {{ all: 'All', pending: 'Pending', shortlisted: 'Shortlisted', negotiation: 'Negotiation', accepted: 'Accepted', rejected: 'Rejected' }[f]}
             <span className="ml-1 text-subtle">{f === 'all' ? rows.length : rows.filter((r) => r.status === f).length}</span>
           </button>
         ))}
       </div>
       <div className="space-y-3">
-        {shown.length === 0 && <p className="rounded-2xl border border-dashed border-line px-6 py-8 text-center text-sm text-muted">Nicio aplicație cu acest status.</p>}
+        {shown.length === 0 && <p className="rounded-2xl border border-dashed border-line px-6 py-8 text-center text-sm text-muted">No applications with this status.</p>}
         {shown.map((r) => <Row key={r.id} row={r} />)}
       </div>
     </div>
@@ -63,14 +63,14 @@ function Row({ row }: { row: AppRow }) {
               <SourceBadge artist={row.artist} />
               <StatusChip status={row.status} />
             </div>
-            <div className="text-xs break-words text-muted">{row.target} · {formatDateTime(row.created_at)}{row.proposed_fee_eur ? ` · propune ${formatEur(row.proposed_fee_eur)}` : ''}</div>
+            <div className="text-xs break-words text-muted">{row.target} · {formatDateTime(row.created_at)}{row.proposed_fee_eur ? ` · proposes ${formatEur(row.proposed_fee_eur)}` : ''}</div>
             {row.message && <p className="mt-2 rounded-xl bg-surface p-3 text-sm break-words whitespace-pre-line text-fg/85">{row.message}</p>}
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
           <Button size="sm" variant="secondary" disabled={pending || row.status === 'shortlisted'} onClick={() => set('shortlisted')}><Star className="size-3.5" /> Shortlist</Button>
-          <Button size="sm" variant="success" disabled={pending || row.status === 'accepted'} onClick={() => set('accepted')}><Check className="size-3.5" /> Acceptă</Button>
-          <Button size="sm" variant="danger" disabled={pending || row.status === 'rejected'} onClick={() => set('rejected')}><X className="size-3.5" /> Respinge</Button>
+          <Button size="sm" variant="success" disabled={pending || row.status === 'accepted'} onClick={() => set('accepted')}><Check className="size-3.5" /> Accept</Button>
+          <Button size="sm" variant="danger" disabled={pending || row.status === 'rejected'} onClick={() => set('rejected')}><X className="size-3.5" /> Reject</Button>
         </div>
       </div>
     </Card>

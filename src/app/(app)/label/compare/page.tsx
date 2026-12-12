@@ -13,21 +13,21 @@ import { ScorePill, SourceBadge } from '@/components/shared/badges';
 import { Badge, ButtonLink, Card, CardBody, CardHeader, EmptyState } from '@/components/ui';
 import { CompareChart, type CompareRow, type CompareSeries } from './compare-chart';
 
-export const metadata = { title: 'Compară artiști' };
+export const metadata = { title: 'Compare artists' };
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string | string[] }> }) {
   const { ids: raw } = await searchParams;
   const ids = [...new Set((Array.isArray(raw) ? raw.join(',') : raw ?? '').split(',').map((s) => s.trim()).filter(Boolean))].slice(0, 3);
-  const back = <ButtonLink href="/label/discover" variant="ghost"><ArrowLeft className="size-4" /> Înapoi la descoperire</ButtonLink>;
+  const back = <ButtonLink href="/label/discover" variant="ghost"><ArrowLeft className="size-4" /> Back to discover</ButtonLink>;
 
   const [db, label] = await Promise.all([getDb(), getMyLabel()]);
-  if (!label) return <EmptyState title="Doar casele de discuri au acces" />;
+  if (!label) return <EmptyState title="Labels only" />;
   const artists = ids.map((id) => db.artists.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => Boolean(a));
   if (artists.length < 2) {
     return (
       <>
-        <PageHeader eyebrow="Talent" title="Compară artiști" />
-        <EmptyState title="Alege 2–3 artiști pentru comparație" text="Bifează artiștii din lista de descoperire și apasă „Compară”." action={back} />
+        <PageHeader eyebrow="Talent" title="Compare artists" />
+        <EmptyState title="Pick 2–3 artists to compare" text="Tick artists in the discover list and press “Compare”." action={back} />
       </>
     );
   }
@@ -46,14 +46,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const months = [...new Set(withStats.flatMap((i) => i.stats.map((s) => s.recorded_at.slice(0, 7))))].sort();
   const series: CompareSeries[] = withStats.map((i) => ({ key: i.artist.id, name: i.artist.stage_name }));
   const data: CompareRow[] = months.map((m) => {
-    const row: CompareRow = { month: new Date(`${m}-15T12:00:00`).toLocaleDateString('ro-RO', { month: 'short', year: '2-digit' }) };
+    const row: CompareRow = { month: new Date(`${m}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) };
     for (const i of withStats) row[i.artist.id] = i.stats.find((s) => s.recorded_at.startsWith(m))?.monthly_listeners ?? null;
     return row;
   });
 
   return (
     <>
-      <PageHeader eyebrow="Talent" title="Compară artiști" subtitle="Nivel, Growth Score, audiență și potrivire cu casa ta, unul lângă altul." action={back} />
+      <PageHeader eyebrow="Talent" title="Compare artists" subtitle="Level, Growth Score, audience and fit with your label, side by side." action={back} />
       <div className={`grid gap-3 ${items.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {items.map((i) => (
           <Card key={i.artist.id} className="flex flex-col p-4">
@@ -66,30 +66,30 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             </div>
             <div className="mt-3 flex flex-wrap gap-1">{i.artist.genres.map((g) => <Badge key={g}>{g}</Badge>)}</div>
             <dl className="mt-4 space-y-2.5 border-t border-line pt-3 text-sm">
-              <Row label="Nivel">{TIER_LABEL[i.tier]}</Row>
-              <Row label="Potrivire cu casa ta">
-                {i.match ? <ScorePill score={i.match.score} /> : <span className="text-muted">sub 40</span>}
+              <Row label="Level">{TIER_LABEL[i.tier]}</Row>
+              <Row label="Fit with your label">
+                {i.match ? <ScorePill score={i.match.score} /> : <span className="text-muted">below 40</span>}
               </Row>
               {i.hasStats ? (
                 <>
                   <Row label="Growth Score">
                     {i.growth ? <span className="flex items-center gap-2"><span className="font-semibold">{i.growth.score}</span><span className="text-xs text-muted">{TRAJECTORY_LABEL[i.growth.trajectory]}</span></span> : <span className="text-muted">Date insuficiente</span>}
                   </Row>
-                  <Row label="Ascultători lunari">{formatNumber(i.last?.monthly_listeners)}</Row>
-                  <Row label="Engagement">{i.last ? `${i.last.engagement_rate.toFixed(1).replace('.', ',')}%` : '—'}</Row>
-                  {i.growth && <Row label="Creștere ultima lună"><span className={i.growth.listeners_growth_pct >= 0 ? 'text-good' : 'text-bad'}>{formatPct(i.growth.listeners_growth_pct)}</span></Row>}
+                  <Row label="Monthly listeners">{formatNumber(i.last?.monthly_listeners)}</Row>
+                  <Row label="Engagement">{i.last ? `${i.last.engagement_rate.toFixed(1)}%` : '—'}</Row>
+                  {i.growth && <Row label="Growth last month"><span className={i.growth.listeners_growth_pct >= 0 ? 'text-good' : 'text-bad'}>{formatPct(i.growth.listeners_growth_pct)}</span></Row>}
                 </>
               ) : (
-                <p className="rounded-xl border border-line bg-surface p-3 text-center text-xs text-muted">Statistici indisponibile</p>
+                <p className="rounded-xl border border-line bg-surface p-3 text-center text-xs text-muted">No stats</p>
               )}
             </dl>
           </Card>
         ))}
       </div>
       <Card className="mt-4">
-        <CardHeader title="Ascultători lunari" subtitle="Evoluție comparată (doar artiștii cu statistici)" />
+        <CardHeader title="Monthly listeners" subtitle="Side-by-side trend (only artists with stats)" />
         <CardBody>
-          {series.length === 0 ? <p className="text-sm text-muted">Statistici indisponibile pentru artiștii selectați.</p> : <CompareChart data={data} series={series} />}
+          {series.length === 0 ? <p className="text-sm text-muted">No stats for the selected artists.</p> : <CompareChart data={data} series={series} />}
         </CardBody>
       </Card>
     </>

@@ -25,8 +25,8 @@ export interface CalendarItem {
 }
 
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
-const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du'];
-const WEEKDAYS_LONG = ['luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'];
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const WEEKDAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MAX_CHIPS = 3;
 
@@ -76,7 +76,7 @@ function Chip({ item }: { item: CalendarItem }) {
 }
 
 export function MonthCalendar({
-  items, month, basePath, today = todayIso(), emptyText = 'Nimic programat în această lună.',
+  items, month, basePath, today = todayIso(), emptyText = 'Nothing scheduled this month.',
 }: {
   items: CalendarItem[];
   /** YYYY-MM */
@@ -106,19 +106,19 @@ export function MonthCalendar({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <ButtonLink href={`${basePath}?m=${prev}`} variant="secondary" size="sm" aria-label="Luna anterioară" scroll={false}>
+          <ButtonLink href={`${basePath}?m=${prev}`} variant="secondary" size="sm" aria-label="Previous month" scroll={false}>
             <ChevronLeft className="size-4" />
           </ButtonLink>
           <h2 className="min-w-40 text-center font-display text-lg font-semibold">{monthLabel(month)}</h2>
-          <ButtonLink href={`${basePath}?m=${next}`} variant="secondary" size="sm" aria-label="Luna următoare" scroll={false}>
+          <ButtonLink href={`${basePath}?m=${next}`} variant="secondary" size="sm" aria-label="Next month" scroll={false}>
             <ChevronRight className="size-4" />
           </ButtonLink>
         </div>
         <div className="flex items-center gap-2">
           {month !== today.slice(0, 7) && (
-            <ButtonLink href={`${basePath}?m=${today.slice(0, 7)}`} variant="ghost" size="sm" scroll={false}>Azi</ButtonLink>
+            <ButtonLink href={`${basePath}?m=${today.slice(0, 7)}`} variant="ghost" size="sm" scroll={false}>Today</ButtonLink>
           )}
-          <span className="text-xs text-muted">{inMonth.length} {inMonth.length === 1 ? 'eveniment' : 'evenimente'}</span>
+          <span className="text-xs text-muted">{inMonth.length} {inMonth.length === 1 ? 'event' : 'events'}</span>
         </div>
       </div>
 
@@ -171,7 +171,7 @@ export function MonthCalendar({
                     <div className="space-y-1">
                       {dayItems.slice(0, MAX_CHIPS).map((i) => <Chip key={i.id} item={i} />)}
                       {dayItems.length > MAX_CHIPS && (
-                        <div className="px-1 text-[11px] text-subtle">+{dayItems.length - MAX_CHIPS} în plus</div>
+                        <div className="px-1 text-[11px] text-subtle">+{dayItems.length - MAX_CHIPS} more</div>
                       )}
                     </div>
                   </>
@@ -190,7 +190,7 @@ export function MonthCalendar({
         </div>
       ) : (
         <div className="space-y-2">
-          <h3 className="hidden text-sm font-semibold text-muted md:block">Agenda lunii</h3>
+          <h3 className="hidden text-sm font-semibold text-muted md:block">This month</h3>
           {inMonth.map((i) => {
             const d = dayOf(i.date);
             const dayNum = Number(d.slice(8, 10));

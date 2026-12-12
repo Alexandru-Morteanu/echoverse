@@ -39,30 +39,30 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
       <div className="mb-4 grid gap-2 sm:grid-cols-4">
         <div className="relative sm:col-span-1">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Caută artist…" className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search artist…" className="pl-9" />
         </div>
-        <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Gen"><option value="">Toate genurile</option>{genres.map((g) => <option key={g} value={g}>{g}</option>)}</Select>
-        <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="Județ"><option value="">Toate județele</option>{counties.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
-        <Select value={source} onChange={(e) => setSource(e.target.value as ArtistSource | '')} aria-label="Sursă">
-          <option value="">Toate sursele</option>
-          <option value="radar">Radar (date publice)</option>
+        <Select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Genre"><option value="">All genres</option>{genres.map((g) => <option key={g} value={g}>{g}</option>)}</Select>
+        <Select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County"><option value="">All counties</option>{counties.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
+        <Select value={source} onChange={(e) => setSource(e.target.value as ArtistSource | '')} aria-label="Source">
+          <option value="">All sources</option>
+          <option value="radar">Radar (public data)</option>
           <option value="demo">Demo</option>
-          <option value="self">Înregistrați</option>
+          <option value="self">Registered</option>
         </Select>
       </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm">
-        <span className="text-muted">{picked.length === 0 ? 'Bifează 2–3 artiști pentru a-i compara.' : `${picked.length}/3 artiști selectați`}</span>
+        <span className="text-muted">{picked.length === 0 ? 'Tick 2–3 artists to compare them.' : `${picked.length}/3 artists selected`}</span>
         <div className="flex gap-2">
-          {picked.length > 0 && <Button variant="ghost" size="sm" onClick={() => setPicked([])}>Golește</Button>}
+          {picked.length > 0 && <Button variant="ghost" size="sm" onClick={() => setPicked([])}>Clear</Button>}
           {picked.length >= 2 ? (
-            <ButtonLink href={`/label/compare?ids=${picked.map(encodeURIComponent).join(',')}`} size="sm"><GitCompare className="size-3.5" /> Compară</ButtonLink>
+            <ButtonLink href={`/label/compare?ids=${picked.map(encodeURIComponent).join(',')}`} size="sm"><GitCompare className="size-3.5" /> Compare</ButtonLink>
           ) : (
-            <Button size="sm" disabled><GitCompare className="size-3.5" /> Compară</Button>
+            <Button size="sm" disabled><GitCompare className="size-3.5" /> Compare</Button>
           )}
         </div>
       </div>
       {shown.length === 0 ? (
-        <EmptyState title="Niciun artist pentru filtrele alese" />
+        <EmptyState title="No artists match these filters" />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {shown.map((r) => (
@@ -81,7 +81,7 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
                         disabled={!picked.includes(r.artist.id) && picked.length >= 3}
                         onChange={() => togglePick(r.artist.id)}
                       />
-                      Compară
+                      Compare
                     </label>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -95,9 +95,9 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
                 {r.match.reasons.map((x) => <li key={x} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-soft" />{x}</li>)}
               </ul>
               <div className="mt-4 flex gap-2 border-t border-line pt-3">
-                <Link href={`/artists/${r.artist.slug}`} className="flex-1 rounded-xl border border-line py-2 text-center text-sm hover:bg-card-hover">Profil</Link>
+                <Link href={`/artists/${r.artist.slug}`} className="flex-1 rounded-xl border border-line py-2 text-center text-sm hover:bg-card-hover">Profile</Link>
                 {r.existingThread ? (
-                  <Link href={`/inbox/${r.existingThread}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-card-hover py-2 text-sm"><MessageSquare className="size-3.5" /> Conversația</Link>
+                  <Link href={`/inbox/${r.existingThread}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-card-hover py-2 text-sm"><MessageSquare className="size-3.5" /> Conversation</Link>
                 ) : (
                   <MessageButton artist={r.artist} />
                 )}
@@ -120,21 +120,21 @@ function MessageButton({ artist }: { artist: DiscoverRow['artist'] }) {
     start(async () => {
       const r = await startThread({ artistId: artist.id, subject: String(fd.get('subject')), body: String(fd.get('body')) });
       if (r.ok && r.data) router.push(`/inbox/${r.data.threadId}`);
-      else setError(r.ok ? 'Eroare' : r.error);
+      else setError(r.ok ? 'Error' : r.error);
     });
   };
   return (
     <>
-      <Button className="flex-1" size="md" onClick={() => setOpen(true)}><Send className="size-3.5" /> Trimite mesaj</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`Mesaj către ${artist.stage_name}`}>
+      <Button className="flex-1" size="md" onClick={() => setOpen(true)}><Send className="size-3.5" /> Send message</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Message to ${artist.stage_name}`}>
         <form action={submit} className="space-y-4">
-          {!artist.profile_id && <p className="rounded-xl border border-info/25 bg-info/5 p-3 text-xs text-info">Artistul nu și-a revendicat încă profilul. Mesajul îi va fi livrat după revendicare.</p>}
-          <Field label="Subiect"><Input name="subject" required defaultValue="Colaborare cu casa noastră de discuri" /></Field>
-          <Field label="Mesaj"><Textarea name="body" rows={6} required placeholder="Salut! Am ascultat piesele tale și…" /></Field>
+          {!artist.profile_id && <p className="rounded-xl border border-info/25 bg-info/5 p-3 text-xs text-info">This artist hasn’t claimed their profile yet. They will get the message once they do.</p>}
+          <Field label="Subject"><Input name="subject" required defaultValue="Working with our label" /></Field>
+          <Field label="Message"><Textarea name="body" rows={6} required placeholder="Hi! We listened to your songs and…" /></Field>
           {error && <p className="text-sm text-bad">{error}</p>}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Renunță</Button>
-            <Button type="submit" disabled={pending}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Trimite</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={pending}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send</Button>
           </div>
         </form>
       </Dialog>
