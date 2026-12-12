@@ -15,7 +15,7 @@ export function PublicLoading() {
         </div>
       </header>
       <main className="glow flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12" aria-busy="true" aria-label="Se încarcă">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12" aria-busy="true" aria-label="Loading">
           <div className="flex items-center gap-4">
             <Skeleton className="size-16 shrink-0 rounded-2xl" />
             <div className="min-w-0 flex-1">
