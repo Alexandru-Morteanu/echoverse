@@ -26,7 +26,7 @@ export function ListenersChart({ data }: { data: ChartPoint[] }) {
           <Tooltip
             contentStyle={{ background: 'var(--color-card)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }}
             labelStyle={{ color: 'var(--color-fg)' }}
-            formatter={(v, name) => [formatNumber(Number(v)), name === 'listeners' ? 'Ascultători lunari' : 'Urmăritori social']}
+            formatter={(v, name) => [formatNumber(Number(v)), name === 'listeners' ? 'Monthly listeners' : 'Social followers']}
           />
           <Area type="monotone" dataKey="social" stroke="var(--color-info)" strokeWidth={1.5} fill="url(#soc)" />
           <Area type="monotone" dataKey="listeners" stroke="var(--color-accent-soft)" strokeWidth={2.5} fill="url(#lis)" />

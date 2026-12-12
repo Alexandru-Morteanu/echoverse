@@ -23,7 +23,7 @@ export function StatCard({ label, value, delta, icon, hint }: { label: string; v
       <div className="mt-2 text-xl font-bold tracking-tight break-words sm:text-2xl">{value}</div>
       {delta !== undefined && delta !== null && (
         <div className={`mt-1 text-xs font-medium ${delta >= 0 ? 'text-good' : 'text-bad'}`}>
-          {delta >= 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1).replace('.', ',')}% față de luna trecută
+          {delta >= 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}% vs last month
         </div>
       )}
       {hint && <div className="mt-1 text-xs text-subtle">{hint}</div>}

@@ -4,9 +4,9 @@ import { feeRange, round100 } from './fees';
 /* ---- Constants (PLAN.md §8.5) ---- */
 export const UNDER_MARKET_FACTOR = 0.85;
 export const VERDICT_LABEL: Record<OfferVerdict, string> = {
-  sub_piata: 'Sub piață',
-  corect: 'Ofertă corectă',
-  peste_piata: 'Peste piață',
+  sub_piata: 'Below market',
+  corect: 'Fair offer',
+  peste_piata: 'Above market',
 };
 
 function median(xs: number[]): number | null {

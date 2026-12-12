@@ -12,9 +12,9 @@ import { AiMarker, EstimateTag } from '@/components/shared/badges';
 import { cn } from '@/lib/utils';
 
 const VERDICT = {
-  sub_piata: { label: 'Sub piață', tone: 'bad' as const },
-  corect: { label: 'Ofertă corectă', tone: 'good' as const },
-  peste_piata: { label: 'Peste piață', tone: 'info' as const },
+  sub_piata: { label: 'Below market', tone: 'bad' as const },
+  corect: { label: 'Fair offer', tone: 'good' as const },
+  peste_piata: { label: 'Above market', tone: 'info' as const },
 };
 
 function RangeBar({ analysis }: { analysis: OfferAnalysis }) {
@@ -33,7 +33,7 @@ function RangeBar({ analysis }: { analysis: OfferAnalysis }) {
         </div>
         <div className={cn('absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card', offerColor)} style={{ left: pos(analysis.offer_fee_eur) }} />
         {analysis.suggested_counter_eur && (
-          <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-card bg-accent-soft" style={{ left: pos(analysis.suggested_counter_eur) }} title="Contraofertă sugerată" />
+          <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-card bg-accent-soft" style={{ left: pos(analysis.suggested_counter_eur) }} title="Suggested counter-offer" />
         )}
         <div className="absolute top-4 -translate-x-1/2 text-[10px] text-muted" style={{ left: pos(min_eur) }}>{formatEur(min_eur)}</div>
         <div className="absolute top-4 -translate-x-1/2 text-[10px] text-muted" style={{ left: pos(max_eur) }}>{formatEur(max_eur)}</div>
@@ -63,7 +63,7 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
       if (r.ok && r.data) {
         setDraft(r.data.body);
         setDraftAi(r.data.ai);
-      } else setError(r.ok ? 'Eroare' : r.error);
+      } else setError(r.ok ? 'Error' : r.error);
     });
   };
 
@@ -85,16 +85,16 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
       <CardBody className="space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-accent-soft"><Scale className="size-3.5" /> Analiza ofertei</div>
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-accent-soft"><Scale className="size-3.5" /> Offer analysis</div>
             <div className="mt-1 text-3xl font-bold">{formatEur(analysis.offer_fee_eur)}</div>
-            <div className="text-xs text-muted">pentru {eventType.toLowerCase()}</div>
+            <div className="text-xs text-muted">for {eventType.toLowerCase()}</div>
           </div>
           <Badge tone={v.tone} className="text-xs">{v.label}</Badge>
         </div>
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
-            <span className="text-muted">Interval estimat pentru nivelul tău</span>
+            <span className="text-muted">Estimated range for your level</span>
             <span className="font-medium">{formatEurRange(analysis.range.min_eur, analysis.range.max_eur)}<EstimateTag /></span>
           </div>
           <RangeBar analysis={analysis} />
@@ -103,35 +103,35 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
         <div className="grid grid-cols-2 gap-2 text-center">
           <div className="rounded-xl border border-line bg-surface p-3">
             <div className="text-lg font-bold">{analysis.comparables.count}</div>
-            <div className="text-[11px] text-muted">evenimente similare pe platformă</div>
+            <div className="text-[11px] text-muted">similar events on the platform</div>
           </div>
           <div className="rounded-xl border border-line bg-surface p-3">
             <div className="text-lg font-bold">{formatEur(analysis.comparables.median_per_artist_eur)}</div>
-            <div className="text-[11px] text-muted">buget median / artist</div>
+            <div className="text-[11px] text-muted">median budget per artist</div>
           </div>
         </div>
 
         <div className="rounded-xl bg-accent/5 p-3 text-sm leading-relaxed text-fg/90">
           {analysis.explanation}
-          <div className="mt-1.5">{analysis.ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Calcul automat din datele platformei</span>}</div>
+          <div className="mt-1.5">{analysis.ai ? <AiMarker /> : <span className="text-[11px] text-subtle">Calculated from platform data</span>}</div>
         </div>
 
         <div>
-          <div className="mb-2 text-xs font-medium text-muted">Răspunde cu agentul AI</div>
+          <div className="mb-2 text-xs font-medium text-muted">Reply with the AI agent</div>
           <div className="grid grid-cols-[1fr_1.3fr_1fr] gap-2">
-            <Button variant={intent === 'accept' ? 'success' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('accept')} disabled={drafting}><Check className="hidden size-3.5 sm:block" />Acceptă</Button>
-            <Button variant={intent === 'counter' ? 'primary' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('counter')} disabled={drafting}><Handshake className="hidden size-3.5 sm:block" />Contraofertă</Button>
-            <Button variant={intent === 'decline' ? 'danger' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('decline')} disabled={drafting}><X className="hidden size-3.5 sm:block" />Refuză</Button>
+            <Button variant={intent === 'accept' ? 'success' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('accept')} disabled={drafting}><Check className="hidden size-3.5 sm:block" />Accept</Button>
+            <Button variant={intent === 'counter' ? 'primary' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('counter')} disabled={drafting}><Handshake className="hidden size-3.5 sm:block" />Counter</Button>
+            <Button variant={intent === 'decline' ? 'danger' : 'secondary'} size="sm" className="px-2" onClick={() => makeDraft('decline')} disabled={drafting}><X className="hidden size-3.5 sm:block" />Decline</Button>
           </div>
         </div>
 
         {intent === 'counter' && (
           <div className="flex items-end gap-2">
             <label className="flex-1 space-y-1">
-              <span className="text-xs text-muted">Suma contraofertei (€)</span>
+              <span className="text-xs text-muted">Counter-offer amount (€)</span>
               <Input type="number" min={0} step={100} value={counter} onChange={(e) => setCounter(e.target.value)} />
             </label>
-            <Button variant="outline" onClick={() => makeDraft('counter')} disabled={drafting} title="Regenerează"><RefreshCw className="size-4" /></Button>
+            <Button variant="outline" onClick={() => makeDraft('counter')} disabled={drafting} title="Regenerate"><RefreshCw className="size-4" /></Button>
           </div>
         )}
 
@@ -140,25 +140,25 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
             <div className="skeleton h-4 w-3/4 rounded" />
             <div className="skeleton h-4 w-full rounded" />
             <div className="skeleton h-4 w-2/3 rounded" />
-            <p className="flex items-center gap-2 text-xs text-muted"><Loader2 className="size-3 animate-spin" /> Scriu răspunsul în vocea ta…</p>
+            <p className="flex items-center gap-2 text-xs text-muted"><Loader2 className="size-3 animate-spin" /> Writing the reply in your voice…</p>
           </div>
         )}
 
         {!drafting && intent && draft && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">Ciornă (o poți edita)</span>
-              {draftAi ? <AiMarker /> : <span className="text-[11px] text-subtle">Șablon în vocea ta</span>}
+              <span className="text-xs font-medium text-muted">Draft (you can edit it)</span>
+              {draftAi ? <AiMarker /> : <span className="text-[11px] text-subtle">Template in your voice</span>}
             </div>
             <Textarea rows={7} value={draft} onChange={(e) => setDraft(e.target.value)} />
             <Button className="w-full" onClick={send} disabled={sending || !draft.trim()}>
-              {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Trimite
+              {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send
             </Button>
-            <p className="text-center text-[11px] text-subtle">AI-ul nu trimite nimic singur. Mesajul pleacă doar când apeși „Trimite”.</p>
+            <p className="text-center text-[11px] text-subtle">The AI never sends anything by itself. The message only goes out when you press “Send”.</p>
           </div>
         )}
 
-        {sent && <p className="rounded-xl border border-good/30 bg-good/10 p-3 text-sm text-good">Răspuns trimis.</p>}
+        {sent && <p className="rounded-xl border border-good/30 bg-good/10 p-3 text-sm text-good">Reply sent.</p>}
         {error && <p className="text-sm text-bad">{error}</p>}
       </CardBody>
     </Card>

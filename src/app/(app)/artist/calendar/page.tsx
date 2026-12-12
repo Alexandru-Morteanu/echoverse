@@ -10,7 +10,7 @@ export const metadata = { title: 'Calendar' };
 
 export default async function ArtistCalendarPage({ searchParams }: { searchParams: Promise<{ m?: string | string[] }> }) {
   const artist = await getMyArtist();
-  if (!artist) return <EmptyState title="Profil de artist lipsă" />;
+  if (!artist) return <EmptyState title="No artist profile" />;
   const [{ m }, db, apps, threads, appearances] = await Promise.all([
     searchParams, getDb(), listMyApplications(), listMyThreads(), listAppearances(artist.id),
   ]);
@@ -47,8 +47,8 @@ export default async function ArtistCalendarPage({ searchParams }: { searchParam
       title: ev.title,
       eventType: ev.event_type,
       href: `/inbox/${t.id}`,
-      subtitle: `${ev.city} · cu ${t.counterpart_name}`,
-      badge: <Badge tone="warn">Conversație</Badge>,
+      subtitle: `${ev.city} · with ${t.counterpart_name}`,
+      badge: <Badge tone="warn">Conversation</Badge>,
       muted: ev.date.slice(0, 10) < today,
     });
   }
@@ -62,7 +62,7 @@ export default async function ArtistCalendarPage({ searchParams }: { searchParam
       title: ap.event_name,
       eventType: ap.event_type,
       subtitle: ap.city,
-      badge: <Badge tone="neutral">{past ? 'Apariție trecută' : 'Apariție'}</Badge>,
+      badge: <Badge tone="neutral">{past ? 'Past show' : 'Show'}</Badge>,
       muted: past,
     });
   }
@@ -76,21 +76,21 @@ export default async function ArtistCalendarPage({ searchParams }: { searchParam
     <>
       <PageHeader
         title="Calendar"
-        subtitle="Aplicațiile, negocierile și aparițiile tale, lună cu lună"
-        action={<ButtonLink href="/artist/events" variant="secondary" size="sm">Caută evenimente</ButtonLink>}
+        subtitle="Your applications, negotiations and shows, month by month"
+        action={<ButtonLink href="/artist/events" variant="secondary" size="sm">Find events</ButtonLink>}
       />
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Urmează" value={upcoming} icon={<CalendarDays className="size-4" />} />
-        <StatCard label="Acceptate" value={confirmed} icon={<ClipboardList className="size-4" />} />
-        <StatCard label="În conversație" value={items.filter((i) => i.id.startsWith('thread-')).length} icon={<MessagesSquare className="size-4" />} />
-        <StatCard label="Apariții trecute" value={pastCount} icon={<History className="size-4" />} />
+        <StatCard label="Upcoming" value={upcoming} icon={<CalendarDays className="size-4" />} />
+        <StatCard label="Accepted" value={confirmed} icon={<ClipboardList className="size-4" />} />
+        <StatCard label="In conversation" value={items.filter((i) => i.id.startsWith('thread-')).length} icon={<MessagesSquare className="size-4" />} />
+        <StatCard label="Past shows" value={pastCount} icon={<History className="size-4" />} />
       </div>
       {items.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="size-8" />}
-          title="Calendarul e gol"
-          text="Aplică la evenimente și le vei vedea aici, alături de aparițiile tale."
-          action={<ButtonLink href="/artist/events">Vezi evenimentele</ButtonLink>}
+          title="Your calendar is empty"
+          text="Apply to events and they will show up here, next to your shows."
+          action={<ButtonLink href="/artist/events">Browse events</ButtonLink>}
         />
       ) : (
         <MonthCalendar items={items} month={month} basePath="/artist/calendar" today={today} />

@@ -13,9 +13,9 @@ export default async function InboxPage() {
   const isArtist = profile?.role === 'artist';
   return (
     <>
-      <PageHeader title="Inbox" subtitle={isArtist ? 'Oferte și mesaje de la organizatori și case de discuri' : 'Conversațiile tale cu artiștii'} />
+      <PageHeader title="Inbox" subtitle={isArtist ? 'Offers and messages from organizers and labels' : 'Your conversations with artists'} />
       {threads.length === 0 ? (
-        <EmptyState icon={<InboxIcon className="size-8" />} title="Nicio conversație încă" text={isArtist ? 'Când un organizator îți trimite o ofertă, o vezi aici.' : 'Trimite o cerere de ofertă sau un mesaj unui artist.'} />
+        <EmptyState icon={<InboxIcon className="size-8" />} title="No conversations yet" text={isArtist ? 'When an organizer sends you an offer, you will see it here.' : 'Send an offer request or a message to an artist.'} />
       ) : (
         <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
           {threads.map((t) => {

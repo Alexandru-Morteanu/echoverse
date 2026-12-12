@@ -13,11 +13,11 @@ export async function PublicHeader() {
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           {profile ? (
-            <ButtonLink href={ROLE_HOME[profile.role]} size="sm">Panoul meu</ButtonLink>
+            <ButtonLink href={ROLE_HOME[profile.role]} size="sm">My dashboard</ButtonLink>
           ) : (
             <>
-              <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">Autentificare</ButtonLink>
-              <ButtonLink href="/register" size="sm">Creează cont</ButtonLink>
+              <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">Sign in</ButtonLink>
+              <ButtonLink href="/register" size="sm">Create account</ButtonLink>
             </>
           )}
         </div>
@@ -29,7 +29,7 @@ export async function PublicHeader() {
 export function PublicFooter() {
   return (
     <footer className="border-t border-line/60 py-8 text-center text-xs text-subtle">
-      SoundBridge · prototip HACKSTAGE 2026 · Entitățile marcate „Date demonstrative” sunt fictive · Onorariile sunt estimări
+      SoundBridge · HACKSTAGE 2026 prototype · Entities marked “Demo data” are fictional · Fees are estimates
     </footer>
   );
 }

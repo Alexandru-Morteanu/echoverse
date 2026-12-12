@@ -17,9 +17,9 @@ const slugify = (s: string) =>
 
 const SignUpSchema = z.object({
   email: z.string().email('Email invalid'),
-  password: z.string().min(6, 'Parola trebuie să aibă minim 6 caractere'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   role: z.enum(['artist', 'label', 'organizer']),
-  displayName: z.string().trim().min(2, 'Numele este prea scurt'),
+  displayName: z.string().trim().min(2, 'Name is too short'),
   claimArtistId: z.string().optional(),
   orgType: z.enum(['zilele_orasului', 'corporate', 'privat', 'club', 'festival']).optional(),
   city: z.string().optional(),
@@ -31,12 +31,12 @@ async function createIdentity(email: string, password: string): Promise<Result<{
     const { data, error } = await supabaseAdmin().auth.admin.createUser({ email, password, email_confirm: true });
     if (error || !data.user) {
       const exists = error && /already|registered|exists/i.test(error.message);
-      return { ok: false, error: exists ? 'Există deja un cont cu acest email' : 'Contul nu a putut fi creat' };
+      return { ok: false, error: exists ? 'An account with this email already exists' : 'The account could not be created' };
     }
     return { ok: true, data: { id: data.user.id } };
   }
   const mem = memoryDb();
-  if (mem.users.some((u) => u.email === email)) return { ok: false, error: 'Există deja un cont cu acest email' };
+  if (mem.users.some((u) => u.email === email)) return { ok: false, error: 'An account with this email already exists' };
   const id = newId();
   mem.users.push({ email, password_hash: hashPassword(password), profile_id: id });
   return { ok: true, data: { id } };
@@ -61,9 +61,9 @@ export async function signUp(input: {
   const db = await getDb();
 
   if (claimArtistId) {
-    if (role !== 'artist') return { ok: false, error: 'Doar artiștii pot revendica un profil' };
+    if (role !== 'artist') return { ok: false, error: 'Only artists can claim a profile' };
     const target = db.artists.find((a) => a.id === claimArtistId);
-    if (!target || target.claim_status !== 'unclaimed') return { ok: false, error: 'Profilul nu mai poate fi revendicat' };
+    if (!target || target.claim_status !== 'unclaimed') return { ok: false, error: 'This profile can no longer be claimed' };
   }
 
   const identity = await createIdentity(email.toLowerCase(), password);
@@ -102,9 +102,9 @@ export async function signUp(input: {
 
 export async function signIn(input: { email: string; password: string }): Promise<Result<{ redirectTo: string }>> {
   const profileId = await verifyIdentity(input.email.trim().toLowerCase(), input.password);
-  if (!profileId) return { ok: false, error: 'Email sau parolă greșită' };
+  if (!profileId) return { ok: false, error: 'Wrong email or password' };
   const profile = (await getDb()).profiles.find((p) => p.id === profileId);
-  if (!profile) return { ok: false, error: 'Contul nu are profil. Rulează scriptul de seed sau creează un cont nou.' };
+  if (!profile) return { ok: false, error: 'This account has no profile. Run the seed script or create a new account.' };
   await setSession(profile.id);
   return { ok: true, data: { redirectTo: home(profile.role) } };
 }

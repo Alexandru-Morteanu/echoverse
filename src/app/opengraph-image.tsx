@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 // Link preview (WhatsApp, Slack, jury submission form).
-export const alt = 'SoundBridge — industria muzicală din România, conectată';
+export const alt = 'SoundBridge — Romania’s music industry, connected';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -21,8 +21,8 @@ export default function Image() {
           <div style={{ fontSize: 44, fontWeight: 700 }}>SoundBridge</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, maxWidth: 950 }}>Industria muzicală din România, conectată</div>
-          <div style={{ fontSize: 32, color: '#f19aa3' }}>Artiști · Case de discuri · Organizatori · Agent AI</div>
+          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, maxWidth: 950 }}>Romania’s music industry, connected</div>
+          <div style={{ fontSize: 32, color: '#f19aa3' }}>Artists · Labels · Organizers</div>
         </div>
         <div style={{ fontSize: 24, color: '#9090a6' }}>HACKSTAGE 2026</div>
       </div>

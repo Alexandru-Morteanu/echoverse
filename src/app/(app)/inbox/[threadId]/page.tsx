@@ -11,7 +11,7 @@ import { Badge, Card } from '@/components/ui';
 import { NegotiationPanel } from './negotiation-panel';
 import { Composer } from './composer';
 
-export const metadata = { title: 'Conversație' };
+export const metadata = { title: 'Conversation' };
 
 export default async function ThreadPage({ params }: { params: Promise<{ threadId: string }> }) {
   const { threadId } = await params;
@@ -52,12 +52,12 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
                   <span className="flex items-center gap-1"><MapPin className="size-3" />{event.city}</span>
                 </>
               )}
-              {campaign && <span>Campanie: <span className="text-fg">{campaign.title}</span></span>}
+              {campaign && <span>Campaign: <span className="text-fg">{campaign.title}</span></span>}
             </div>
           )}
           {!isArtist && !artist.profile_id && (
             <div className="border-b border-line bg-info/5 px-4 py-2.5 text-xs text-info">
-              Artistul nu și-a revendicat încă profilul. Mesajul îi va fi livrat după revendicare.
+              This artist hasn’t claimed their profile yet. They will get the message once they do.
             </div>
           )}
           <div className="space-y-4 p-4 sm:p-5">
@@ -69,7 +69,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
                     <div className="whitespace-pre-line break-words">{m.body}</div>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
                       <span>{formatDateTime(m.created_at)}</span>
-                      {m.offer_fee_eur != null && <Badge tone="accent">Ofertă: {formatEur(m.offer_fee_eur)}</Badge>}
+                      {m.offer_fee_eur != null && <Badge tone="accent">Offer: {formatEur(m.offer_fee_eur)}</Badge>}
                       {m.ai_assisted && <AiMarker />}
                     </div>
                   </div>
@@ -87,7 +87,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
 
       {showNegotiation && analysis?.ok && analysis.data && (
         <div className="lg:pt-9">
-          <NegotiationPanel threadId={thread.id} analysis={analysis.data} eventType={event ? EVENT_TYPE_LABEL[event.event_type] : 'eveniment'} />
+          <NegotiationPanel threadId={thread.id} analysis={analysis.data} eventType={event ? EVENT_TYPE_LABEL[event.event_type] : 'event'} />
         </div>
       )}
     </div>

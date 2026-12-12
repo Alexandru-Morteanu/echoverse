@@ -61,7 +61,7 @@ export default function LeafletMap({ pins, height = 360 }: { pins: MapPin[]; hei
               {p.href && (
                 <div style={{ marginTop: 4 }}>
                   <a href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener noreferrer' : undefined}>
-                    {p.hrefLabel ?? 'Detalii'} →
+                    {p.hrefLabel ?? 'Details'} →
                   </a>
                 </div>
               )}

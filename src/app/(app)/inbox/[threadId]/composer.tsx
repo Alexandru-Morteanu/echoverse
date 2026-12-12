@@ -27,17 +27,17 @@ export function Composer({ threadId, canOffer }: { threadId: string; canOffer: b
 
   return (
     <div className="space-y-2">
-      <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Scrie un mesaj…" />
+      <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a message…" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         {canOffer ? (
           <div className="flex items-center gap-2">
-            <Input type="number" min={0} step={100} value={fee} onChange={(e) => setFee(e.target.value)} placeholder="Ofertă nouă (€)" className="h-9 w-40 max-w-full" />
+            <Input type="number" min={0} step={100} value={fee} onChange={(e) => setFee(e.target.value)} placeholder="New offer (€)" className="h-9 w-40 max-w-full" />
           </div>
         ) : <span />}
         <div className="flex items-center gap-2">
           {error && <span className="text-sm text-bad">{error}</span>}
           <Button onClick={send} disabled={pending || !body.trim()}>
-            {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Trimite
+            {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send
           </Button>
         </div>
       </div>

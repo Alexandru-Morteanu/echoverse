@@ -17,7 +17,7 @@ Each role appends to its own section. Keep it factual.
 | Radar extraction of public line-ups | `scripts/radar/` (RADAR, not in the repo yet) | OpenAI |
 | AI cache warm-up (pre-computes the demo outputs) | `src/lib/ai/warm.ts`, `POST /api/ai/warm` | OpenAI |
 
-All AI output is labelled „Generat cu AI” in the UI. Every AI feature has a deterministic fallback, labelled differently (e.g. „Raport automat (AI indisponibil)”), so a template is never presented as AI output; the AI never sends a message by itself. Prompts forbid inventing numbers: all figures come from the deterministic scoring in `src/lib/scoring/`.
+All AI output is labelled “AI-generated” in the UI. Every AI feature has a deterministic fallback, labelled differently (e.g. “Automatic report (AI unavailable)”), so a template is never presented as AI output; the AI never sends a message by itself. Prompts forbid inventing numbers: all figures come from the deterministic scoring in `src/lib/scoring/`.
 
 ## 3. AI-generated / AI-assisted code
 Practically all code was AI-assisted, under human architecture (PLAN.md) and review.
@@ -27,7 +27,7 @@ Next.js, React, TypeScript, Tailwind CSS, Recharts, Leaflet, react-leaflet, Open
 Fonts: Inter, Montserrat and Space Grotesk from Google Fonts (via `next/font`).
 
 ## 5. Data policy
-See PLAN.md §2.4. Demo artists, labels (except Global Records), organizers, events, campaigns and offers are **fictional** and marked „Date demonstrative”. Radar profiles contain only public professional info (stage name, genres, public appearances with source URL). No photos of real people; avatars are initials. Fees are estimates.
+See PLAN.md §2.4. Demo artists, labels (except Global Records), organizers, events, campaigns and offers are **fictional** and marked “Demo data”. Radar profiles contain only public professional info (stage name, genres, public appearances with source URL). No photos of real people; avatars are initials. Fees are estimates.
 
 ## 6. Media
 - Home page vinyl animation: frames in `public/media/vinyl/` were extracted from the source video `assets/hero.mp4` with a temporary script. Origin of the source video (filmed by the team / AI-generated / stock, and its licence): _to complete by the team_.

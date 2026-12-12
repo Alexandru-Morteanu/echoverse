@@ -4,10 +4,10 @@ import type { ArtistStat, GrowthResult, Song, Trajectory } from '@/lib/types';
 export const GROWTH_WEIGHTS = { listeners: 0.35, social: 0.2, engagement: 0.15, consistency: 0.2, releases: 0.1 } as const;
 export const MIN_SNAPSHOTS = 3;
 export const TRAJECTORY_LABEL: Record<Trajectory, string> = {
-  emergent: 'Emergent',
-  in_crestere: 'În creștere',
-  consacrat: 'Consacrat',
-  in_scadere: 'În scădere',
+  emergent: 'Emerging',
+  in_crestere: 'Growing',
+  consacrat: 'Established',
+  in_scadere: 'Declining',
 };
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
@@ -51,9 +51,9 @@ export function computeGrowth(stats: ArtistStat[], songs: Song[], now: Date = ne
   else trajectory = 'emergent';
 
   const data_gaps: string[] = [];
-  if (recentSongs === 0) data_gaps.push('Nicio piesă lansată în ultimele 12 luni');
-  if (s.length < 6) data_gaps.push(`Doar ${s.length} luni de statistici (recomandat: 6)`);
-  if (social(last) === 0) data_gaps.push('Lipsesc datele de social media');
+  if (recentSongs === 0) data_gaps.push('No songs released in the last 12 months');
+  if (s.length < 6) data_gaps.push(`Only ${s.length} months of stats (6 recommended)`);
+  if (social(last) === 0) data_gaps.push('No social media data');
 
   return {
     score,

@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui';
 
 export default function AppLoading() {
   return (
-    <div aria-busy="true" aria-label="Se încarcă">
+    <div aria-busy="true" aria-label="Loading">
       <Skeleton className="mb-2 h-4 w-32" />
       <Skeleton className="mb-6 h-9 w-72 max-w-full" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

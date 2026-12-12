@@ -9,19 +9,19 @@ import { AiMarker, DemoBadge, ScorePill } from '@/components/shared/badges';
 import { ApplyButton } from '@/components/shared/apply-button';
 import { Badge, Card, EmptyState } from '@/components/ui';
 
-export const metadata = { title: 'Case de discuri' };
+export const metadata = { title: 'Labels' };
 
 export default async function ArtistLabelsPage() {
   const me = await getMyArtist();
-  if (!me) return <EmptyState title="Nu ai un profil de artist" />;
+  if (!me) return <EmptyState title="You don't have an artist profile" />;
   const [matches, labels, campaigns, apps] = await Promise.all([getLabelMatches(me.id), listLabels(), listCampaigns({ status: 'open' }), listMyApplications()]);
   const applied = new Set(apps.map((a) => a.campaign_id));
 
   return (
     <>
-      <PageHeader eyebrow="Potriviri" title="Case de discuri potrivite pentru tine" subtitle="Scor calculat din genuri, campanii deschise, nivelul tău și oraș." />
+      <PageHeader eyebrow="Matches" title="Labels that fit you" subtitle="Score based on genres, open campaigns, your level and city." />
       {!matches.ok || !matches.data?.length ? (
-        <EmptyState title="Nicio potrivire încă" text="Adaugă genuri în profil pentru potriviri mai bune." />
+        <EmptyState title="No matches yet" text="Add genres to your profile for better matches." />
       ) : (
         <div className="space-y-3">
           {matches.data.map((m) => {
@@ -35,7 +35,7 @@ export default async function ArtistLabelsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Avatar name={label.name} size={28} square />
                       <Link href={`/labels/${label.slug}`} className="font-semibold hover:text-accent-soft">{label.name}</Link>
-                      {label.is_real ? <Badge tone="info">Profil public</Badge> : <DemoBadge />}
+                      {label.is_real ? <Badge tone="info">Public profile</Badge> : <DemoBadge />}
                       <span className="text-xs text-muted">{label.city}</span>
                     </div>
                     <p className="mt-1 text-sm text-muted">{label.description}</p>
@@ -55,7 +55,7 @@ export default async function ArtistLabelsPage() {
                               <div className="text-xs text-muted">
                                 {c.genres.join(', ')}
                                 {c.budget_min_eur !== null && c.budget_max_eur !== null && ` · ${formatEurRange(c.budget_min_eur, c.budget_max_eur)}`}
-                                {c.deadline && ` · termen ${formatDate(c.deadline)}`}
+                                {c.deadline && ` · deadline ${formatDate(c.deadline)}`}
                               </div>
                             </div>
                             <ApplyButton kind="campaign" id={c.id} title={c.title} applied={applied.has(c.id)} />

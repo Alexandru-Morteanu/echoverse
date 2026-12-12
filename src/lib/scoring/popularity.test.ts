@@ -41,8 +41,8 @@ describe('computePopularity (port of radar/popularity.py)', () => {
     expect(p.level).toBeNull();
   });
   it('levels', () => {
-    expect(popularityLevel(10)).toBe('emergent');
-    expect(popularityLevel(64.2)).toBe('național');
-    expect(popularityLevel(80)).toBe('top național');
+    expect(popularityLevel(10)).toBe('emerging');
+    expect(popularityLevel(64.2)).toBe('national');
+    expect(popularityLevel(80)).toBe('top national');
   });
 });

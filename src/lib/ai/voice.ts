@@ -12,25 +12,25 @@ import { VOICE_INSTRUCTIONS } from './prompts';
 
 const TEMPLATES: Record<VoiceTone, { hello: (n: string) => string; accept: string; counter: (f: string) => string; decline: string; bye: string }> = {
   prietenos: {
-    hello: (n) => `Bună${n ? `, ${n}` : ''}! Mulțumesc mult pentru invitație, mă bucur tare că v-ați gândit la mine 😊`,
-    accept: 'Accept cu drag oferta! Trimiteți-mi vă rog detaliile tehnice și programul, ca să ne organizăm.',
-    counter: (f) => `Sincer, sună super, dar pentru un recital ca ăsta aș propune un onorariu de ${f}. Dacă vă convine, eu sunt pregătită — trimiteți-mi și detaliile tehnice!`,
-    decline: 'Din păcate de data asta nu pot, dar sper din suflet să ne auzim pentru un alt eveniment!',
-    bye: 'Pe curând!',
+    hello: (n) => `Hi${n ? ` ${n}` : ''}! Thanks so much for the invite, really glad you thought of me 😊`,
+    accept: 'Happy to accept! Please send me the technical details and the schedule so we can get organised.',
+    counter: (f) => `Honestly, it sounds great, but for a set like this I would suggest a fee of ${f}. If that works for you, I am ready — send me the technical details too!`,
+    decline: "Sadly I can't make it this time, but I really hope we work together on another event!",
+    bye: 'Talk soon!',
   },
   profesionist: {
-    hello: (n) => `Bună ziua${n ? `, ${n}` : ''}. Vă mulțumim pentru invitație.`,
-    accept: 'Confirmăm cu plăcere participarea în condițiile propuse. Vă rugăm să ne transmiteți detaliile tehnice și programul.',
-    counter: (f) => `Pentru acest tip de eveniment, onorariul nostru este de ${f}. Dacă sunteți de acord, putem confirma disponibilitatea și trimite rider-ul tehnic.`,
-    decline: 'Din păcate, nu putem da curs invitației de această dată. Rămânem deschiși pentru colaborări viitoare.',
-    bye: 'Cu stimă,',
+    hello: (n) => `Hello${n ? ` ${n}` : ''}. Thank you for the invitation.`,
+    accept: 'We are pleased to confirm on the proposed terms. Please send us the technical details and the schedule.',
+    counter: (f) => `For this type of event our fee is ${f}. If you agree, we can confirm availability and send the technical rider.`,
+    decline: "Unfortunately we can't accept the invitation this time. We remain open to working together in the future.",
+    bye: 'Kind regards,',
   },
   amuzant: {
-    hello: (n) => `Salutare${n ? `, ${n}` : ''}! Ce surpriză faină 🎶`,
-    accept: 'Zis și făcut — venim! Trimiteți detaliile tehnice și ne vedem pe scenă 🔥',
-    counter: (f) => `Ne-ar plăcea mult, doar că bugetul ar trebui să urce un pic, la ${f}. Dacă bate palma, ne pregătim de spectacol!`,
-    decline: 'Of, de data asta nu se leagă, dar data viitoare sigur dăm un concert de povestit!',
-    bye: 'Ne auzim!',
+    hello: (n) => `Hey${n ? ` ${n}` : ''}! What a lovely surprise 🎶`,
+    accept: 'Say no more — we are in! Send the technical details and see you on stage 🔥',
+    counter: (f) => `We would love to, the budget just needs to go up a little, to ${f}. Deal? Then we start getting ready!`,
+    decline: "Oh, it doesn't work out this time, but next time we will play a show to remember!",
+    bye: 'Catch you later!',
   },
 };
 
@@ -39,8 +39,8 @@ export async function draftReplyInVoice(input: { threadId: string; intent: Reply
   const db = await getDb();
   const thread = db.threads.find((t) => t.id === input.threadId);
   const artist = thread && db.artists.find((a) => a.id === thread.artist_id);
-  if (!profile || !thread || !artist || artist.profile_id !== profile.id) return { ok: false, error: 'Nu ai acces la această conversație' };
-  if (input.intent === 'counter' && (!input.counterFeeEur || input.counterFeeEur <= 0)) return { ok: false, error: 'Introdu suma contraofertei' };
+  if (!profile || !thread || !artist || artist.profile_id !== profile.id) return { ok: false, error: "You don't have access to this conversation" };
+  if (input.intent === 'counter' && (!input.counterFeeEur || input.counterFeeEur <= 0)) return { ok: false, error: 'Enter the counter-offer amount' };
 
   const voice = db.artist_voice.find((v) => v.artist_id === artist.id);
   const tone: VoiceTone = voice?.tone ?? 'profesionist';
@@ -66,7 +66,7 @@ export async function draftReplyInVoice(input: { threadId: string; intent: Reply
   };
   const res = await aiJson({ kind: 'voice_reply', input: payload, instructions: VOICE_INSTRUCTIONS, schema: ReplySchema });
   // Guard: a counter reply must mention the exact counter fee (PLAN.md §12.3).
-  if (res && (input.intent !== 'counter' || res.data.body.includes(formatEur(input.counterFeeEur!).replace(' €', '')))) {
+  if (res && (input.intent !== 'counter' || res.data.body.includes(formatEur(input.counterFeeEur!).replace('€', '')))) {
     return { ok: true, data: { body: res.data.body, ai: true } };
   }
 

@@ -15,7 +15,7 @@ export const WEIGHTS = { streaming: 0.35, live: 0.3, social: 0.15, press: 0.1, l
 export type ComponentKey = keyof typeof WEIGHTS;
 
 export const COMPONENT_LABELS: Record<ComponentKey, string> = {
-  streaming: 'Streaming', live: 'Live', social: 'Social', press: 'Presă', longevity: 'Vechime',
+  streaming: 'Streaming', live: 'Live', social: 'Social', press: 'Press', longevity: 'Longevity',
 };
 
 const ANCHORS = {
@@ -116,7 +116,7 @@ function longevity(inp: PopularityInputs, today: Date): number | null {
 
 export function popularityLevel(score: number | null): string | null {
   if (score === null) return null;
-  return score < 25 ? 'emergent' : score < 50 ? 'regional' : score < 75 ? 'național' : 'top național';
+  return score < 25 ? 'emerging' : score < 50 ? 'regional' : score < 75 ? 'national' : 'top national';
 }
 
 export function computePopularity(inp: PopularityInputs, today = new Date()): Popularity {

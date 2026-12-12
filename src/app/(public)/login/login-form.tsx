@@ -19,21 +19,21 @@ export function LoginForm() {
         const next = new URLSearchParams(window.location.search).get('next');
         router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : r.data.redirectTo);
         router.refresh();
-      } else setError(r.ok ? 'Eroare' : r.error);
+      } else setError(r.ok ? 'Error' : r.error);
     });
   };
 
   return (
     <form action={submit} className="space-y-4">
       <Field label="Email">
-        <Input name="email" type="email" required autoComplete="email" placeholder="nume@exemplu.ro" />
+        <Input name="email" type="email" required autoComplete="email" placeholder="name@example.com" />
       </Field>
-      <Field label="Parolă">
+      <Field label="Password">
         <Input name="password" type="password" required autoComplete="current-password" />
       </Field>
       {error && <p className="text-sm text-bad">{error}</p>}
       <Button type="submit" className="w-full" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" />} Intră în cont
+        {pending && <Loader2 className="size-4 animate-spin" />} Sign in
       </Button>
     </form>
   );

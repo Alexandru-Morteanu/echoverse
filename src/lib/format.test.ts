@@ -8,10 +8,10 @@ describe('dates are shown in Romanian time', () => {
   });
 
   it('a UTC timestamp just before midnight falls on the next day in București', () => {
-    expect(formatDate('2026-12-12T23:30:00Z')).toBe('13 decembrie 2026');
+    expect(formatDate('2026-12-12T23:30:00Z')).toBe('13 December 2026');
   });
 
   it('date-only values keep their calendar day', () => {
-    expect(formatDate('2027-08-14')).toBe('14 august 2027');
+    expect(formatDate('2027-08-14')).toBe('14 August 2027');
   });
 });

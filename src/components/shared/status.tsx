@@ -2,11 +2,11 @@ import type { ApplicationStatus } from '@/lib/types';
 import { Badge } from '@/components/ui';
 
 export const STATUS_LABEL: Record<ApplicationStatus, string> = {
-  pending: 'În așteptare',
-  shortlisted: 'Pe lista scurtă',
-  negotiation: 'În negociere',
-  accepted: 'Acceptată',
-  rejected: 'Respinsă',
+  pending: 'Pending',
+  shortlisted: 'Shortlisted',
+  negotiation: 'Negotiation',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
 };
 const TONE = { pending: 'neutral', shortlisted: 'info', negotiation: 'warn', accepted: 'good', rejected: 'bad' } as const;
 

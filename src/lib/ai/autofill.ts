@@ -11,7 +11,7 @@ import { fetchArtistStats } from './artist-stats';
 import { aiJson } from './client';
 
 /**
- * "Completează cu AI" on /artist/profile. Ported from soundbridge-radar (radar/enrich.py, genre.py, popularity.py):
+ * "Fill in with AI" on /artist/profile. Ported from soundbridge-radar (radar/enrich.py, genre.py, popularity.py):
  * - with SERPER_API_KEY, a web search grounds the answer and the city is kept only if it appears in the results;
  *   without it, the model answers from its own knowledge and the result is marked as unconfirmed;
  * - the primary genre family comes from the genres, the popularity score from real numbers only
@@ -54,11 +54,11 @@ Primești numele de scenă și, dacă există, rezultatele unei căutări web (t
 Răspunzi cu JSON: {"is_music_artist": "yes"|"no"|"unsure", "bio": string, "genres": string[], "city": string|null, "debut_year": number|null, "note": string}.
 Reguli:
 1. is_music_artist: "yes" dacă știi sau rezultatele arată un artist ori o trupă cu numele ăsta; "no" dacă numele e altceva; "unsure" altfel.
-2. bio: 2–3 propoziții la persoana a III-a, ton neutru, despre stil, debut, piese sau colaborări cunoscute. Când ai rezultate de căutare, folosește DOAR faptele din ele. Fără cifre inventate. Șir gol dacă nu știi nimic sigur.
+2. bio: 2–3 propoziții ÎN ENGLEZĂ, la persoana a III-a, ton neutru, despre stil, debut, piese sau colaborări cunoscute. Când ai rezultate de căutare, folosește DOAR faptele din ele. Fără cifre inventate. Șir gol dacă nu știi nimic sigur.
 3. genres: cel mult 3 genuri muzicale, cel principal primul, cu litere mici, în română sau engleză (pop, rock, hip hop, manele, folk, electronic, muzică populară…).
 4. city: orașul de origine sau de bază, doar dacă e cunoscut; altfel null.
 5. debut_year: anul debutului sau al înființării trupei, doar dacă apare în rezultatele căutării; altfel null.
-6. note: o propoziție despre cât de sigur ești și de unde vin informațiile.`;
+6. note: o propoziție ÎN ENGLEZĂ despre cât de sigur ești și de unde vin informațiile.`;
 
 async function serperSearch(query: string, key: string): Promise<Snippet[]> {
   const res = await fetch('https://google.serper.dev/search', {
@@ -107,12 +107,12 @@ function pressDomains(snippets: Snippet[], name: string): number {
 
 export async function autofillArtistProfile(input: { stageName?: string } = {}): Promise<Result<AutofillSuggestion>> {
   const artist = await getMyArtist();
-  if (!artist) return { ok: false, error: 'Nu ai un profil de artist' };
+  if (!artist) return { ok: false, error: "You don't have an artist profile" };
   if (!process.env.OPENAI_API_KEY && process.env.AI_CACHE_MODE !== 'cache_only') {
-    return { ok: false, error: 'AI-ul nu este configurat pe acest server (lipsește OPENAI_API_KEY).' };
+    return { ok: false, error: 'AI is not set up on this server (OPENAI_API_KEY is missing).' };
   }
   const name = (input.stageName ?? artist.stage_name).trim();
-  if (name.length < 2) return { ok: false, error: 'Completează întâi numele de scenă' };
+  if (name.length < 2) return { ok: false, error: 'Fill in your stage name first' };
 
   const [snippets, stats, db] = await Promise.all([webSnippets(name), fetchArtistStats(name), getDb()]);
   const grounded = snippets.length > 0;
@@ -122,9 +122,9 @@ export async function autofillArtistProfile(input: { stageName?: string } = {}):
     instructions: INSTRUCTIONS,
     schema: AutofillSchema,
   });
-  if (!res) return { ok: false, error: 'AI-ul nu a răspuns. Încearcă din nou peste câteva secunde.' };
+  if (!res) return { ok: false, error: 'The AI did not answer. Try again in a few seconds.' };
   const a = res.data;
-  if (a.is_music_artist === 'no') return { ok: false, error: `AI-ul nu a găsit un artist muzical cu numele „${name}”. ${a.note}`.trim() };
+  if (a.is_music_artist === 'no') return { ok: false, error: `The AI found no music artist named “${name}”. ${a.note}`.trim() };
 
   // City: only one of the app's known places; with search, only if it appears in the results (as in radar/enrich.py).
   const text = fold(snippets.map((s) => `${s.title} ${s.snippet}`).join(' '));

@@ -27,7 +27,7 @@ describe('AI fallbacks without OPENAI_API_KEY', () => {
     expect(res).toBeNull();
   });
 
-  it('offerRequestDraft returns a deterministic Romanian draft', async () => {
+  it('offerRequestDraft returns a deterministic English draft', async () => {
     const event = db.events.find((e) => e.id === DEMO_EVENT_ID)!;
     const artist = db.artists.find((a) => a.id === PROTAGONIST_ID)!;
     expect(event).toBeDefined();
@@ -35,10 +35,10 @@ describe('AI fallbacks without OPENAI_API_KEY', () => {
     const b = await offerRequestDraft(event, 'Primăria Test', artist.stage_name, 1200);
     expect(a.ai).toBe(false);
     expect(a).toEqual(b);
-    expect(a.subject).toBe(`Cerere de ofertă: ${event.title}`);
-    expect(a.body).toContain(`Bună ziua, ${artist.stage_name}!`);
-    expect(a.body).toContain('1.200');
-    expect(a.body).toContain('Cu stimă,');
+    expect(a.subject).toBe(`Offer request: ${event.title}`);
+    expect(a.body).toContain(`Hello ${artist.stage_name},`);
+    expect(a.body).toContain('€1,200');
+    expect(a.body).toContain('Kind regards,');
   });
 
   it('offerExplanation explains an under-market offer deterministically', async () => {
@@ -51,8 +51,8 @@ describe('AI fallbacks without OPENAI_API_KEY', () => {
     expect(numbers.verdict).toBe('sub_piata');
     const res = await offerExplanation(numbers, 'zilele_orasului');
     expect(res.ai).toBe(false);
-    expect(res.explanation).toContain('sub intervalul');
-    expect(res.explanation).toContain('1.200');
+    expect(res.explanation).toContain('below the estimated range');
+    expect(res.explanation).toContain('€1,200');
     expect(await offerExplanation(numbers, 'zilele_orasului')).toEqual(res);
   });
 });

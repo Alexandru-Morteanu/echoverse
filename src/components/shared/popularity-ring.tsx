@@ -19,13 +19,13 @@ export function PopularityRing({ popularity, genre, color, size = 132 }: { popul
             style={{ transition: 'stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1)' }}
           />
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`Scor de popularitate ${score ?? 'necunoscut'} din 100`}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`Popularity score ${score ?? 'unknown'} out of 100`}>
           <span className="font-mono text-4xl font-bold tabular-nums leading-none text-fg">{score === null ? '—' : Math.round(score)}</span>
-          <span className="mt-1 text-[10px] uppercase tracking-widest text-muted">popularitate</span>
+          <span className="mt-1 text-[10px] uppercase tracking-widest text-muted">popularity</span>
         </div>
       </div>
       <span className="rounded-full px-3 py-1 text-xs font-semibold capitalize" style={{ color, backgroundColor: `${color}22`, border: `1px solid ${color}55` }}>
-        {genre ?? 'gen necunoscut'}
+        {genre ?? 'unknown genre'}
       </span>
     </div>
   );
@@ -35,7 +35,7 @@ export function PopularityBreakdown({ popularity, color }: { popularity: Popular
   const keys = Object.keys(COMPONENT_LABELS) as ComponentKey[];
   return (
     <div className="min-w-0 flex-1 space-y-2">
-      {popularity.level && <p className="text-sm text-fg">Nivel: <span className="font-semibold">{popularity.level}</span></p>}
+      {popularity.level && <p className="text-sm text-fg">Level: <span className="font-semibold">{popularity.level}</span></p>}
       <ul className="space-y-1.5">
         {keys.map((k) => {
           const v = popularity.components[k];
@@ -52,7 +52,7 @@ export function PopularityBreakdown({ popularity, color }: { popularity: Popular
       </ul>
       {popularity.missing.length > 0 && (
         <p className="text-xs text-subtle">
-          Fără date pentru {popularity.missing.map((k) => COMPONENT_LABELS[k].toLowerCase()).join(', ')}; ponderile s-au reîmpărțit pe restul.
+          No data for {popularity.missing.map((k) => COMPONENT_LABELS[k].toLowerCase()).join(', ')}; their weight went to the rest.
         </p>
       )}
     </div>

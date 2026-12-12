@@ -8,9 +8,9 @@ import { signInDemo } from '@/lib/actions/auth';
 import { cn } from '@/lib/utils';
 
 const OPTIONS: { role: Role; label: string; who: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { role: 'artist', label: 'Intră ca artist', who: 'Mara Ilie', icon: Mic2 },
-  { role: 'label', label: 'Intră ca casă de discuri', who: 'Nord Records', icon: Disc3 },
-  { role: 'organizer', label: 'Intră ca organizator', who: 'Primăria Valea Argintie', icon: Building2 },
+  { role: 'artist', label: 'Sign in as artist', who: 'Mara Ilie', icon: Mic2 },
+  { role: 'label', label: 'Sign in as label', who: 'Nord Records', icon: Disc3 },
+  { role: 'organizer', label: 'Sign in as organizer', who: 'Primăria Valea Argintie', icon: Building2 },
 ];
 
 export function DemoLoginButtons({ layout = 'stack' }: { layout?: 'stack' | 'row' }) {
@@ -28,7 +28,7 @@ export function DemoLoginButtons({ layout = 'stack' }: { layout?: 'stack' | 'row
         router.push(r.data.redirectTo);
         router.refresh();
       } else {
-        setError(r.ok ? 'Eroare' : r.error);
+        setError(r.ok ? 'Error' : r.error);
         setActive(null);
       }
     });

@@ -13,35 +13,35 @@ function fallbackReport(artist: Artist, growth: GrowthResult, stats: ArtistStat[
   const c = growth.components;
   const strengths: string[] = [];
   const weaknesses: string[] = [];
-  if (c.listeners >= 40) strengths.push(`Ascultătorii lunari au crescut cu ${formatPct(growth.listeners_growth_pct)} în ultima lună (${formatNumber(last.monthly_listeners)} acum).`);
-  else weaknesses.push(`Ascultătorii lunari au evoluat cu ${formatPct(growth.listeners_growth_pct)} în ultima lună.`);
-  if (c.consistency >= 60) strengths.push(`Creștere constantă: ${c.consistency}% din lunile analizate au fost pe plus.`);
-  else weaknesses.push(`Evoluție neregulată: doar ${c.consistency}% din luni au fost pe plus.`);
-  if (c.engagement >= 50) strengths.push(`Engagement bun pe social media (${String(last.engagement_rate).replace('.', ',')}%).`);
-  else weaknesses.push(`Engagement modest pe social media (${String(last.engagement_rate).replace('.', ',')}%).`);
-  if (c.releases < 50) weaknesses.push('Puține lansări în ultimele 12 luni.');
-  else strengths.push('Ritm bun de lansări în ultimele 12 luni.');
-  if (c.social < 50) weaknesses.push('Numărul de urmăritori pe Instagram, TikTok și YouTube crește mai încet decât ascultătorii.');
-  else strengths.push('Comunitatea de pe social media crește constant.');
+  if (c.listeners >= 40) strengths.push(`Monthly listeners changed by ${formatPct(growth.listeners_growth_pct)} last month (${formatNumber(last.monthly_listeners)} now).`);
+  else weaknesses.push(`Monthly listeners changed by ${formatPct(growth.listeners_growth_pct)} last month.`);
+  if (c.consistency >= 60) strengths.push(`Steady growth: ${c.consistency}% of the months analysed went up.`);
+  else weaknesses.push(`Uneven trend: only ${c.consistency}% of months went up.`);
+  if (c.engagement >= 50) strengths.push(`Good social media engagement (${last.engagement_rate}%).`);
+  else weaknesses.push(`Modest social media engagement (${last.engagement_rate}%).`);
+  if (c.releases < 50) weaknesses.push('Few releases in the last 12 months.');
+  else strengths.push('A good release pace over the last 12 months.');
+  if (c.social < 50) weaknesses.push('Followers on Instagram, TikTok and YouTube grow slower than listeners.');
+  else strengths.push('Your social media community is growing steadily.');
   if (!weaknesses.length) {
     // Everything is above threshold: still name the weakest area, so the section is never empty.
-    const names: Record<keyof typeof c, string> = { listeners: 'ascultători', social: 'social media', engagement: 'engagement', consistency: 'consecvență', releases: 'lansări' };
+    const names: Record<keyof typeof c, string> = { listeners: 'listeners', social: 'social media', engagement: 'engagement', consistency: 'consistency', releases: 'releases' };
     const weakest = (Object.keys(c) as (keyof typeof c)[]).sort((a, b) => c[a] - c[b])[0]!;
-    weaknesses.push(`Cel mai mic scor parțial este la ${names[weakest]} (${c[weakest]}/100): acolo ai cel mai mult loc de creștere.`);
+    weaknesses.push(`Your lowest partial score is ${names[weakest]} (${c[weakest]}/100): that is where you have the most room to grow.`);
   }
   const top = [...songs].sort((a, b) => b.streams - a.streams)[0];
   return {
-    summary: `${artist.stage_name} are un Growth Score de ${growth.score}/100 și o traiectorie „${TRAJECTORY_LABEL[growth.trajectory]}”. ${top ? `Piesa cu cele mai multe stream-uri este „${top.title}” (${formatNumber(top.streams)}).` : ''}`.trim(),
+    summary: `${artist.stage_name} has a Growth Score of ${growth.score}/100 and a “${TRAJECTORY_LABEL[growth.trajectory]}” trajectory. ${top ? `The most-streamed song is “${top.title}” (${formatNumber(top.streams)}).` : ''}`.trim(),
     strengths,
     weaknesses,
     opportunities: [
-      `Evenimentele de tip zilele orașului și festivalurile caută artiști ${artist.genres.slice(0, 2).join(' și ') || 'noi'} pentru vara 2027.`,
-      'Casele de discuri cu campanii deschise pe genurile tale pot accelera promovarea.',
+      `Town days and festivals are looking for ${artist.genres.slice(0, 2).join(' and ') || 'new'} artists for summer 2027.`,
+      'Labels with open campaigns in your genres can speed up promotion.',
     ],
     recommendations: [
-      c.releases < 70 ? 'Planifică un single nou în următoarele 2 luni pentru a menține ritmul.' : 'Continuă ritmul de lansări și grupează-le în jurul concertelor de vară.',
-      c.engagement < 60 ? 'Publică mai des conținut scurt (TikTok/Reels) din culisele concertelor.' : 'Folosește comunitatea activă pentru a anunța concertele din vară.',
-      'Aplică la evenimentele din județele unde ai deja public.',
+      c.releases < 70 ? 'Plan a new single in the next 2 months to keep the pace.' : 'Keep the release pace and group releases around summer shows.',
+      c.engagement < 60 ? 'Post short behind-the-scenes clips (TikTok/Reels) from shows more often.' : 'Use your active community to announce summer shows.',
+      'Apply to events in counties where you already have an audience.',
     ],
     data_gaps: growth.data_gaps,
   };
@@ -50,11 +50,11 @@ function fallbackReport(artist: Artist, growth: GrowthResult, stats: ArtistStat[
 export async function generateArtistReport(artistId: string): Promise<Result<{ growth: GrowthResult; report: ArtistReport; ai: boolean }>> {
   const db = await getDb();
   const artist = db.artists.find((a) => a.id === artistId);
-  if (!artist) return { ok: false, error: 'Artistul nu există' };
+  if (!artist) return { ok: false, error: "This artist doesn't exist" };
   const stats = db.artist_stats.filter((s) => s.artist_id === artistId).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
   const songs = db.songs.filter((s) => s.artist_id === artistId);
   const growth = computeGrowth(stats, songs);
-  if (!growth) return { ok: false, error: 'Statistici indisponibile pentru acest profil' };
+  if (!growth) return { ok: false, error: 'No stats for this profile' };
 
   const input = {
     artist: { name: artist.stage_name, genres: artist.genres, city: artist.city },

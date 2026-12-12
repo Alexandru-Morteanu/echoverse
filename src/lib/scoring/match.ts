@@ -47,15 +47,15 @@ export function bookingMatch(
     );
 
     const reasons: string[] = [];
-    if (common.length > 0) reasons.push(`Gen potrivit: ${common.join(', ')}`);
+    if (common.length > 0) reasons.push(`Genre match: ${common.join(', ')}`);
     if (experience)
       reasons.push(
-        `A cântat la ${sameType.length} ${sameType.length === 1 ? 'eveniment' : 'evenimente'} de tip «${EVENT_TYPE_LABEL[event.event_type]}»`,
+        `Played ${sameType.length} ${sameType.length === 1 ? 'event' : 'events'} of type “${EVENT_TYPE_LABEL[event.event_type]}”`,
       );
-    if (fee === 1) reasons.push(`Bugetul pe artist (${formatEur(perArtist)}) intră în intervalul estimat`);
-    else reasons.push(`Bugetul pe artist (${formatEur(perArtist)}) e sub intervalul estimat`);
-    if (sameCounty) reasons.push(`Are concerte în județul ${event.county}`);
-    reasons.push(availability ? 'Liber la data evenimentului' : 'Are deja un concert la această dată');
+    if (fee === 1) reasons.push(`Budget per artist (${formatEur(perArtist)}) is within the estimated range`);
+    else reasons.push(`Budget per artist (${formatEur(perArtist)}) is below the estimated range`);
+    if (sameCounty) reasons.push(`Has played in ${event.county} County`);
+    reasons.push(availability ? 'Free on the event date' : 'Already has a show on this date');
 
     return {
       target_id: artist.id,
@@ -84,10 +84,10 @@ function labelScore(artist: Artist, tier: Tier, label: Label, campaigns: Campaig
   );
   const common = intersect(artist.genres, label.genres);
   const reasons: string[] = [];
-  if (common.length) reasons.push(`Genuri comune: ${common.join(', ')}`);
-  if (campaign) reasons.push(`Campanie deschisă potrivită: «${openMatching[0]!.title}»`);
-  if (tierFit === 1) reasons.push('Nivelul artistului corespunde profilului căutat');
-  if (sameCity) reasons.push(`Același oraș: ${artist.city}`);
+  if (common.length) reasons.push(`Shared genres: ${common.join(', ')}`);
+  if (campaign) reasons.push(`Matching open campaign: “${openMatching[0]!.title}”`);
+  if (tierFit === 1) reasons.push("The artist's level fits what you're looking for");
+  if (sameCity) reasons.push(`Same city: ${artist.city}`);
   return {
     score,
     components: { genre: r2(genre), campaign, tierFit, city },

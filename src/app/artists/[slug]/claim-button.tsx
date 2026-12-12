@@ -23,7 +23,7 @@ export function ClaimButton({ artistId }: { artistId: string }) {
           })
         }
       >
-        {pending && <Loader2 className="size-4 animate-spin" />} Revendică profilul
+        {pending && <Loader2 className="size-4 animate-spin" />} Claim profile
       </Button>
       {error && <p className="mt-1 text-sm text-bad">{error}</p>}
     </div>

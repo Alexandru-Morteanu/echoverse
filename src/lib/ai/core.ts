@@ -23,23 +23,23 @@ export async function offerRequestDraft(event: Event, organizerName: string, art
   if (res) return { ...res.data, ai: true };
   return {
     ai: false,
-    subject: `Cerere de ofertă: ${event.title}`,
+    subject: `Offer request: ${event.title}`,
     body: [
-      `Bună ziua, ${artistName}!`,
+      `Hello ${artistName},`,
       '',
-      `Vă scriem din partea ${organizerName}. Organizăm „${event.title}” (${EVENT_TYPE_LABEL[event.event_type].toLowerCase()}), pe ${formatDate(event.date)}, în ${event.city}, județul ${event.county}.${event.audience ? ` Publicul: ${event.audience.toLowerCase()}.` : ''}`,
+      `We are writing on behalf of ${organizerName}. We are organizing “${event.title}” (${EVENT_TYPE_LABEL[event.event_type].toLowerCase()}) on ${formatDate(event.date)} in ${event.city}, ${event.county} County.${event.audience ? ` Audience: ${event.audience.toLowerCase()}.` : ''}`,
       '',
-      `Ne-ar bucura să vă avem pe scenă. Vă putem oferi un onorariu de ${formatEur(offerFeeEur)}.${event.requirements ? ` ${event.requirements}` : ''}`,
+      `We would love to have you on stage and can offer a fee of ${formatEur(offerFeeEur)}.${event.requirements ? ` ${event.requirements}` : ''}`,
       '',
-      'Vă rugăm să ne confirmați disponibilitatea și să ne trimiteți cerințele tehnice.',
+      'Please confirm your availability and send us your technical requirements.',
       '',
-      'Cu stimă,',
+      'Kind regards,',
       organizerName,
     ].join('\n'),
   };
 }
 
-const VERDICT_PHRASE = { sub_piata: 'sub intervalul', corect: 'în intervalul', peste_piata: 'peste intervalul' } as const;
+const VERDICT_PHRASE = { sub_piata: 'below the', corect: 'within the', peste_piata: 'above the' } as const;
 
 export async function offerExplanation(numbers: Omit<OfferAnalysis, 'explanation'>, eventType: EventType) {
   const res = await aiJson({
@@ -49,7 +49,7 @@ export async function offerExplanation(numbers: Omit<OfferAnalysis, 'explanation
     schema: ExplanationSchema,
   });
   if (res) return { explanation: res.data.explanation, ai: true };
-  const fallback = `Oferta de ${formatEur(numbers.offer_fee_eur)} este ${VERDICT_PHRASE[numbers.verdict]} estimat pentru un artist de nivelul tău la ${EVENT_TYPE_LABEL[eventType].toLowerCase()} (${formatEurRange(numbers.range.min_eur, numbers.range.max_eur)}).${numbers.suggested_counter_eur ? ` O contraofertă rezonabilă ar fi ${formatEur(numbers.suggested_counter_eur)}.` : ''}${numbers.comparables.median_per_artist_eur ? ` Pe platformă, ${numbers.comparables.count} evenimente similare au un buget median de ${formatEur(numbers.comparables.median_per_artist_eur)} per artist.` : ''}`;
+  const fallback = `The offer of ${formatEur(numbers.offer_fee_eur)} is ${VERDICT_PHRASE[numbers.verdict]} estimated range for an artist at your level (${EVENT_TYPE_LABEL[eventType].toLowerCase()}: ${formatEurRange(numbers.range.min_eur, numbers.range.max_eur)}).${numbers.suggested_counter_eur ? ` A reasonable counter-offer would be ${formatEur(numbers.suggested_counter_eur)}.` : ''}${numbers.comparables.median_per_artist_eur ? ` On the platform, ${numbers.comparables.count} similar events have a median budget of ${formatEur(numbers.comparables.median_per_artist_eur)} per artist.` : ''}`;
   return { explanation: fallback, ai: false };
 }
 

@@ -10,11 +10,11 @@ import { ListenersChart } from '@/components/shared/listeners-chart';
 import { SourceBadge } from '@/components/shared/badges';
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState, Progress } from '@/components/ui';
 
-export const metadata = { title: 'Panou artist' };
+export const metadata = { title: 'Artist dashboard' };
 
 export default async function ArtistDashboard() {
   const me = await getMyArtist();
-  if (!me) return <EmptyState title="Nu ai încă un profil de artist" />;
+  if (!me) return <EmptyState title="You don't have an artist profile yet" />;
   const bundle = (await getArtistBySlug(me.slug))!;
   const { stats, songs, appearances } = bundle;
   const growth = computeGrowth(stats, songs);
@@ -28,26 +28,26 @@ export default async function ArtistDashboard() {
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex flex-wrap items-center gap-2">Panou artist <SourceBadge artist={me} /></span>}
-        title={`Salut, ${me.stage_name.split(' ')[0]} 👋`}
-        subtitle={`${TIER_LABEL[tier]} · ${me.genres.join(', ') || 'adaugă genuri în profil'}`}
-        action={<ButtonLink href="/artist/report" variant="primary">Vezi raportul AI <ArrowRight className="size-4" /></ButtonLink>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2">Artist dashboard <SourceBadge artist={me} /></span>}
+        title={`Hi, ${me.stage_name.split(' ')[0]} 👋`}
+        subtitle={`${TIER_LABEL[tier]} · ${me.genres.join(', ') || 'add genres to your profile'}`}
+        action={<ButtonLink href="/artist/report" variant="primary">See the AI report <ArrowRight className="size-4" /></ButtonLink>}
       />
 
       {last ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Ascultători lunari" value={formatNumber(last.monthly_listeners)} delta={pct(last.monthly_listeners, prev?.monthly_listeners)} icon={<Headphones className="size-4" />} />
-          <StatCard label="Urmăritori social" value={formatNumber(social(last))} delta={pct(social(last), social(prev))} icon={<Users className="size-4" />} />
-          <StatCard label="Engagement" value={`${String(last.engagement_rate).replace('.', ',')}%`} icon={<Heart className="size-4" />} hint="Media interacțiunilor pe postare" />
-          <StatCard label="Stream-uri totale" value={formatNumber(last.total_streams)} icon={<Music2 className="size-4" />} />
+          <StatCard label="Monthly listeners" value={formatNumber(last.monthly_listeners)} delta={pct(last.monthly_listeners, prev?.monthly_listeners)} icon={<Headphones className="size-4" />} />
+          <StatCard label="Social followers" value={formatNumber(social(last))} delta={pct(social(last), social(prev))} icon={<Users className="size-4" />} />
+          <StatCard label="Engagement" value={`${last.engagement_rate}%`} icon={<Heart className="size-4" />} hint="Average interactions per post" />
+          <StatCard label="Total streams" value={formatNumber(last.total_streams)} icon={<Music2 className="size-4" />} />
         </div>
       ) : (
-        <EmptyState title="Statistici indisponibile pentru acest profil" text="Când conectezi conturile de streaming, aici apar ascultătorii, urmăritorii și Growth Score." />
+        <EmptyState title="No stats for this profile" text="Once you connect your streaming accounts, listeners, followers and Growth Score show up here." />
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
-          <CardHeader title="Growth Score" subtitle="Calculat din ultimele 6 luni" />
+          <CardHeader title="Growth Score" subtitle="Based on the last 6 months" />
           <CardBody className="flex flex-col items-center">
             {growth ? (
               <>
@@ -56,11 +56,11 @@ export default async function ArtistDashboard() {
                 <div className="mt-5 w-full space-y-2.5">
                   {(
                     [
-                      ['Ascultători', growth.components.listeners],
+                      ['Listeners', growth.components.listeners],
                       ['Social', growth.components.social],
                       ['Engagement', growth.components.engagement],
-                      ['Consecvență', growth.components.consistency],
-                      ['Lansări', growth.components.releases],
+                      ['Consistency', growth.components.consistency],
+                      ['Releases', growth.components.releases],
                     ] as const
                   ).map(([l, v]) => (
                     <div key={l}>
@@ -71,18 +71,18 @@ export default async function ArtistDashboard() {
                 </div>
               </>
             ) : (
-              <p className="py-10 text-center text-sm text-muted">Statistici indisponibile pentru acest profil</p>
+              <p className="py-10 text-center text-sm text-muted">No stats for this profile</p>
             )}
           </CardBody>
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Evoluție" subtitle="Ascultători lunari și urmăritori pe social media" />
+          <CardHeader title="Trend" subtitle="Monthly listeners and social media followers" />
           <CardBody>
             {stats.length ? (
               <ListenersChart data={stats.map((s) => ({ month: formatMonth(s.recorded_at), listeners: s.monthly_listeners, social: social(s)! }))} />
             ) : (
-              <p className="py-10 text-center text-sm text-muted">Nicio dată încă.</p>
+              <p className="py-10 text-center text-sm text-muted">No data yet.</p>
             )}
           </CardBody>
         </Card>
@@ -90,9 +90,9 @@ export default async function ArtistDashboard() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Top piese" />
+          <CardHeader title="Top songs" />
           <CardBody className="space-y-1">
-            {songs.length === 0 && <p className="text-sm text-muted">Nicio piesă adăugată.</p>}
+            {songs.length === 0 && <p className="text-sm text-muted">No songs added.</p>}
             {[...songs].sort((a, b) => b.streams - a.streams).slice(0, 5).map((s, i) => (
               <div key={s.id} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-card-hover">
                 <span className="w-5 text-center text-sm text-subtle">{i + 1}</span>
@@ -108,9 +108,9 @@ export default async function ArtistDashboard() {
         </Card>
 
         <Card>
-          <CardHeader title="Inbox" action={<Link href="/inbox" className="text-sm text-accent-soft hover:underline">Toate</Link>} />
+          <CardHeader title="Inbox" action={<Link href="/inbox" className="text-sm text-accent-soft hover:underline">All</Link>} />
           <CardBody className="space-y-2">
-            {threads.length === 0 && <p className="text-sm text-muted">Niciun mesaj încă.</p>}
+            {threads.length === 0 && <p className="text-sm text-muted">No messages yet.</p>}
             {threads.map((t) => (
               <Link key={t.id} href={`/inbox/${t.id}`} className="flex items-start gap-3 rounded-xl border border-line p-3 transition hover:border-accent/40 hover:bg-card-hover">
                 <MessageSquare className="mt-0.5 size-4 shrink-0 text-accent-soft" />
@@ -124,8 +124,8 @@ export default async function ArtistDashboard() {
               </Link>
             ))}
             <div className="grid grid-cols-2 gap-2 pt-2">
-              <ButtonLink href="/artist/events" variant="secondary" size="sm">Evenimente deschise</ButtonLink>
-              <ButtonLink href="/artist/labels" variant="secondary" size="sm"><Disc3 className="size-3.5" /> Case de discuri</ButtonLink>
+              <ButtonLink href="/artist/events" variant="secondary" size="sm">Open events</ButtonLink>
+              <ButtonLink href="/artist/labels" variant="secondary" size="sm"><Disc3 className="size-3.5" /> Labels</ButtonLink>
             </div>
           </CardBody>
         </Card>

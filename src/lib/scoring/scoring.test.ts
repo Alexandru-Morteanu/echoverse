@@ -64,7 +64,7 @@ describe('analyzeOfferNumbers', () => {
     expect(analyzeOfferNumbers({ ...base, offerFeeEur: 5000 }).verdict).toBe('corect');
     expect(analyzeOfferNumbers({ ...base, offerFeeEur: 5001 }).verdict).toBe('peste_piata');
   });
-  it('demo storyline: 1.200 € → sub_piata, counter 3.300 €', () => {
+  it('demo storyline: €1,200 → sub_piata, counter €3,300', () => {
     const r = analyzeOfferNumbers({ ...base, offerFeeEur: 1200 });
     expect(r.verdict).toBe('sub_piata');
     expect(r.suggested_counter_eur).toBe(3300);

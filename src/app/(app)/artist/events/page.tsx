@@ -5,11 +5,11 @@ import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/ui';
 import { EventsExplorer } from './events-explorer';
 
-export const metadata = { title: 'Evenimente' };
+export const metadata = { title: 'Events' };
 
 export default async function ArtistEventsPage() {
   const me = await getMyArtist();
-  if (!me) return <EmptyState title="Nu ai un profil de artist" />;
+  if (!me) return <EmptyState title="You don't have an artist profile" />;
   const bundle = (await getArtistBySlug(me.slug))!;
   const tier = artistTier({ stats: bundle.stats, appearances: bundle.appearances });
   const [events, apps, db] = await Promise.all([listEvents({ status: 'open' }), listMyApplications(), getDb()]);
@@ -25,7 +25,7 @@ export default async function ArtistEventsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Descoperă" title="Evenimente deschise" subtitle="Onorariul afișat este intervalul estimat pentru nivelul tău, în funcție de tipul evenimentului." />
+      <PageHeader eyebrow="Discover" title="Open events" subtitle="The fee shown is the estimated range for your level, by event type." />
       <EventsExplorer rows={rows} />
     </>
   );

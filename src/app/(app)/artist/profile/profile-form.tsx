@@ -44,14 +44,14 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
     startFill(async () => {
       const r = await autofillArtistProfile({ stageName });
       if (!r.ok || !r.data) {
-        setError(r.ok ? 'AI-ul nu a întors nimic' : r.error);
+        setError(r.ok ? 'The AI returned nothing' : r.error);
         return;
       }
       const s = r.data;
       const filled: string[] = [];
-      if (s.bio) { setBio(s.bio); filled.push('descrierea'); }
-      if (s.genres.length) { setGenres(s.genres.join(', ')); filled.push('genurile'); }
-      if (s.city) { setCity(s.city); filled.push('orașul'); }
+      if (s.bio) { setBio(s.bio); filled.push('the bio'); }
+      if (s.genres.length) { setGenres(s.genres.join(', ')); filled.push('the genres'); }
+      if (s.city) { setCity(s.city); filled.push('the city'); }
       setSuggestion({ ...s, filled });
     });
   };
@@ -62,18 +62,18 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
           <div className="min-w-0">
             <p className="text-sm font-medium text-fg">Auto-fill profile</p>
-            <p className="text-xs text-muted">Vezi ce știe AI-ul despre tine. Nimic nu se salvează până nu apeși Salvează.</p>
+            <p className="text-xs text-muted">See what the AI knows about you. Nothing is saved until you press Save.</p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={autofill} disabled={filling || pending}>
-            {filling ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Completează cu AI
+            {filling ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Fill in with AI
           </Button>
         </div>
 
         {suggestion && (
           <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${suggestion.grounded && suggestion.sure ? 'border-good/30 bg-good/5' : 'border-warn/30 bg-warn/5'}`}>
             <p className="font-medium text-fg">
-              {suggestion.grounded ? 'Propunere AI din surse web' : 'Propunere AI, neconfirmată de surse'}
-              {!suggestion.sure && ' · AI-ul nu e sigur că te-a identificat corect'}
+              {suggestion.grounded ? 'AI suggestion from web sources' : 'AI suggestion, not confirmed by sources'}
+              {!suggestion.sure && ' · The AI is not sure it identified you correctly'}
             </p>
             <div className="my-4 flex flex-col items-center gap-5 sm:flex-row sm:items-center">
               <PopularityRing popularity={suggestion.popularity} genre={suggestion.genre.primary} color={suggestion.genre.color} />
@@ -82,8 +82,8 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
             {suggestion.note && <p className="mt-1 text-muted">{suggestion.note}</p>}
             <p className="mt-1 text-xs text-subtle">
               {suggestion.filled.length
-                ? `Am completat ${suggestion.filled.join(', ')}. Verifică înainte să salvezi.`
-                : 'Nu am schimbat nimic în formular: AI-ul nu a găsit destule informații.'}
+                ? `Filled in ${suggestion.filled.join(', ')}. Check before you save.`
+                : 'Nothing changed in the form: the AI did not find enough information.'}
             </p>
             {suggestion.sources.length > 0 && (
               <ul className="mt-2 space-y-1">
@@ -100,11 +100,11 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
         )}
 
         <form action={submit} className="space-y-4">
-          <Field label="Nume de scenă"><Input name="stage_name" value={stageName} onChange={(e) => setStageName(e.target.value)} required /></Field>
-          <Field label="Despre tine"><Textarea name="bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></Field>
+          <Field label="Stage name"><Input name="stage_name" value={stageName} onChange={(e) => setStageName(e.target.value)} required /></Field>
+          <Field label="About you"><Textarea name="bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Genuri" hint="Separate prin virgulă, ex.: pop, folk, indie"><Input name="genres" value={genres} onChange={(e) => setGenres(e.target.value)} /></Field>
-            <Field label="Oraș">
+            <Field label="Genres" hint="Comma-separated, e.g. pop, folk, indie"><Input name="genres" value={genres} onChange={(e) => setGenres(e.target.value)} /></Field>
+            <Field label="City">
               <Select name="city" value={city} onChange={(e) => setCity(e.target.value)}>
                 <option value="">—</option>
                 {places.map((p) => <option key={p.city} value={p.city}>{p.city} ({p.county})</option>)}
@@ -113,9 +113,9 @@ export function ProfileForm({ artist, places }: { artist: { stage_name: string; 
           </div>
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={pending || filling}>
-              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Salvează
+              {pending ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null} Save
             </Button>
-            {saved && <span className="text-sm text-good">Profil actualizat</span>}
+            {saved && <span className="text-sm text-good">Profile updated</span>}
             {error && <span className="text-sm text-bad">{error}</span>}
           </div>
         </form>
