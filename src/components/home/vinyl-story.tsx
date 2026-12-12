@@ -93,7 +93,11 @@ export function VinylStory() {
 
     let frame = 0; // smoothed frame position
     let raf = 0;
+    let stopped = false;
     const tick = () => {
+      // React detaches refs before the effect cleanup runs: stop as soon as the section is gone.
+      const stage = stageRef.current;
+      if (stopped || !stage || !section.isConnected) return;
       raf = requestAnimationFrame(tick);
       const r = section.getBoundingClientRect();
       const vh = window.innerHeight;
@@ -106,7 +110,6 @@ export function VinylStory() {
       draw(frame);
 
       // Record position (desktop only): right → left → center.
-      const stage = stageRef.current!;
       if (desktop.matches) {
         const toLeft = smooth(clamp((p - 0.36) / 0.1));
         const toCenter = smooth(clamp((p - 0.62) / 0.12));
@@ -127,7 +130,10 @@ export function VinylStory() {
       if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
