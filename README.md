@@ -31,7 +31,9 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 3. Run `npm run seed`. It creates the 3 demo accounts in Supabase Auth (password = `DEMO_PASSWORD`, default `soundbridge-demo`) and loads all demo data. Safe to run again.
    Before a presentation, `npm run seed -- --reset-demo` also deletes the threads, messages, applications, events and campaigns that rehearsals added to the demo accounts.
-4. On Vercel, add the same 3 variables (**Settings → Environment Variables**) and redeploy.
+4. On Vercel, add the same 3 variables plus a long random `SESSION_SECRET` (**Settings → Environment Variables**), enabled for **Production**, and redeploy.
+   Team-level (**Shared**) variables only reach the app once they are linked to this project. `NEXT_PUBLIC_*` values are baked in at build time, so only a deploy built after saving them picks them up.
+5. Open `/api/health` on the deployed site: it should say `"database":"supabase"` and `"database_ok":true`. It shows only which settings are present, never their values.
 
 The server uses the service role only after checking the session cookie (PLAN.md §14 fallback). The `service_role` key must never reach client code.
 
