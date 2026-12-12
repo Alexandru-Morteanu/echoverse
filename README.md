@@ -15,6 +15,7 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
 | Command | What it does |
 |---|---|
 | `npm run dev` | dev server |
+| `npm run preview` | production build + server: use it to judge speed (`dev` compiles each route on first visit) |
 | `npm run build` | production build (must pass before merging) |
 | `npm run lint` | ESLint |
 | `npm test` | vitest (scoring + matching on seed data) |
