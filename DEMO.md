@@ -19,7 +19,7 @@ Sfat: deschide 3 ferestre incognito/profiluri diferite, câte una logată pe fie
 - [ ] URL-ul de deploy se deschide; `/login` arată cele 3 butoane demo.
 - [ ] `.env` pe Vercel: `AI_CACHE_MODE=cache_only` dacă Wi-Fi-ul e nesigur (altfel `prefer_live`).
 - [ ] Cache AI încălzit: `curl -X POST -H "x-warm-token: $WARM_TOKEN" https://<host>/api/ai/warm` → răspuns JSON fără erori.
-- [ ] Seed proaspăt (`npm run seed`), ca inbox-ul Marei să nu conțină deja oferta de 1.200 € din repetiții.
+- [ ] Reset demo (`npm run seed -- --reset-demo`), ca inbox-ul Marei să nu conțină deja oferta de 1.200 € din repetiții. Simplul `npm run seed` nu șterge ce s-a creat la repetiții.
 - [ ] Rulat o dată tot flow-ul cap-coadă (organizator → artist → label → radar).
 - [ ] Ales dinainte profilul radar de arătat (`/artists/<slug>`) și verificat că harta + linkurile sursă merg.
 - [ ] Un cont nou de artist pregătit (sau creat live pe `/register`) pentru „Revendică profilul”.
@@ -81,5 +81,5 @@ Sfat: deschide 3 ferestre incognito/profiluri diferite, câte una logată pe fie
 | OpenAI lent / căzut / Wi-Fi slab | Setează `AI_CACHE_MODE=cache_only` (Vercel env + redeploy, sau `.env.local` local). Cu cache-ul încălzit prin `POST /api/ai/warm` storyline-ul folosește rezultatele salvate; altfel intră fallback-urile deterministe (șabloane). |
 | Deploy-ul nu merge | Local: `npm run dev` → `http://localhost:3000`, cu `.env.local` și `AI_CACHE_MODE=cache_only`; rulează `curl -X POST http://localhost:3000/api/ai/warm` (în dev nu cere token). |
 | Harta se încarcă greu | Rămâi pe lista de evenimente / carduri; harta e doar un bonus. |
-| Oferta de 1.200 € există deja în inbox | Folosește thread-ul existent sau re-rulează `npm run seed` înainte de demo. |
+| Oferta de 1.200 € există deja în inbox | Folosește thread-ul existent sau rulează `npm run seed -- --reset-demo` înainte de demo. |
 | Un pas pică live | Sari la pasul următor; fiecare rol e deja logat în fereastra lui. |

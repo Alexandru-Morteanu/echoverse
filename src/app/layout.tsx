@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Montserrat, Space_Grotesk } from 'next/font/google';
+import Script from 'next/script';
 import './globals.css';
 import { THEME_INIT_SCRIPT } from '@/components/shared/theme-toggle';
 
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ro" className={`${inter.variable} ${display.variable} ${hero.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <Script id="theme-init" strategy="beforeInteractive">{THEME_INIT_SCRIPT}</Script>
       </head>
       <body className="min-h-dvh">{children}</body>
     </html>

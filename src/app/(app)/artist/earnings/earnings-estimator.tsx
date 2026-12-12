@@ -100,17 +100,17 @@ export function EarningsEstimator({ tier, defaults, listeners }: { tier: Tier; d
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={2}>
-                  <CartesianGrid stroke="rgb(255 255 255 / 0.05)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: '#9090a6', fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
-                  <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: '#9090a6', fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
+                  <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
+                  <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: 'var(--color-muted)', fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
                   <Tooltip
-                    cursor={{ fill: 'rgb(255 255 255 / 0.04)' }}
-                    contentStyle={{ background: '#15151d', border: '1px solid #262632', borderRadius: 12, fontSize: 12 }}
-                    labelStyle={{ color: '#ededf3' }}
+                    cursor={{ fill: 'var(--color-card-hover)' }}
+                    contentStyle={{ background: 'var(--color-card)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }}
+                    labelStyle={{ color: 'var(--color-fg)' }}
                     formatter={(v, name) => [formatEur(Number(v)), name === 'min' ? 'Minim' : 'Maxim']}
                   />
-                  <Bar dataKey="min" fill="#c0283a" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="max" fill="#f19aa3" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="min" fill="var(--color-accent)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="max" fill="var(--color-accent-soft)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

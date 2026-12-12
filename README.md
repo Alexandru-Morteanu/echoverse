@@ -30,6 +30,7 @@ On the landing or login page, use the **demo buttons** (artist / casă de discur
 2. In **Project Settings → API**, copy the URL, the `anon` key and the `service_role` key into `.env.local`:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 3. Run `npm run seed`. It creates the 3 demo accounts in Supabase Auth (password = `DEMO_PASSWORD`, default `soundbridge-demo`) and loads all demo data. Safe to run again.
+   Before a presentation, `npm run seed -- --reset-demo` also deletes the threads, messages, applications, events and campaigns that rehearsals added to the demo accounts.
 4. On Vercel, add the same 3 variables (**Settings → Environment Variables**) and redeploy.
 
 The server uses the service role only after checking the session cookie (PLAN.md §14 fallback). The `service_role` key must never reach client code.

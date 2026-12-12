@@ -3,6 +3,8 @@
  *
  *   npm run seed                 # create missing auth users, upsert all seed rows (refreshes seed rows to canonical values)
  *   npm run seed -- --missing-only   # only insert seed rows that do not exist yet (never updates existing rows)
+ *   npm run seed -- --reset-demo     # full seed, then delete threads/messages/applications/events/campaigns
+ *                                    # that demo runs added to seed accounts (clean slate before a presentation)
  *
  * - Every seed row has a deterministic UUID (sid() in src/lib/db/ids.ts), so re-running upserts the same rows.
  * - Rows created by users (random UUIDs) are never touched or deleted.
@@ -17,6 +19,11 @@ import type { DB, TableName } from '../src/lib/db/store';
 
 const BATCH = 500;
 const MISSING_ONLY = process.argv.includes('--missing-only');
+const RESET_DEMO = process.argv.includes('--reset-demo');
+if (MISSING_ONLY && RESET_DEMO) {
+  console.error('[seed] ERROR: --missing-only and --reset-demo cannot be combined.');
+  process.exit(1);
+}
 
 function loadEnv() {
   for (const file of ['.env.local', '.env']) {
@@ -77,6 +84,53 @@ async function ensureAuthUsers(sb: SupabaseClient, profiles: { id: string; displ
     created++;
   }
   console.log(`[seed] auth users     ${String(created).padStart(5)} created, ${profiles.length - created} already existed`);
+}
+
+/**
+ * --reset-demo: delete rows that demo runs added on top of the seed, so the demo starts clean again.
+ * Deleted: non-seed rows tied to a seed entity (a seed artist, seed organizer, seed label or seed profile), including
+ * conversations a registered user started with a seed artist. Rows of registered users that never touch seed data are
+ * left alone. Seed rows themselves are restored by the upserts above.
+ */
+async function resetDemo(sb: SupabaseClient, data: DB) {
+  const seedIds = (rows: { id: string }[]) => new Set(rows.map((r) => r.id));
+  const artistIds = data.artists.map((a) => a.id);
+  const seedProfiles = data.profiles.map((p) => p.id);
+  const keep = { threads: seedIds(data.threads), messages: seedIds(data.messages), applications: seedIds(data.applications), events: seedIds(data.events), campaigns: seedIds(data.campaigns) };
+
+  const ids = async (table: string, column: string, values: string[]) =>
+    (await fetchExisting(sb, table, column, values, 'id')).map((r) => r.id as string);
+  const extra = (found: string[], seed: Set<string>) => [...new Set(found)].filter((id) => !seed.has(id));
+
+  const events = extra(await ids('events', 'organizer_id', data.organizers.map((o) => o.id)), keep.events);
+  const campaigns = extra(await ids('campaigns', 'label_id', data.labels.map((l) => l.id)), keep.campaigns);
+  const threads = extra([...(await ids('threads', 'artist_id', artistIds)), ...(await ids('threads', 'counterpart_profile_id', seedProfiles))], keep.threads);
+  const allThreads = [...threads, ...keep.threads];
+  const messages = extra(await ids('messages', 'thread_id', allThreads), keep.messages);
+  const applications = extra([
+    ...(await ids('applications', 'artist_id', artistIds)),
+    ...(events.length ? await ids('applications', 'event_id', events) : []),
+    ...(campaigns.length ? await ids('applications', 'campaign_id', campaigns) : []),
+  ], keep.applications);
+  // threads pointing at demo-created events/campaigns must go before those rows
+  const linkedThreads = extra([
+    ...(events.length ? await ids('threads', 'event_id', events) : []),
+    ...(campaigns.length ? await ids('threads', 'campaign_id', campaigns) : []),
+  ], keep.threads).filter((id) => !threads.includes(id));
+  const linkedMessages = linkedThreads.length ? await ids('messages', 'thread_id', linkedThreads) : [];
+
+  const del = async (table: string, rows: string[]) => {
+    for (const part of chunks(rows, 200)) {
+      const { error } = await sb.from(table).delete().in('id', part);
+      if (error) fail(`resetting ${table}: ${error.message}`);
+    }
+    console.log(`[seed] reset ${table.padEnd(13)} ${String(rows.length).padStart(4)} demo-created rows deleted`);
+  };
+  await del('messages', [...messages, ...linkedMessages]);
+  await del('threads', [...threads, ...linkedThreads]);
+  await del('applications', applications);
+  await del('events', events);
+  await del('campaigns', campaigns);
 }
 
 async function main() {
@@ -144,6 +198,8 @@ async function main() {
   const threadIds = new Set(data.threads.filter((r) => ok(r.artist_id)).map((t) => t.id));
   await upsert(sb, 'messages', data.messages.filter((m) => threadIds.has(m.thread_id)) as unknown as Row[]);
   await upsert(sb, 'artist_voice', data.artist_voice.filter((r) => writable(r.artist_id)) as unknown as Row[], 'artist_id');
+
+  if (RESET_DEMO) await resetDemo(sb, data);
 
   console.log(`[seed] done. Demo logins: ${Object.values(DEMO_EMAILS).join(', ')} (password from DEMO_PASSWORD, default 'soundbridge-demo').`);
 }
