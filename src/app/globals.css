@@ -172,6 +172,21 @@ html.motion-on [data-reveal].is-in { opacity: 1; transform: none; }
     mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
   }
 }
+/* Light theme: the frames are dark, so the record is a rounded card instead of a full-bleed panel. */
+html[data-theme="light"] .vinyl-canvas {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-radius: 1.5rem;
+}
+html[data-theme="light"] .vinyl-fade { display: none; }
+@media (width >= 64rem) {
+  html[data-theme="light"] .vinyl-canvas {
+    inset: calc(4rem + 5svh) 2.5rem 6svh;
+    width: calc(100% - 5rem);
+    height: calc(100% - 4rem - 11svh);
+    border-radius: 2rem;
+  }
+}
 /* Desktop: the video panel wipes in from the right on load. */
 @keyframes vinyl-panel-in {
   from { clip-path: inset(0 0 0 100%); }

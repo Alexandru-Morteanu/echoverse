@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
-import { ButtonLink } from '@/components/ui';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 /**
  * Scroll story (issue #49). The vinyl animation is a 240-frame image sequence drawn on a canvas
@@ -11,8 +11,10 @@ import { ButtonLink } from '@/components/ui';
  *   ffmpeg -i assets/hero.mp4 -an -fps_mode passthrough \
  *     -vf "hqdn3d=1.2:1.2:4:4,scale=720:1280:flags=lanczos+accurate_rnd+full_chroma_int,cas=0.65" \
  *     -c:v libwebp -quality 82 -compression_level 6 -preset photo -start_number 0 public/media/vinyl-hd/%03d.webp
- * Chapters fade in/out at fixed progress ranges. On desktop the video fills half of the screen and moves
- * right half → left half → center.
+ * Two chapters fade in/out at fixed progress ranges: the hero (text left, record right) and
+ * "All united in one app" (record left, text right). On desktop the video fills half of the screen and
+ * moves from the right half to the left half; on phones it sits under the text.
+ * It follows the site theme: full-bleed in dark mode, a rounded card in light mode (the frames are dark).
  */
 
 const FRAMES = 240; // every frame of the 24 fps, 10 s source
@@ -20,11 +22,12 @@ const frameUrl = (dir: string, i: number) => `/media/${dir}/${String(i).padStart
 
 // [start, end] of each chapter's fully visible range, in scroll progress 0..1
 const CHAPTERS: [number, number][] = [
-  [-1, 0.1], // hero
-  [0.2, 0.36],
-  [0.46, 0.62],
-  [0.74, 2],
+  [-1, 0.22], // hero
+  [0.5, 2], // all united in one app
 ];
+/** Scroll progress that "How it works" jumps to (inside chapter 1's visible range). */
+const HOW_IT_WORKS_AT = 0.65;
+const SECTION_VH = 320; // section height, in vh
 const FADE = 0.07;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -111,17 +114,15 @@ export function VinylStory() {
       if (r.bottom < 0 || r.top > vh) return;
       const p = clamp(-r.top / (r.height - vh));
 
-      // Video: plays across 6%–94% of the section.
-      const target = clamp((p - 0.06) / 0.88) * (FRAMES - 1);
+      // Video: plays across the whole section.
+      const target = clamp((p - 0.02) / 0.96) * (FRAMES - 1);
       frame = reduced ? target : lerp(frame, target, 0.12);
       draw(frame);
 
       // Panel position (desktop only). The panel is the right half of the screen and x moves it
-      // by its own width: 0 = right half, -100 = left half, -50 = center.
+      // by its own width: 0 = right half, -100 = left half.
       if (desktop.matches) {
-        const toLeft = smooth(clamp((p - 0.36) / 0.1));
-        const toCenter = smooth(clamp((p - 0.62) / 0.12));
-        const x = lerp(lerp(0, -100, toLeft), -50, toCenter);
+        const x = lerp(0, -100, smooth(clamp((p - 0.28) / 0.18)));
         stage.style.transform = `translate3d(${x}%,0,0)`;
         // Soften only the edges that face the page, not the ones on the screen edge.
         fadeLeftRef.current?.style.setProperty('opacity', String(clamp((x + 100) / 50)));
@@ -147,73 +148,58 @@ export function VinylStory() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="theme-dark relative h-[560vh]" aria-label="SoundBridge">
+    <section ref={sectionRef} className="relative" style={{ height: `${SECTION_VH}vh` }} aria-label="SoundBridge">
+      {/* Anchor for "How it works": the place in the scroll where chapter 1 is fully visible.
+          HomeMotion scrolls in-page anchors with a 72 px offset, added back here. */}
+      <div
+        id="how-it-works"
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 h-px"
+        style={{ top: `calc(${HOW_IT_WORKS_AT * (SECTION_VH - 100)}vh + 72px)` }}
+      />
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* The record: full screen behind the text on phones, half of the screen on desktop.
-            On desktop it sits above the side chapters, so it wipes over them when it changes sides. */}
-        <div ref={stageRef} className="absolute inset-0 will-change-transform lg:left-1/2 lg:z-10">
+        {/* The record: under the text on phones, half of the screen on desktop.
+            On desktop it sits above the chapters, so it wipes over them when it changes sides. */}
+        <div ref={stageRef} className="vinyl-stage absolute inset-x-4 top-[52svh] bottom-6 will-change-transform sm:inset-x-6 lg:inset-y-0 lg:right-0 lg:left-1/2 lg:z-10">
           <canvas
             ref={canvasRef}
             width={360}
             height={640}
             aria-hidden
-            className="hero-video-mask vinyl-panel-in absolute inset-0 h-full w-full object-cover opacity-45 lg:opacity-100"
+            className="vinyl-canvas hero-video-mask vinyl-panel-in absolute inset-0 h-full w-full object-cover object-[50%_68%] lg:object-center"
           />
-          <div ref={fadeLeftRef} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden w-[14%] bg-linear-to-r from-bg to-transparent lg:block" />
-          <div ref={fadeRightRef} aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[14%] bg-linear-to-l from-bg to-transparent lg:block" style={{ opacity: 0 }} />
+          <div ref={fadeLeftRef} aria-hidden className="vinyl-fade pointer-events-none absolute inset-y-0 left-0 hidden w-[14%] bg-linear-to-r from-bg to-transparent lg:block" />
+          <div ref={fadeRightRef} aria-hidden className="vinyl-fade pointer-events-none absolute inset-y-0 right-0 hidden w-[14%] bg-linear-to-l from-bg to-transparent lg:block" style={{ opacity: 0 }} />
         </div>
 
         <div className="relative mx-auto h-full max-w-7xl px-4 sm:px-6">
           {/* 0 · Hero */}
-          <div data-chapter="0" className="@container absolute inset-x-4 top-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:-translate-y-1/2">
-            <div className="lg:-translate-y-0">
-              <p className="hero-in mb-5 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">HACKSTAGE 2026 · Entertainment 2.0</p>
-              <h1 className="font-hero leading-[0.88] font-black tracking-tight uppercase">
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)]" style={{ animationDelay: '80ms' }}>Sound</span>
-                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] lg:text-[length:min(22cqw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
-              </h1>
-              <p className="hero-in mt-6 font-hero text-2xl leading-tight font-extrabold uppercase sm:text-4xl" style={{ animationDelay: '300ms' }}>
-                The talent. The stage. <span className="text-muted">The deal.</span>
-              </p>
-              <p className="hero-in mt-5 max-w-xl text-base text-muted sm:text-lg" style={{ animationDelay: '400ms' }}>
-                Romania’s music industry, connected: artists, labels and organizers, from town festivals and weddings to clubs and festivals.
-              </p>
-              <div className="hero-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: '500ms' }}>
-                <ButtonLink href="/register" size="lg" className="rounded-full px-6">
-                  Create account <ArrowRight className="size-4" />
-                </ButtonLink>
-                <ButtonLink href="#demo" variant="outline" size="lg" className="rounded-full px-6">See the demo</ButtonLink>
-              </div>
-              <p className="hero-in mt-12 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-subtle uppercase" style={{ animationDelay: '700ms' }}>
-                <ArrowDown className="size-3.5 animate-bounce" /> Scroll the story
-              </p>
+          <div data-chapter="0" className="@container absolute inset-x-4 top-[12svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:-translate-y-1/2">
+            <h1 className="hero-in text-[length:min(14cqw,8.5rem)] leading-[0.95] font-black tracking-tight uppercase" style={{ animationDelay: '80ms' }}>
+              Sound<span className="text-accent">Bridge</span>
+            </h1>
+            <p className="hero-in mt-4 text-[length:min(6.4cqw,3.25rem)] leading-tight tracking-tight" style={{ animationDelay: '220ms' }}>
+              Where talent meets opportunity.
+            </p>
+            <div className="hero-in mt-8 flex flex-col items-start gap-3 text-base whitespace-nowrap sm:mt-10 sm:flex-row sm:items-center sm:gap-12 sm:text-lg" style={{ animationDelay: '360ms' }}>
+              <Link href="/register" className="group inline-flex items-center gap-2 font-medium underline-offset-[6px] hover:text-accent hover:underline">
+                Enter the SOUNDBRIDGE world <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+              </Link>
+              <a href="#how-it-works" className="underline-offset-[6px] hover:text-accent hover:underline">
+                How it works
+              </a>
             </div>
           </div>
 
-          {/* 1 · left */}
-          <div data-chapter="1" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · The artist</p>
-            <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
-              Every artist <span className="text-accent">has a story.</span>
+          {/* 1 · All united in one app */}
+          <div data-chapter="1" className="absolute inset-x-4 top-[12svh] sm:inset-x-6 lg:top-1/2 lg:left-[calc(50%+2.5rem)] lg:-translate-y-1/2" style={{ opacity: 0 }}>
+            <h2 className="text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.95] tracking-tight uppercase">
+              All united <span className="block font-extrabold text-accent">in one app.</span>
             </h2>
-            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Listeners, releases, live shows. SoundBridge turns them into one Growth Score.</p>
-          </div>
-
-          {/* 2 · right */}
-          <div data-chapter="2" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:left-[calc(50%+2.5rem)] lg:bottom-auto lg:-translate-y-1/2 lg:text-right" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · The stage</p>
-            <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
-              Every stage <span className="text-accent">needs a sound.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-base text-muted sm:text-lg lg:ml-auto">Town halls, festivals, clubs, weddings and corporate events get their top 5 matching artists, with estimated fees.</p>
-          </div>
-
-          {/* 3 · center */}
-          <div data-chapter="3" className="absolute inset-x-4 bottom-[10svh] z-20 text-center sm:inset-x-6" style={{ opacity: 0 }}>
-            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">03 · The deal</p>
-            <h2 className="font-hero text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.92] font-black uppercase drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
-              We put them <span className="text-accent">on the same record.</span>
-            </h2>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed sm:text-2xl">
+              SoundBridge is an AI-powered platform designed to connect artists, record labels and music industry
+              professionals through data-driven insights, talent discovery and collaboration opportunities.
+            </p>
           </div>
         </div>
 

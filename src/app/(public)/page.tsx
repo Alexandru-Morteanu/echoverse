@@ -1,58 +1,14 @@
 import type { CSSProperties } from 'react';
-import { Building2, Disc3, MessageSquareText, Mic2, Sparkles, Target } from 'lucide-react';
 import { DemoLoginButtons } from '@/components/shared/demo-login';
 import { HomeMotion } from '@/components/home/home-motion';
 import { VinylStory } from '@/components/home/vinyl-story';
 
 /**
- * Home page (issue #49): vinyl scroll story, big headings, horizontal scroll bands and left/right reveals.
+ * Home page: the vinyl scroll story (hero + "All united in one app"), then the demo accounts.
  * Motion lives in components/home/home-motion.tsx + globals.css ("Home page motion").
  */
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
-
-const BAND_1 = ['Artists', 'Town days', 'Labels', 'Festivals', 'Weddings', 'Clubs', 'Corporate', 'Organizers'];
-const BAND_2 = ['Booking Match', 'Negotiation', 'Growth Score', 'Radar', 'Counter-offer', 'Map', 'Campaigns', 'Career report'];
-
-const AUDIENCES = [
-  {
-    n: '01', icon: Mic2, title: 'Artists', lead: 'Grow. And know your worth.',
-    text: 'Track your growth, find events on a map and get every offer checked against the market.',
-    points: ['Growth Score', 'Every offer analysed', 'Events on a map'],
-  },
-  {
-    n: '02', icon: Disc3, title: 'Labels', lead: 'Talent, before everyone sees it.',
-    text: 'Discover rising artists with a match score and clear reasons, then run campaigns artists apply to directly.',
-    points: ['Explained match score', 'Side-by-side comparison', 'Campaigns with applications'],
-  },
-  {
-    n: '03', icon: Building2, title: 'Organizers', lead: 'The right artist, on your budget.',
-    text: 'From town days to festivals: get the top 5 artists for every event and send offer requests in one click.',
-    points: ['Top 5 artists per event', 'Market fee estimates', 'Offer requests in one click'],
-  },
-];
-
-const STEPS = [
-  { icon: Target, title: 'Booking Match', text: 'The organizer gets the right artists, with a score and reasons.' },
-  { icon: Sparkles, title: 'Request offer', text: 'The organizer sends an offer with a proposed fee.' },
-  { icon: MessageSquareText, title: 'Negotiation', text: 'The artist sees whether the offer is fair and replies with a counter-offer.' },
-];
-
-function Band({ words, dir }: { words: string[]; dir: 'left' | 'right' }) {
-  const row = [...words, ...words, ...words];
-  return (
-    <div className="overflow-hidden py-3 sm:py-5">
-      <div data-marquee={dir} className="flex w-max items-center gap-6 whitespace-nowrap sm:gap-10">
-        {row.map((w, i) => (
-          <span key={i} className="flex items-center gap-6 sm:gap-10">
-            <span className={`font-hero text-4xl font-black uppercase sm:text-7xl ${i % 2 ? 'text-outline' : 'text-fg'}`}>{w}</span>
-            <span className="text-3xl text-accent sm:text-6xl">/</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function HomePage() {
   return (
@@ -61,84 +17,11 @@ export default function HomePage() {
 
       <VinylStory />
 
-      {/* ---------- Scroll bands ---------- */}
-      <section aria-hidden className="border-y border-line/60 bg-surface/40 py-4 sm:py-8">
-        <Band words={BAND_1} dir="left" />
-        <Band words={BAND_2} dir="right" />
-      </section>
-
-      {/* ---------- Statement ---------- */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 pb-10 sm:px-6 sm:pt-36">
-        <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · The idea</p>
-        <h2 className="font-hero text-[clamp(2.6rem,8vw,7rem)] leading-[0.92] font-black uppercase">
-          <span data-reveal="left" className="block">One place.</span>
-          <span data-reveal="right" className="block text-muted" style={delay(120)}>Three roles.</span>
-          <span data-reveal="left" className="block text-accent" style={delay(240)}>One industry.</span>
-        </h2>
-      </section>
-
-      {/* ---------- Audiences, alternating left/right ---------- */}
-      <section className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:space-y-32 sm:px-6 sm:py-24">
-        {AUDIENCES.map((a, i) => {
-          const flip = i % 2 === 1;
-          return (
-            <div key={a.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-              <div data-reveal={flip ? 'right' : 'left'} className={flip ? 'lg:order-2' : ''}>
-                <span className="font-hero text-7xl font-black text-outline sm:text-9xl">{a.n}</span>
-                <h3 className="mt-2 font-hero text-4xl font-black uppercase sm:text-6xl">{a.title}</h3>
-                <p className="mt-3 text-xl font-semibold text-accent-soft sm:text-2xl">{a.lead}</p>
-                <p className="mt-4 max-w-lg text-base text-muted sm:text-lg">{a.text}</p>
-              </div>
-              <div data-reveal={flip ? 'left' : 'right'} style={delay(150)} className={flip ? 'lg:order-1' : ''}>
-                <div className="relative overflow-hidden rounded-[2rem] border border-line bg-card p-6 sm:p-10">
-                  <div className="absolute -top-16 -right-16 size-56 rounded-full bg-accent/20 blur-3xl" />
-                  <span className="relative flex size-14 items-center justify-center rounded-2xl bg-accent/15 text-accent-soft">
-                    <a.icon className="size-7" />
-                  </span>
-                  <ul className="relative mt-8 space-y-4">
-                    {a.points.map((p) => (
-                      <li key={p} className="flex items-center gap-3 border-b border-line/60 pb-4 text-base font-medium last:border-0 last:pb-0 sm:text-lg">
-                        <span className="size-2 shrink-0 rounded-full bg-accent" /> {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* ---------- How it works ---------- */}
-      <section className="border-t border-line/60 bg-surface/40">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
-          <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · How it works</p>
-          <h2 className="font-hero text-[clamp(2.4rem,7vw,6rem)] leading-[0.92] font-black uppercase">
-            <span data-reveal="right" className="block">From match</span>
-            <span data-reveal="left" className="block text-muted" style={delay(120)}>to contract.</span>
-          </h2>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <div key={s.title} data-reveal="up" style={delay(i * 140)} className="rounded-3xl border border-line bg-card p-6 sm:p-8">
-                <div className="flex items-center justify-between">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-accent/15 text-accent-soft">
-                    <s.icon className="size-5" />
-                  </span>
-                  <span className="font-mono text-xs text-subtle">0{i + 1}</span>
-                </div>
-                <h3 className="mt-6 font-hero text-2xl font-black uppercase">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted sm:text-base">{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ---------- Demo ---------- */}
       <section id="demo" className="relative isolate scroll-mt-24 overflow-hidden">
         <div className="pointer-events-none absolute inset-0 -z-10 glow" />
         <div className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 sm:py-32">
-          <h2 data-reveal="zoom" className="font-hero text-[clamp(2.4rem,7vw,5.5rem)] leading-[0.92] font-black uppercase">
+          <h2 data-reveal="zoom" className="text-[clamp(2.2rem,6vw,4.5rem)] leading-[0.95] font-black tracking-tight uppercase">
             Try it <span className="text-accent">without an account</span>
           </h2>
           <p data-reveal="up" style={delay(120)} className="mt-4 text-muted sm:text-lg">Three demo accounts with fictional data.</p>
