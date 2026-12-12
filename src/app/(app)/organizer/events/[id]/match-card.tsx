@@ -131,7 +131,7 @@ function RequestOfferButton({ eventId, artist, range, perArtist }: { eventId: st
                 {drafting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {draft ? 'Regenerează' : 'Generează'}
               </Button>
             </div>
-            <p className="mt-1.5 text-xs text-subtle">Interval estimat: {formatEurRange(range.min_eur, range.max_eur)} · buget/artist {formatEur(perArtist)}</p>
+            <p className="mt-1.5 text-xs text-subtle">Interval estimat: {formatEurRange(range.min_eur, range.max_eur)}<EstimateTag /> · buget/artist {formatEur(perArtist)}</p>
           </div>
           {drafting && <div className="space-y-2"><div className="skeleton h-9 rounded-xl" /><div className="skeleton h-40 rounded-xl" /></div>}
           {draft && !drafting && (

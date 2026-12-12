@@ -93,7 +93,7 @@ export function NegotiationPanel({ threadId, analysis, eventType }: { threadId: 
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
             <span className="text-muted">Interval estimat pentru nivelul tău</span>
             <span className="font-medium">{formatEurRange(analysis.range.min_eur, analysis.range.max_eur)}<EstimateTag /></span>
           </div>

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
-import { Loader2, MessageSquare, Search, Send } from 'lucide-react';
+import { GitCompare, Loader2, MessageSquare, Search, Send } from 'lucide-react';
 import type { Artist, ArtistSource, MatchResult } from '@/lib/types';
 import { startThread } from '@/lib/actions/inbox';
-import { Badge, Button, Card, EmptyState, Field, Input, Select, Textarea } from '@/components/ui';
+import { Badge, Button, ButtonLink, Card, EmptyState, Field, Input, Select, Textarea } from '@/components/ui';
 import { Dialog } from '@/components/ui/dialog';
 import { Avatar } from '@/components/shared/avatar';
 import { ScorePill, SourceBadge } from '@/components/shared/badges';
@@ -22,6 +22,8 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
   const [genre, setGenre] = useState('');
   const [county, setCounty] = useState('');
   const [source, setSource] = useState<ArtistSource | ''>('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const togglePick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id]));
   const genres = useMemo(() => [...new Set(rows.flatMap((r) => r.artist.genres))].sort(), [rows]);
   const counties = useMemo(() => [...new Set(rows.map((r) => r.artist.county).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ro')), [rows]);
   const shown = rows.filter(
@@ -48,6 +50,17 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
           <option value="self">Înregistrați</option>
         </Select>
       </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm">
+        <span className="text-muted">{picked.length === 0 ? 'Bifează 2–3 artiști pentru a-i compara.' : `${picked.length}/3 artiști selectați`}</span>
+        <div className="flex gap-2">
+          {picked.length > 0 && <Button variant="ghost" size="sm" onClick={() => setPicked([])}>Golește</Button>}
+          {picked.length >= 2 ? (
+            <ButtonLink href={`/label/compare?ids=${picked.map(encodeURIComponent).join(',')}`} size="sm"><GitCompare className="size-3.5" /> Compară</ButtonLink>
+          ) : (
+            <Button size="sm" disabled><GitCompare className="size-3.5" /> Compară</Button>
+          )}
+        </div>
+      </div>
       {shown.length === 0 ? (
         <EmptyState title="Niciun artist pentru filtrele alese" />
       ) : (
@@ -60,6 +73,16 @@ export function DiscoverList({ rows }: { rows: DiscoverRow[] }) {
                   <div className="flex items-center gap-2">
                     <Avatar name={r.artist.stage_name} size={28} />
                     <Link href={`/artists/${r.artist.slug}`} className="truncate font-semibold hover:text-accent-soft">{r.artist.stage_name}</Link>
+                    <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-accent"
+                        checked={picked.includes(r.artist.id)}
+                        disabled={!picked.includes(r.artist.id) && picked.length >= 3}
+                        onChange={() => togglePick(r.artist.id)}
+                      />
+                      Compară
+                    </label>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <SourceBadge artist={r.artist} />

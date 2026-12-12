@@ -29,12 +29,12 @@ export default async function OrganizerEventsPage({ searchParams }: { searchPara
                   <Badge tone="accent">{EVENT_TYPE_LABEL[e.event_type]}</Badge>
                   <Badge tone={e.status === 'open' ? 'good' : 'neutral'}>{e.status === 'open' ? 'Deschis' : 'Închis'}</Badge>
                 </div>
-                <div className="mt-2 font-semibold">{e.title}</div>
+                <div className="mt-2 font-semibold break-words">{e.title}</div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                   <span className="flex items-center gap-1"><CalendarDays className="size-3.5" />{formatDate(e.date)}</span>
                   <span className="flex items-center gap-1"><MapPin className="size-3.5" />{e.city}, {e.county}</span>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-sm">
                   <span className="text-muted">Buget {formatEur(e.budget_total_eur)} · {e.artists_needed} artiști</span>
                   <span className="font-medium text-accent-soft">Booking Match →</span>
                 </div>

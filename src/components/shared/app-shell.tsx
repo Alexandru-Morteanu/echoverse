@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import {
-  CalendarDays, ClipboardList, Disc3, LayoutDashboard, LogOut, Megaphone, MessageSquare, Mic2, MoreHorizontal, Search, Sparkles, UserRound,
+  Calculator, CalendarDays, CalendarRange, ClipboardList, Disc3, LayoutDashboard, LogOut, Megaphone, MessageSquare, Mic2, MoreHorizontal, Search, Sparkles, UserRound,
 } from 'lucide-react';
 import type { Role } from '@/lib/types';
 import { signOut } from '@/lib/actions/auth';
@@ -21,6 +21,8 @@ const NAV: Record<Role, Item[]> = {
     { href: '/artist/events', label: 'Evenimente', icon: CalendarDays, mobile: true },
     { href: '/artist/labels', label: 'Case de discuri', short: 'Labels', icon: Disc3 },
     { href: '/artist/applications', label: 'Aplicațiile mele', icon: ClipboardList },
+    { href: '/artist/calendar', label: 'Calendar', icon: CalendarRange },
+    { href: '/artist/earnings', label: 'Estimator venituri', short: 'Venituri', icon: Calculator },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
     { href: '/artist/voice', label: 'Vocea mea (AI)', icon: Mic2 },
     { href: '/artist/profile', label: 'Profil', icon: UserRound },
@@ -36,6 +38,7 @@ const NAV: Record<Role, Item[]> = {
     { href: '/organizer', label: 'Panou', icon: LayoutDashboard, mobile: true },
     { href: '/organizer/events', label: 'Evenimentele mele', short: 'Evenimente', icon: CalendarDays, mobile: true },
     { href: '/organizer/applications', label: 'Aplicații primite', short: 'Aplicații', icon: ClipboardList, mobile: true },
+    { href: '/organizer/calendar', label: 'Calendar', icon: CalendarRange },
     { href: '/inbox', label: 'Inbox', icon: MessageSquare, mobile: true },
   ],
 };

@@ -31,7 +31,7 @@ export function Composer({ threadId, canOffer }: { threadId: string; canOffer: b
       <div className="flex flex-wrap items-center justify-between gap-2">
         {canOffer ? (
           <div className="flex items-center gap-2">
-            <Input type="number" min={0} step={100} value={fee} onChange={(e) => setFee(e.target.value)} placeholder="Ofertă nouă (€)" className="h-9 w-40" />
+            <Input type="number" min={0} step={100} value={fee} onChange={(e) => setFee(e.target.value)} placeholder="Ofertă nouă (€)" className="h-9 w-40 max-w-full" />
           </div>
         ) : <span />}
         <div className="flex items-center gap-2">

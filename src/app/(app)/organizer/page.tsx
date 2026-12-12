@@ -8,6 +8,8 @@ import { DemoBadge } from '@/components/shared/badges';
 import { StatusChip } from '@/components/shared/status';
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState } from '@/components/ui';
 
+export const metadata = { title: 'Panou organizator' };
+
 export default async function OrganizerDashboard() {
   const org = await getMyOrganizer();
   if (!org) return <EmptyState title="Profil de organizator lipsă" />;
@@ -17,7 +19,7 @@ export default async function OrganizerDashboard() {
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex items-center gap-2">Organizator <DemoBadge /></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2">Organizator <DemoBadge /></span>}
         title={org.name}
         subtitle={`${EVENT_TYPE_LABEL[org.org_type]} · ${org.city}, ${org.county}`}
         action={<ButtonLink href="/organizer/events?new=1"><Plus className="size-4" /> Eveniment nou</ButtonLink>}
@@ -47,7 +49,7 @@ export default async function OrganizerDashboard() {
                     <span>{formatEur(e.budget_total_eur)} · {e.artists_needed} artiști</span>
                   </div>
                 </div>
-                <span className="hidden items-center gap-1 text-xs font-medium text-accent-soft sm:flex">Booking Match <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>
+                <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-accent-soft sm:flex">Booking Match <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>
               </Link>
             ))}
           </CardBody>

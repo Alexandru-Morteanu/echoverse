@@ -11,6 +11,12 @@ import { Badge, Card, CardBody, CardHeader } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const data = await getLabelBySlug(slug);
+  return { title: data?.label.name ?? 'Casă de discuri' };
+}
+
 export default async function LabelPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [data, db] = await Promise.all([getLabelBySlug(slug), getDb()]);
@@ -20,9 +26,9 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
     <PublicFrame>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <Avatar name={label.name} size={88} square />
-        <div>
+        <div className="min-w-0">
           <div className="mb-2 flex flex-wrap gap-2">{label.is_real ? <Badge tone="info">Profil public</Badge> : <DemoBadge />}</div>
-          <h1 className="font-display text-3xl font-bold">{label.name}</h1>
+          <h1 className="font-display text-3xl font-bold break-words">{label.name}</h1>
           <p className="mt-1 max-w-2xl text-fg/80">{label.description}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
             {label.city && <span>{label.city}</span>}
@@ -63,7 +69,7 @@ export default async function LabelPublicPage({ params }: { params: Promise<{ sl
             {campaigns.filter((c) => c.status === 'open').map((c) => (
               <div key={c.id} className="flex gap-3 rounded-xl border border-line p-3">
                 <Megaphone className="mt-0.5 size-4 shrink-0 text-accent-soft" />
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-medium">{c.title}</div>
                   <div className="text-xs text-muted">
                     {c.genres.join(', ')}

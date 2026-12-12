@@ -30,9 +30,9 @@ export default async function MyApplicationsPage() {
               </div>
               <div className="min-w-0 flex-1">
                 {a.event ? (
-                  <Link href={`/events/${a.event.id}`} className="font-medium hover:text-accent-soft">{a.event.title}</Link>
+                  <Link href={`/events/${a.event.id}`} className="font-medium break-words hover:text-accent-soft">{a.event.title}</Link>
                 ) : (
-                  <span className="font-medium">{a.campaign?.title}</span>
+                  <span className="font-medium break-words">{a.campaign?.title}</span>
                 )}
                 <div className="text-xs text-muted">
                   {a.event ? `${EVENT_TYPE_LABEL[a.event.event_type]} · ${formatDate(a.event.date)} · ${a.event.city}` : 'Campanie casă de discuri'}

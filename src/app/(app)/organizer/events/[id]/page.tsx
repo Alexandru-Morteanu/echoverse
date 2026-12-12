@@ -13,6 +13,12 @@ import { PageHeader } from '@/components/shared/page-header';
 import { Badge, Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui';
 import { MatchCard, type MatchCardData } from './match-card';
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const data = await getEvent(id);
+  return { title: data ? `${data.event.title} · Booking Match` : 'Eveniment' };
+}
+
 async function BookingMatch({ eventId }: { eventId: string }) {
   const [res, db] = await Promise.all([getBookingMatches(eventId), getDb()]);
   const event = db.events.find((e) => e.id === eventId)!;
@@ -54,7 +60,7 @@ export default async function OrganizerEventPage({ params }: { params: Promise<{
             <div className="flex items-center gap-3"><CalendarDays className="size-4 text-muted" />{formatDate(event.date)}</div>
             <div className="flex items-center gap-3"><MapPin className="size-4 text-muted" />{event.city}, jud. {event.county}</div>
             <div className="flex items-center gap-3"><Wallet className="size-4 text-muted" />{formatEur(event.budget_total_eur)} · {event.artists_needed} artiști</div>
-            <div className="flex items-center gap-3"><Users className="size-4 text-muted" />{event.audience ?? '—'}</div>
+            <div className="flex items-center gap-3"><Users className="size-4 shrink-0 text-muted" /><span className="min-w-0 break-words">{event.audience ?? '—'}</span></div>
             <div className="flex items-start gap-3"><Music className="mt-0.5 size-4 text-muted" /><div className="flex flex-wrap gap-1">{event.genres.map((g) => <Badge key={g}>{g}</Badge>)}</div></div>
             {event.requirements && <p className="rounded-xl bg-surface p-3 text-xs text-muted">{event.requirements}</p>}
             <div className="border-t border-line pt-3">

@@ -11,6 +11,8 @@ import { Badge, Card } from '@/components/ui';
 import { NegotiationPanel } from './negotiation-panel';
 import { Composer } from './composer';
 
+export const metadata = { title: 'Conversație' };
+
 export default async function ThreadPage({ params }: { params: Promise<{ threadId: string }> }) {
   const { threadId } = await params;
   const [profile, data] = await Promise.all([getCurrentProfile(), getThread(threadId)]);
@@ -34,7 +36,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
             <Avatar name={otherName} size={40} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{otherName}</span>
+                <span className="min-w-0 font-semibold break-words">{otherName}</span>
                 {!isArtist && <SourceBadge artist={artist} />}
               </div>
               <div className="truncate text-sm text-muted">{thread.subject}</div>
@@ -64,7 +66,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ threadI
               return (
                 <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? 'rounded-br-sm bg-accent/20 text-fg' : 'rounded-bl-sm border border-line bg-surface'}`}>
-                    <div className="whitespace-pre-line">{m.body}</div>
+                    <div className="whitespace-pre-line break-words">{m.body}</div>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
                       <span>{formatDateTime(m.created_at)}</span>
                       {m.offer_fee_eur != null && <Badge tone="accent">Ofertă: {formatEur(m.offer_fee_eur)}</Badge>}

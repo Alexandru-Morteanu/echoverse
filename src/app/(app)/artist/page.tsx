@@ -10,6 +10,8 @@ import { ListenersChart } from '@/components/shared/listeners-chart';
 import { SourceBadge } from '@/components/shared/badges';
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState, Progress } from '@/components/ui';
 
+export const metadata = { title: 'Panou artist' };
+
 export default async function ArtistDashboard() {
   const me = await getMyArtist();
   if (!me) return <EmptyState title="Nu ai încă un profil de artist" />;
@@ -26,7 +28,7 @@ export default async function ArtistDashboard() {
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex items-center gap-2">Panou artist <SourceBadge artist={me} /></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2">Panou artist <SourceBadge artist={me} /></span>}
         title={`Salut, ${me.stage_name.split(' ')[0]} 👋`}
         subtitle={`${TIER_LABEL[tier]} · ${me.genres.join(', ') || 'adaugă genuri în profil'}`}
         action={<ButtonLink href="/artist/report" variant="primary">Vezi raportul AI <ArrowRight className="size-4" /></ButtonLink>}

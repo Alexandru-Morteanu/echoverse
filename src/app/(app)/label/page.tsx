@@ -9,6 +9,8 @@ import { DemoBadge, ScorePill, SourceBadge } from '@/components/shared/badges';
 import { StatusChip } from '@/components/shared/status';
 import { ButtonLink, Card, CardBody, CardHeader, EmptyState } from '@/components/ui';
 
+export const metadata = { title: 'Panou casă de discuri' };
+
 export default async function LabelDashboard() {
   const label = await getMyLabel();
   if (!label) return <EmptyState title="Profil de casă de discuri lipsă" />;
@@ -19,7 +21,7 @@ export default async function LabelDashboard() {
   return (
     <>
       <PageHeader
-        eyebrow={<span className="flex items-center gap-2">Casă de discuri <DemoBadge /></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2">Casă de discuri {!label.is_real && <DemoBadge />}</span>}
         title={label.name}
         subtitle={label.description}
         action={<ButtonLink href="/label/discover"><Search className="size-4" /> Descoperă artiști</ButtonLink>}
@@ -33,6 +35,7 @@ export default async function LabelDashboard() {
         <Card>
           <CardHeader title="Top artiști sugerați" action={<Link href="/label/discover" className="text-sm text-accent-soft hover:underline">Toți</Link>} />
           <CardBody className="space-y-2">
+            {top.length === 0 && <p className="text-sm text-muted">Niciun artist potrivit încă.</p>}
             {top.map((m) => {
               const a = db.artists.find((x) => x.id === m.target_id)!;
               return (
@@ -56,7 +59,7 @@ export default async function LabelDashboard() {
             {apps.slice(0, 5).map((a) => (
               <div key={a.id} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
                 <div className="min-w-0">
-                  <div className="text-sm font-medium">{a.artist.stage_name}</div>
+                  <div className="truncate text-sm font-medium">{a.artist.stage_name}</div>
                   <div className="truncate text-xs text-muted">{a.campaign?.title}</div>
                 </div>
                 <StatusChip status={a.status} />

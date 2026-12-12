@@ -37,6 +37,7 @@ export function ApplicationsList({ rows }: { rows: AppRow[] }) {
         ))}
       </div>
       <div className="space-y-3">
+        {shown.length === 0 && <p className="rounded-2xl border border-dashed border-line px-6 py-8 text-center text-sm text-muted">Nicio aplicație cu acest status.</p>}
         {shown.map((r) => <Row key={r.id} row={r} />)}
       </div>
     </div>
@@ -62,11 +63,11 @@ function Row({ row }: { row: AppRow }) {
               <SourceBadge artist={row.artist} />
               <StatusChip status={row.status} />
             </div>
-            <div className="text-xs text-muted">{row.target} · {formatDateTime(row.created_at)}{row.proposed_fee_eur ? ` · propune ${formatEur(row.proposed_fee_eur)}` : ''}</div>
-            {row.message && <p className="mt-2 rounded-xl bg-surface p-3 text-sm text-fg/85">{row.message}</p>}
+            <div className="text-xs break-words text-muted">{row.target} · {formatDateTime(row.created_at)}{row.proposed_fee_eur ? ` · propune ${formatEur(row.proposed_fee_eur)}` : ''}</div>
+            {row.message && <p className="mt-2 rounded-xl bg-surface p-3 text-sm break-words whitespace-pre-line text-fg/85">{row.message}</p>}
           </div>
         </div>
-        <div className="flex shrink-0 gap-2 sm:flex-col">
+        <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
           <Button size="sm" variant="secondary" disabled={pending || row.status === 'shortlisted'} onClick={() => set('shortlisted')}><Star className="size-3.5" /> Shortlist</Button>
           <Button size="sm" variant="success" disabled={pending || row.status === 'accepted'} onClick={() => set('accepted')}><Check className="size-3.5" /> Acceptă</Button>
           <Button size="sm" variant="danger" disabled={pending || row.status === 'rejected'} onClick={() => set('rejected')}><X className="size-3.5" /> Respinge</Button>
