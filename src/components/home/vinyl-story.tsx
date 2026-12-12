@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { ButtonLink } from '@/components/ui';
 
 /**
  * Scroll story (issue #49). The vinyl animation is a 240-frame image sequence drawn on a canvas
@@ -178,11 +178,13 @@ export function VinylStory() {
               <p className="hero-in mt-5 max-w-xl text-base text-muted sm:text-lg" style={{ animationDelay: '400ms' }}>
                 Romania’s music industry, connected: artists, labels and organizers, from town festivals and weddings to clubs and festivals.
               </p>
-              <div className="hero-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: '500ms' }}>
-                <ButtonLink href="/register" size="lg" className="rounded-full px-6">
-                  Create account <ArrowRight className="size-4" />
-                </ButtonLink>
-                <ButtonLink href="#demo" variant="outline" size="lg" className="rounded-full px-6">See the demo</ButtonLink>
+              <div className="hero-in mt-8 flex flex-col items-start gap-3 text-base whitespace-nowrap sm:flex-row sm:items-center sm:gap-12 sm:text-lg" style={{ animationDelay: '500ms' }}>
+                <Link href="/register" className="group inline-flex items-center gap-2 font-medium underline-offset-[6px] hover:text-accent-soft hover:underline">
+                  Enter the SOUNDBRIDGE world <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                </Link>
+                <a href="#how-it-works" className="underline-offset-[6px] hover:text-accent-soft hover:underline">
+                  How it works
+                </a>
               </div>
               <p className="hero-in mt-12 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-subtle uppercase" style={{ animationDelay: '700ms' }}>
                 <ArrowDown className="size-3.5 animate-bounce" /> Scroll the story

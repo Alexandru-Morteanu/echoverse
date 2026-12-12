@@ -110,7 +110,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- How it works ---------- */}
-      <section className="border-t border-line/60 bg-surface/40">
+      <section id="how-it-works" className="scroll-mt-24 border-t border-line/60 bg-surface/40">
         <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
           <p data-reveal="up" className="mb-6 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · How it works</p>
           <h2 className="font-hero text-[clamp(2.4rem,7vw,6rem)] leading-[0.92] font-black uppercase">
