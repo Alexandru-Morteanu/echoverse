@@ -59,7 +59,7 @@ export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 /* ---------------- Badge ---------------- */
 type Tone = 'neutral' | 'accent' | 'good' | 'warn' | 'bad' | 'info';
 const tones: Record<Tone, string> = {
-  neutral: 'bg-white/5 text-muted border-white/10',
+  neutral: 'bg-fg/5 text-muted border-fg/10',
   accent: 'bg-accent/15 text-accent-soft border-accent/30',
   good: 'bg-good/10 text-good border-good/25',
   warn: 'bg-warn/10 text-warn border-warn/25',
@@ -110,7 +110,7 @@ export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNo
 export function Progress({ value, className, tone = 'accent' }: { value: number; className?: string; tone?: 'accent' | 'good' | 'warn' | 'bad' }) {
   const color = { accent: 'bg-accent', good: 'bg-good', warn: 'bg-warn', bad: 'bg-bad' }[tone];
   return (
-    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-white/5', className)}>
+    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-fg/5', className)}>
       <div className={cn('h-full rounded-full', color)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );

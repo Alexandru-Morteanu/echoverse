@@ -20,7 +20,7 @@ export interface MapPin {
 const icon = (color: string) =>
   L.divIcon({
     className: '',
-    html: `<div style="width:18px;height:18px;border-radius:9999px;background:${color};border:3px solid #0b0b10;box-shadow:0 0 0 2px ${color}66,0 4px 12px rgba(0,0,0,.5)"></div>`,
+    html: `<div style="width:18px;height:18px;border-radius:9999px;background:${color};border:3px solid var(--color-bg);box-shadow:0 0 0 2px ${color}66,0 4px 12px rgba(0,0,0,.5)"></div>`,
     iconSize: [18, 18],
     iconAnchor: [9, 9],
     popupAnchor: [0, -10],
@@ -57,7 +57,7 @@ export default function LeafletMap({ pins, height = 360 }: { pins: MapPin[]; hei
           <Marker key={p.id} position={[p.lat, p.lng]} icon={icon(p.color ?? '#e0525f')}>
             <Popup>
               <strong>{p.title}</strong>
-              {p.lines?.map((l, i) => <div key={i} style={{ color: '#9090a6' }}>{l}</div>)}
+              {p.lines?.map((l, i) => <div key={i} style={{ color: 'var(--color-muted)' }}>{l}</div>)}
               {p.href && (
                 <div style={{ marginTop: 4 }}>
                   <a href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener noreferrer' : undefined}>

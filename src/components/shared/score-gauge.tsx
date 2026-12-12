@@ -27,7 +27,7 @@ export function ScoreGauge({ score, size = 180, label = 'Growth Score' }: { scor
             <stop offset="100%" stopColor="#f19aa3" />
           </linearGradient>
         </defs>
-        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / 0.07)" strokeWidth="14" strokeLinecap="round" />
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--color-line)" strokeWidth="14" strokeLinecap="round" />
         <path
           d="M20 100 A80 80 0 0 1 180 100"
           fill="none"

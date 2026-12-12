@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Inter, Montserrat, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { THEME_INIT_SCRIPT } from '@/components/shared/theme-toggle';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter' });
 const display = Space_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-display' });
+const hero = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['800', '900'], variable: '--font-hero' });
 
 export const metadata: Metadata = {
   title: { default: 'SoundBridge — industria muzicală din România, conectată', template: '%s · SoundBridge' },
@@ -14,7 +16,10 @@ export const viewport: Viewport = { themeColor: '#0b0b10', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" className={`${inter.variable} ${display.variable}`}>
+    <html lang="ro" className={`${inter.variable} ${display.variable} ${hero.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

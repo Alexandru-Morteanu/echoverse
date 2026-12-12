@@ -20,12 +20,12 @@ export function ListenersChart({ data }: { data: ChartPoint[] }) {
               <stop offset="100%" stopColor="#60a5fa" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="rgb(255 255 255 / 0.05)" vertical={false} />
-          <XAxis dataKey="month" tick={{ fill: '#9090a6', fontSize: 12 }} axisLine={false} tickLine={false} />
-          <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: '#9090a6', fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
+          <CartesianGrid stroke="var(--color-line)" vertical={false} />
+          <XAxis dataKey="month" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={{ fill: 'var(--color-muted)', fontSize: 12 }} axisLine={false} tickLine={false} width={48} />
           <Tooltip
-            contentStyle={{ background: '#15151d', border: '1px solid #262632', borderRadius: 12, fontSize: 12 }}
-            labelStyle={{ color: '#ededf3' }}
+            contentStyle={{ background: 'var(--color-card)', border: '1px solid var(--color-line)', borderRadius: 12, fontSize: 12 }}
+            labelStyle={{ color: 'var(--color-fg)' }}
             formatter={(v, name) => [formatNumber(Number(v)), name === 'listeners' ? 'Ascultători lunari' : 'Urmăritori social']}
           />
           <Area type="monotone" dataKey="social" stroke="#60a5fa" strokeWidth={1.5} fill="url(#soc)" />

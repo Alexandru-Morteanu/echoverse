@@ -197,7 +197,7 @@ export function EventsExplorer({ rows }: { rows: EventRow[] }) {
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
                 {r.event.genres.map((g) => (
-                  <span key={g} className={cn('rounded-md px-1.5 py-0.5 text-[11px]', r.genreMatch.includes(g) ? 'bg-accent/15 text-accent-soft' : 'bg-white/5 text-muted')}>{g}</span>
+                  <span key={g} className={cn('rounded-md px-1.5 py-0.5 text-[11px]', r.genreMatch.includes(g) ? 'bg-accent/15 text-accent-soft' : 'bg-fg/5 text-muted')}>{g}</span>
                 ))}
               </div>
               <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">

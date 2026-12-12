@@ -1,0 +1,208 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ButtonLink } from '@/components/ui';
+
+/**
+ * Scroll story (issue #49). The vinyl animation is a 240-frame image sequence
+ * (public/media/vinyl/000–239.webp, exported from assets/hero.mp4) drawn on a canvas
+ * according to the scroll position inside a tall pinned section.
+ * Chapters fade in/out at fixed progress ranges; on desktop the record moves right → left → center.
+ */
+
+const FRAMES = 240; // every frame of the 24 fps, 10 s source
+const frameUrl = (i: number) => `/media/vinyl/${String(i).padStart(3, '0')}.webp`;
+
+// [start, end] of each chapter's fully visible range, in scroll progress 0..1
+const CHAPTERS: [number, number][] = [
+  [-1, 0.1], // hero
+  [0.2, 0.36],
+  [0.46, 0.62],
+  [0.74, 2],
+];
+const FADE = 0.07;
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** 0 before, ramps to 1 at start, 1 until end, ramps back to 0 after end. Returns [visibility, side] (side -1 before, +1 after). */
+function visibility(p: number, [s, e]: [number, number]): [number, number] {
+  if (p < s) return [smooth(clamp(1 - (s - p) / FADE)), -1];
+  if (p > e) return [smooth(clamp(1 - (p - e) / FADE)), 1];
+  return [1, 0];
+}
+
+export function VinylStory() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current!;
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const chapters = Array.from(section.querySelectorAll<HTMLElement>('[data-chapter]'));
+
+    const images: HTMLImageElement[] = [];
+    const loaded: boolean[] = new Array(FRAMES).fill(false);
+    let drawn = -1;
+    const nearestLoaded = (i: number) => {
+      let k = i;
+      while (k > 0 && !loaded[k]) k--;
+      return loaded[k] ? k : -1;
+    };
+    /** Draws a fractional frame: frame k, then frame k+1 cross-faded on top by the fraction. */
+    const draw = (pos: number) => {
+      if (Math.abs(pos - drawn) < 0.02) return;
+      const k = nearestLoaded(Math.floor(pos));
+      if (k < 0) return;
+      const img = images[k]!;
+      if (canvas.width !== img.naturalWidth) {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+      }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(img, 0, 0);
+      const f = pos - Math.floor(pos);
+      const next = k + 1;
+      if (k === Math.floor(pos) && f > 0.02 && next < FRAMES && loaded[next]) {
+        ctx.globalAlpha = f;
+        ctx.drawImage(images[next]!, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+      drawn = pos;
+    };
+    // Load the first frame first, then the rest in order.
+    for (let i = 0; i < FRAMES; i++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        loaded[i] = true;
+        if (i === 0) draw(0);
+      };
+      images.push(img);
+    }
+    images[0]!.src = frameUrl(0);
+    const rest = () => images.forEach((img, i) => i > 0 && (img.src = frameUrl(i)));
+    if ('requestIdleCallback' in window) window.requestIdleCallback(rest);
+    else setTimeout(rest, 200);
+
+    let frame = 0; // smoothed frame position
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const r = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = clamp(-r.top / (r.height - vh));
+
+      // Video: plays across 6%–94% of the section.
+      const target = clamp((p - 0.06) / 0.88) * (FRAMES - 1);
+      frame = reduced ? target : lerp(frame, target, 0.12);
+      draw(frame);
+
+      // Record position (desktop only): right → left → center.
+      const stage = stageRef.current!;
+      if (desktop.matches) {
+        const toLeft = smooth(clamp((p - 0.36) / 0.1));
+        const toCenter = smooth(clamp((p - 0.62) / 0.12));
+        const x = lerp(lerp(22, -22, toLeft), 0, toCenter);
+        const scale = lerp(1, 1.12, toCenter);
+        stage.style.transform = `translate3d(${x}vw,0,0) scale(${scale})`;
+      } else {
+        stage.style.transform = '';
+      }
+
+      chapters.forEach((el, i) => {
+        const [v, side] = visibility(p, CHAPTERS[i]!);
+        el.style.opacity = String(v);
+        el.style.transform = `translate3d(0,${(1 - v) * side * -48}px,0)`;
+        el.style.pointerEvents = v > 0.5 ? 'auto' : 'none';
+        el.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+      });
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="theme-dark relative h-[560vh]" aria-label="SoundBridge">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        {/* The record */}
+        <div ref={stageRef} className="absolute inset-0 flex items-center justify-center will-change-transform">
+          <canvas
+            ref={canvasRef}
+            width={360}
+            height={640}
+            aria-hidden
+            className="hero-video-mask absolute inset-0 h-full w-full object-cover opacity-45 lg:relative lg:inset-auto lg:aspect-[9/16] lg:h-[min(84svh,50rem)] lg:w-auto lg:opacity-100"
+          />
+        </div>
+
+        <div className="relative mx-auto h-full max-w-7xl px-4 sm:px-6">
+          {/* 0 · Hero */}
+          <div data-chapter="0" className="absolute inset-x-4 top-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-auto lg:max-w-[46rem] lg:-translate-y-1/2">
+            <div className="lg:-translate-y-0">
+              <p className="hero-in mb-5 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">HACKSTAGE 2026 · Entertainment 2.0</p>
+              <h1 className="font-hero leading-[0.88] font-black tracking-tight uppercase">
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)]" style={{ animationDelay: '80ms' }}>Sound</span>
+                <span className="hero-in block text-[clamp(3.6rem,12vw,10rem)] text-accent" style={{ animationDelay: '180ms' }}>Bridge</span>
+              </h1>
+              <p className="hero-in mt-6 font-hero text-2xl leading-tight font-extrabold uppercase sm:text-4xl" style={{ animationDelay: '300ms' }}>
+                Talentul. Scena. <span className="text-muted">Contractul.</span>
+              </p>
+              <p className="hero-in mt-5 max-w-xl text-base text-muted sm:text-lg" style={{ animationDelay: '400ms' }}>
+                Industria muzicală din România, conectată: artiști, case de discuri și organizatori, de la zilele orașului și nunți la cluburi și festivaluri.
+              </p>
+              <div className="hero-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: '500ms' }}>
+                <ButtonLink href="/register" size="lg" className="rounded-full px-6">
+                  Creează cont <ArrowRight className="size-4" />
+                </ButtonLink>
+                <ButtonLink href="#demo" variant="outline" size="lg" className="rounded-full px-6">Vezi demo-ul</ButtonLink>
+              </div>
+              <p className="hero-in mt-12 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-subtle uppercase" style={{ animationDelay: '700ms' }}>
+                <ArrowDown className="size-3.5 animate-bounce" /> Derulează povestea
+              </p>
+            </div>
+          </div>
+
+          {/* 1 · left */}
+          <div data-chapter="1" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:right-auto lg:bottom-auto lg:max-w-[40rem] lg:-translate-y-1/2" style={{ opacity: 0 }}>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">01 · Artistul</p>
+            <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
+              Fiecare artist <span className="text-accent">are o poveste.</span>
+            </h2>
+            <p className="mt-5 max-w-md text-base text-muted sm:text-lg">Ascultători, lansări, apariții pe scenă. SoundBridge le adună într-un Growth Score și un raport AI.</p>
+          </div>
+
+          {/* 2 · right */}
+          <div data-chapter="2" className="absolute inset-x-4 bottom-[14svh] sm:inset-x-6 lg:top-1/2 lg:left-auto lg:bottom-auto lg:max-w-[40rem] lg:-translate-y-1/2 lg:text-right" style={{ opacity: 0 }}>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">02 · Scena</p>
+            <h2 className="font-hero text-[clamp(2.6rem,6.5vw,6rem)] leading-[0.92] font-black uppercase">
+              Fiecare scenă <span className="text-accent">caută un sunet.</span>
+            </h2>
+            <p className="mt-5 max-w-md text-base text-muted sm:text-lg lg:ml-auto">Primării, festivaluri, cluburi, nunți și evenimente corporate primesc top 5 artiști potriviți, cu onorarii estimate.</p>
+          </div>
+
+          {/* 3 · center */}
+          <div data-chapter="3" className="absolute inset-x-4 bottom-[10svh] text-center sm:inset-x-6" style={{ opacity: 0 }}>
+            <p className="mb-4 font-mono text-xs tracking-[0.25em] text-accent-soft uppercase">03 · Contractul</p>
+            <h2 className="font-hero text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.92] font-black uppercase drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]">
+              Noi le <span className="text-accent">punem pe același disc.</span>
+            </h2>
+          </div>
+        </div>
+
+        {/* Progress */}
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-line/50">
+          <div ref={barRef} className="h-full origin-left scale-x-0 bg-accent" />
+        </div>
+      </div>
+    </section>
+  );
+}

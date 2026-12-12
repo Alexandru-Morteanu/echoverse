@@ -26,7 +26,7 @@ function RangeBar({ analysis }: { analysis: OfferAnalysis }) {
   const offerColor = analysis.verdict === 'sub_piata' ? 'bg-bad' : analysis.verdict === 'corect' ? 'bg-good' : 'bg-info';
   return (
     <div className="pt-7 pb-6">
-      <div className="relative h-2.5 rounded-full bg-white/5">
+      <div className="relative h-2.5 rounded-full bg-fg/5">
         <div className="absolute inset-y-0 rounded-full bg-gradient-to-r from-accent/50 to-accent-soft/60" style={{ left: pos(min_eur), right: `calc(100% - ${pos(max_eur)})` }} />
         <div className="absolute -top-7 -translate-x-1/2 text-center" style={{ left: pos(analysis.offer_fee_eur) }}>
           <div className="text-[11px] font-semibold whitespace-nowrap">{formatEur(analysis.offer_fee_eur)}</div>

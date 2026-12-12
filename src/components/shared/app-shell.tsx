@@ -10,6 +10,7 @@ import type { Role } from '@/lib/types';
 import { signOut } from '@/lib/actions/auth';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
+import { ThemeToggle } from './theme-toggle';
 import { Avatar } from './avatar';
 
 type Item = { href: string; label: string; short?: string; icon: React.ComponentType<{ className?: string }>; mobile?: boolean };
@@ -91,6 +92,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
             <div className="truncate text-sm font-medium">{name}</div>
             <div className="text-xs text-muted">{ROLE_LABEL[role]}</div>
           </div>
+          <ThemeToggle />
           <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:bg-card-hover hover:text-fg" title="Ieșire" aria-label="Ieșire">
             <LogOut className="size-4" />
           </button>
@@ -102,6 +104,7 @@ export function AppShell({ role, name, unread, children }: { role: Role; name: s
         <Logo href={home} />
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted">{ROLE_LABEL[role]}</span>
+          <ThemeToggle />
           <button onClick={logout} disabled={pending} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Ieșire">
             <LogOut className="size-4" />
           </button>
