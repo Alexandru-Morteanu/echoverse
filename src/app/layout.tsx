@@ -8,7 +8,12 @@ const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter' 
 const display = Space_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-display' });
 const hero = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['800', '900'], variable: '--font-hero' });
 
+// Absolute base for the link-preview image: the production domain on Vercel, localhost otherwise.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  openGraph: { type: 'website', locale: 'ro_RO', siteName: 'SoundBridge' },
   title: { default: 'SoundBridge — industria muzicală din România, conectată', template: '%s · SoundBridge' },
   description: 'Platformă care conectează artiști, case de discuri și organizatori de evenimente din România, cu un agent AI pentru artiști.',
 };
